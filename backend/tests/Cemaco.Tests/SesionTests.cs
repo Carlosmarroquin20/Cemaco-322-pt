@@ -247,7 +247,8 @@ public class SesionTests(ApiConBase api)
     /// <summary>Una cuenta nueva, para que bloquearla no afecte a las demás pruebas.</summary>
     private async Task<string> CrearUsuarioAsync(Action<Usuario>? preparar = null)
     {
-        var correo = $"{Guid.NewGuid():N}@prueba.test";
+        // Con apóstrofo, porque es válido en un correo y la configuración normal de Identity lo rechaza.
+        var correo = $"o'{Guid.NewGuid():N}@prueba.test";
         var usuario = new Usuario { Rol = Rol.Colaborador, UserName = correo, Email = correo };
         preparar?.Invoke(usuario);
 

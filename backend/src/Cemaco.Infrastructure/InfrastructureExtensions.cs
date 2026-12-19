@@ -22,7 +22,9 @@ public static class InfrastructureExtensions
 
         services.AddHealthChecks().AddDbContextCheck<CemacoDbContext>();
 
-        services.AddIdentityCore<Usuario>()
+        // El nombre de usuario es el correo. Por defecto Identity prohíbe caracteres válidos, como el apóstrofo,
+        // y entonces no guarda los intentos fallidos ni el cierre de sesión.
+        services.AddIdentityCore<Usuario>(options => options.User.AllowedUserNameCharacters = "")
             .AddEntityFrameworkStores<CemacoDbContext>()
             .AddClaimsPrincipalFactory<UsuarioClaimsFactory>()
             .AddSignInManager();
