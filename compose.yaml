@@ -1,0 +1,88 @@
+name: cemaco-322-pt
+
+# Si alguien toma control de un contenedor, no puede modificar sus archivos ni ganar privilegios.
+x-endurecido: &endurecido
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+# GSS Encryption Mode=Disable: sin Kerberos, Npgsql deja un error en los registros al conectarse.
+services:
+  db:
+    <<: *endurecido
+    image: postgres:18.7-alpine3.25@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    user: postgres
+    environment:
+      POSTGRES_DB: cemaco
+      POSTGRES_USER: cemaco_migraciones
+      POSTGRES_PASSWORD: ${DB_MIGRACIONES_PASSWORD:?Falta en el archivo .env}
+      DB_API_PASSWORD: ${DB_API_PASSWORD:?Falta en el archivo .env}
+    volumes:
+      - datos:/var/lib/postgresql
+      - ./backend/db/usuario-api.sql:/docker-entrypoint-initdb.d/usuario-api.sql:ro
+    tmpfs: [/tmp, /var/run/postgresql]
+    networks: [datos]
+    healthcheck:
+      # Por TCP: durante la creación inicial, PostgreSQL solo escucha por socket y aún no está listo.
+      test: pg_isready --host 127.0.0.1 --username cemaco_migraciones --dbname cemaco
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  migraciones:
+    <<: *endurecido
+    build:
+      context: backend
+      target: migraciones
+    environment:
+      Database__ConnectionString: Host=db;Database=cemaco;GSS Encryption Mode=Disable;Username=cemaco_migraciones;Password=${DB_MIGRACIONES_PASSWORD}
+    tmpfs: [/tmp]
+    networks: [datos]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *endurecido
+    build:
+      context: backend
+      target: api
+    environment:
+      Database__ConnectionString: Host=db;Database=cemaco;GSS Encryption Mode=Disable;Username=cemaco_api;Password=${DB_API_PASSWORD}
+    tmpfs: [/tmp]
+    networks: [datos, web]
+    depends_on:
+      migraciones:
+        condition: service_completed_successfully
+    healthcheck:
+      test: wget -qO /dev/null http://127.0.0.1:8080/api/health/ready
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  frontend:
+    <<: *endurecido
+    build:
+      context: frontend
+      args:
+        API_URL: http://api:8080
+    ports: ["127.0.0.1:3000:3000"]
+    tmpfs: [/tmp, /app/.next/cache]
+    networks: [web]
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: wget -qO /dev/null http://127.0.0.1:3000/
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+networks:
+  # Sin salida a internet, y el frontend no está en ella: no puede llegar a la base.
+  datos:
+    internal: true
+  web:
+
+volumes:
+  datos:
