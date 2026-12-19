@@ -33,6 +33,8 @@ public class ProductosDelPanelTests(ApiConBase api)
         Assert.Equal(12, creado.Inventario);
         Assert.Equal(HttpStatusCode.OK, actualizacion.StatusCode);
         Assert.Equal(("Sartén grande", 5), (actualizado.Nombre, actualizado.Inventario));
+        Assert.False(creado.InventarioBajo);
+        Assert.True(actualizado.InventarioBajo);
         Assert.Equivalent(
             actualizado,
             await cliente.GetFromJsonAsync<ProductoDelPanel>($"{Productos}/{creado.Id}", Cancelacion),

@@ -66,6 +66,13 @@ public class ProductoTests
         Rechaza(Datos with { Descripcion = new string('a', 2001) }, "La descripción acepta hasta 2000 caracteres.");
     }
 
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(5, true)]
+    [InlineData(6, false)]
+    public void Avisa_que_el_inventario_es_bajo_con_cinco_o_menos(int inventario, bool bajo) =>
+        Assert.Equal(bajo, new Producto(Datos with { Inventario = inventario }).TieneInventarioBajo());
+
     [Fact]
     public void Una_actualizacion_invalida_no_cambia_el_producto()
     {

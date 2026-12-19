@@ -5,7 +5,7 @@ namespace Cemaco.Domain;
 
 public sealed class Producto
 {
-    /// <summary>Con esta cantidad o menos, el producto no se muestra en la tienda.</summary>
+    /// <summary>Con esta cantidad o menos, el producto no se muestra en la tienda y el panel lo avisa.</summary>
     public const int InventarioOculto = 5;
 
     public const int ImagenesMaximas = 6;
@@ -47,6 +47,8 @@ public sealed class Producto
     public uint Version { get; private set; }
 
     public bool EsVisibleEnTienda() => _visibleEnTienda(this);
+
+    public bool TieneInventarioBajo() => Inventario <= InventarioOculto;
 
     public void Actualizar(DatosDeProducto datos)
     {

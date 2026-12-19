@@ -59,7 +59,8 @@ justifica.
 ### Productos
 1. SKU único. Precio en quetzales, decimal y mayor que cero. Inventario entero y nunca negativo.
 2. La regla de inventario mayor a 5 se aplica en el backend: listado, búsqueda, detalle por URL,
-   productos similares y asistente. La API pública no devuelve la cantidad exacta.
+   productos similares y asistente. La API pública no devuelve la cantidad exacta. El panel sí muestra los
+   productos con 5 o menos, con un aviso de stock bajo.
 3. Hasta 6 imágenes por producto: una principal y orden editable. Mínimo una para publicarse.
 4. Las imágenes se validan por contenido real, no por extensión. JPG, PNG o WebP; sin SVG; tamaño
    y dimensiones limitados; nombre generado por el servidor; se vuelven a codificar al guardarse.
