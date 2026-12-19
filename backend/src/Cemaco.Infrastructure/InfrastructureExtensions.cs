@@ -1,3 +1,4 @@
+using Cemaco.Infrastructure.Usuarios;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -17,6 +18,8 @@ public static class InfrastructureExtensions
             options.UseNpgsql(provider.GetRequiredService<IOptions<DatabaseOptions>>().Value.ConnectionString));
 
         services.AddHealthChecks().AddDbContextCheck<CemacoDbContext>();
+
+        services.AddIdentityCore<Usuario>().AddEntityFrameworkStores<CemacoDbContext>();
 
         return services;
     }
