@@ -45,6 +45,7 @@ internal static class SesionDelPanel
         var panel = app.MapGroup("/api/panel").AddEndpointFilter(ExigirTokenCsrf);
 
         panel.MapSesion();
+        panel.MapProductos();
     }
 
     // ASP.NET Core solo rechaza por su cuenta los formularios sin token, no las peticiones JSON.

@@ -1,0 +1,45 @@
+using System.ComponentModel.DataAnnotations;
+using Cemaco.Application;
+using Cemaco.Application.Productos;
+using Cemaco.Domain;
+using Microsoft.AspNetCore.Http.HttpResults;
+
+namespace Cemaco.Api.Panel;
+
+internal static class ProductoEndpoints
+{
+    public static void MapProductos(this IEndpointRouteBuilder panel)
+    {
+        var productos = panel.MapGroup("/productos");
+
+        productos.MapGet("/", ListarAsync);
+        productos.MapGet("/{id:guid}", BuscarAsync);
+        productos.MapPost("/", CrearAsync);
+        productos.MapPut("/{id:guid}", ActualizarAsync);
+    }
+
+    private static async Task<Ok<Pagina<ProductoDelPanel>>> ListarAsync(
+        ProductoService productos,
+        CancellationToken cancelacion,
+        [Range(1, 10_000, ErrorMessage = "La página no es válida.")] int pagina = 1) =>
+        TypedResults.Ok(await productos.ListarProductosAsync(pagina, cancelacion));
+
+    private static async Task<Results<Ok<ProductoDelPanel>, NotFound>> BuscarAsync(
+        Guid id, ProductoService productos, CancellationToken cancelacion) =>
+        await productos.BuscarProductoAsync(id, cancelacion) is { } producto
+            ? TypedResults.Ok(producto)
+            : TypedResults.NotFound();
+
+    private static async Task<Created<ProductoDelPanel>> CrearAsync(
+        DatosDeProducto datos, ProductoService productos, CancellationToken cancelacion)
+    {
+        var producto = await productos.CrearProductoAsync(datos, cancelacion);
+        return TypedResults.Created($"/api/panel/productos/{producto.Id}", producto);
+    }
+
+    private static async Task<Results<Ok<ProductoDelPanel>, NotFound>> ActualizarAsync(
+        Guid id, uint version, DatosDeProducto datos, ProductoService productos, CancellationToken cancelacion) =>
+        await productos.ActualizarProductoAsync(id, version, datos, cancelacion) is { } producto
+            ? TypedResults.Ok(producto)
+            : TypedResults.NotFound();
+}

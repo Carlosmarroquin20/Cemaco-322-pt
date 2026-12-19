@@ -1,3 +1,5 @@
+using Cemaco.Application.Productos;
+using Cemaco.Infrastructure.Productos;
 using Cemaco.Infrastructure.Usuarios;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
@@ -36,6 +38,9 @@ public static class InfrastructureExtensions
 
         services.AddOptions<CuentasInicialesOptions>().BindConfiguration("CuentasIniciales");
         services.AddScoped<CuentasIniciales>();
+
+        services.AddScoped<IProductoRepository, ProductoRepository>();
+        services.AddScoped<ProductoService>();
 
         return services;
     }

@@ -6,6 +6,8 @@ namespace Cemaco.Infrastructure.Productos;
 
 internal sealed class ProductoConfiguration : IEntityTypeConfiguration<Producto>
 {
+    public const string IndiceDeSku = "IX_Productos_Sku";
+
     public void Configure(EntityTypeBuilder<Producto> producto)
     {
         producto.ToTable("Productos", tabla =>
@@ -23,7 +25,7 @@ internal sealed class ProductoConfiguration : IEntityTypeConfiguration<Producto>
         producto.Property(p => p.Version).IsRowVersion();
 
         // Los eliminados no cuentan, así que su SKU se puede volver a usar.
-        producto.HasIndex(p => p.Sku).IsUnique().HasFilter("NOT \"Eliminado\"");
+        producto.HasIndex(p => p.Sku).HasDatabaseName(IndiceDeSku).IsUnique().HasFilter("NOT \"Eliminado\"");
         producto.HasQueryFilter(p => !p.Eliminado);
     }
 }

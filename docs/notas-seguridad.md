@@ -27,6 +27,11 @@ Las razones están en el [ADR 0004](adr/0004-sesion-del-panel.md).
 - Lo que modifica datos exige un token CSRF, también entrar y salir.
 - Salir invalida la sesión en el servidor: una copia de la cookie deja de servir.
 
+### Productos del panel
+- Cada campo se valida dos veces: en la API y en el propio producto. PostgreSQL rechaza además un
+  precio de cero, un inventario negativo y un SKU repetido.
+- Si dos personas editan el mismo producto, la segunda recibe un aviso y no borra el cambio de la otra.
+
 ### Páginas
 - Cada página del panel consulta la sesión en el servidor antes de mostrarse. Si no hay, lleva al login.
 - Una política de seguridad de contenido (CSP) solo permite los scripts que llevan un código distinto

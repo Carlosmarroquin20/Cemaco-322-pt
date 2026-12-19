@@ -1,0 +1,50 @@
+using Cemaco.Application;
+using Cemaco.Application.Productos;
+using Cemaco.Domain;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
+
+namespace Cemaco.Infrastructure.Productos;
+
+internal sealed class ProductoRepository(CemacoDbContext db) : IProductoRepository
+{
+    public async Task<Pagina<Producto>> ListarAsync(int numero, CancellationToken cancelacion)
+    {
+        var elementos = await db.Productos.AsNoTracking()
+            // Orden del español: sin esto, "Ábaco" quedaría después de "Zapato".
+            .OrderBy(producto => EF.Functions.Collate(producto.Nombre, "es-x-icu"))
+            .ThenBy(producto => producto.Id)
+            .Skip((numero - 1) * Pagina<Producto>.Tamano)
+            .Take(Pagina<Producto>.Tamano)
+            .ToListAsync(cancelacion);
+
+        return new(elementos, numero, await db.Productos.CountAsync(cancelacion));
+    }
+
+    public Task<Producto?> BuscarAsync(Guid id, CancellationToken cancelacion) =>
+        db.Productos.SingleOrDefaultAsync(producto => producto.Id == id, cancelacion);
+
+    public void Agregar(Producto producto) => db.Add(producto);
+
+    public async Task GuardarAsync(CancellationToken cancelacion)
+    {
+        try
+        {
+            await db.SaveChangesAsync(cancelacion);
+        }
+        catch (DbUpdateConcurrencyException error)
+        {
+            throw ConflictoException.EdicionSimultanea(error);
+        }
+        // Se pregunta a la base y no antes de guardar: entre la consulta y el guardado, otra petición
+        // podría usar el mismo SKU.
+        catch (DbUpdateException error) when (error.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation,
+            ConstraintName: ProductoConfiguration.IndiceDeSku,
+        })
+        {
+            throw new ConflictoException("Ya existe un producto con ese SKU.", error);
+        }
+    }
+}

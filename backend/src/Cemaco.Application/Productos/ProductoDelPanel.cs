@@ -1,0 +1,25 @@
+using Cemaco.Domain;
+
+namespace Cemaco.Application.Productos;
+
+/// <summary>Lo que ve el personal, incluido el inventario exacto. La tienda nunca recibe este tipo.</summary>
+public sealed record ProductoDelPanel(
+    Guid Id,
+    string Nombre,
+    string Descripcion,
+    decimal Precio,
+    string Sku,
+    int Inventario,
+    bool VisibleEnTienda,
+    uint Version)
+{
+    public static ProductoDelPanel De(Producto producto) => new(
+        producto.Id,
+        producto.Nombre,
+        producto.Descripcion,
+        producto.Precio,
+        producto.Sku,
+        producto.Inventario,
+        producto.EsVisibleEnTienda(),
+        producto.Version);
+}

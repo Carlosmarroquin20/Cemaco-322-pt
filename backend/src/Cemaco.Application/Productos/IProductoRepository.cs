@@ -1,0 +1,15 @@
+using Cemaco.Domain;
+
+namespace Cemaco.Application.Productos;
+
+public interface IProductoRepository
+{
+    Task<Pagina<Producto>> ListarAsync(int numero, CancellationToken cancelacion);
+
+    Task<Producto?> BuscarAsync(Guid id, CancellationToken cancelacion);
+
+    void Agregar(Producto producto);
+
+    /// <exception cref="ConflictoException">El SKU ya existe u otra persona modificó el producto.</exception>
+    Task GuardarAsync(CancellationToken cancelacion);
+}

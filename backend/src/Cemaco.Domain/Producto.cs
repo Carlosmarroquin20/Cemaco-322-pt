@@ -19,6 +19,9 @@ public sealed class Producto
     public static Expression<Func<Producto, bool>> VisibleEnTienda { get; } =
         producto => producto.Inventario > InventarioOculto;
 
+    // La misma regla para un producto ya leído. Se compila una sola vez porque es lento.
+    private static readonly Func<Producto, bool> _visibleEnTienda = VisibleEnTienda.Compile();
+
     public Guid Id { get; private init; } = Guid.CreateVersion7();
 
     public string Nombre { get; private set; } = "";
@@ -35,6 +38,8 @@ public sealed class Producto
 
     /// <summary>Cambia cada vez que se guarda. Sirve para detectar que otra persona lo editó.</summary>
     public uint Version { get; private set; }
+
+    public bool EsVisibleEnTienda() => _visibleEnTienda(this);
 
     public void Actualizar(DatosDeProducto datos)
     {

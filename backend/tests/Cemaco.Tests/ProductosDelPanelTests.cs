@@ -1,0 +1,217 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using Cemaco.Application;
+using Cemaco.Application.Productos;
+using Cemaco.Domain;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Cemaco.Tests;
+
+[Collection<ColeccionConBase>]
+public class ProductosDelPanelTests(ApiConBase api)
+{
+    private const string Productos = "/api/panel/productos";
+
+    private static CancellationToken Cancelacion => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task Un_colaborador_crea_consulta_y_actualiza_un_producto()
+    {
+        var cliente = await EntrarComoAsync(ApiConBase.CorreoColaborador);
+        var datos = CrearDatos();
+
+        var creacion = await cliente.EnviarConTokenAsync(HttpMethod.Post, Productos, datos);
+        var creado = await LeerAsync(creacion);
+        var actualizacion = await cliente.EnviarConTokenAsync(
+            HttpMethod.Put, Ruta(creado), datos with { Nombre = "Sartén grande", Inventario = 5 });
+        var actualizado = await LeerAsync(actualizacion);
+
+        Assert.Equal(HttpStatusCode.Created, creacion.StatusCode);
+        Assert.Equal($"{Productos}/{creado.Id}", creacion.Headers.Location?.OriginalString);
+        Assert.Equal((12, true), (creado.Inventario, creado.VisibleEnTienda));
+        Assert.Equal(HttpStatusCode.OK, actualizacion.StatusCode);
+        Assert.Equal(("Sartén grande", 5, false), (actualizado.Nombre, actualizado.Inventario, actualizado.VisibleEnTienda));
+        Assert.Equal(actualizado, await cliente.GetFromJsonAsync<ProductoDelPanel>($"{Productos}/{creado.Id}", Cancelacion));
+    }
+
+    [Fact]
+    public async Task Sin_token_CSRF_no_se_modifica_nada()
+    {
+        var cliente = await EntrarComoAsync(ApiConBase.CorreoAdministrador);
+        var producto = await CrearAsync(cliente, CrearDatos());
+
+        var respuestas = new[]
+        {
+            await cliente.PostAsJsonAsync(Productos, CrearDatos(), Cancelacion),
+            await cliente.PutAsJsonAsync(Ruta(producto), CrearDatos(), Cancelacion),
+        };
+
+        Assert.All(respuestas, respuesta => Assert.Equal(HttpStatusCode.BadRequest, respuesta.StatusCode));
+        Assert.Equal(producto, await cliente.GetFromJsonAsync<ProductoDelPanel>($"{Productos}/{producto.Id}", Cancelacion));
+    }
+
+    [Fact]
+    public async Task Si_dos_peticiones_simultaneas_usan_el_mismo_SKU_solo_una_lo_consigue()
+    {
+        var cliente = await EntrarComoAsync(ApiConBase.CorreoColaborador);
+        var datos = CrearDatos();
+
+        var respuestas = await Task.WhenAll(Enumerable.Range(0, 5)
+            .Select(_ => cliente.EnviarConTokenAsync(HttpMethod.Post, Productos, datos)));
+        var rechazos = respuestas.Where(respuesta => respuesta.StatusCode != HttpStatusCode.Created).ToList();
+
+        Assert.Equal(4, rechazos.Count);
+        foreach (var rechazo in rechazos)
+        {
+            await EsConflictoAsync(rechazo, "Ya existe un producto con ese SKU.");
+        }
+    }
+
+    [Fact]
+    public async Task Quien_edita_una_version_vieja_recibe_un_aviso_y_no_borra_el_cambio_de_otro()
+    {
+        var cliente = await EntrarComoAsync(ApiConBase.CorreoColaborador);
+        var datos = CrearDatos();
+        var alAbrir = await CrearAsync(cliente, datos);
+        await cliente.EnviarConTokenAsync(HttpMethod.Put, Ruta(alAbrir), datos with { Inventario = 20 });
+
+        var segunda = await cliente.EnviarConTokenAsync(HttpMethod.Put, Ruta(alAbrir), datos with { Inventario = 30 });
+        var final = await cliente.GetFromJsonAsync<ProductoDelPanel>($"{Productos}/{alAbrir.Id}", Cancelacion);
+
+        await EsConflictoAsync(segunda, "Otra persona modificó este producto. Vuelve a cargarlo antes de guardar.");
+        Assert.Equal(20, final!.Inventario);
+    }
+
+    [Fact]
+    public async Task Si_dos_personas_guardan_a_la_vez_solo_una_lo_consigue()
+    {
+        var cliente = await EntrarComoAsync(ApiConBase.CorreoColaborador);
+        var datos = CrearDatos();
+        var producto = await CrearAsync(cliente, datos);
+
+        var respuestas = await Task.WhenAll(Enumerable.Range(20, 10).Select(inventario =>
+            cliente.EnviarConTokenAsync(HttpMethod.Put, Ruta(producto), datos with { Inventario = inventario })));
+
+        Assert.Single(respuestas, respuesta => respuesta.StatusCode == HttpStatusCode.OK);
+        Assert.Equal(9, respuestas.Count(respuesta => respuesta.StatusCode == HttpStatusCode.Conflict));
+    }
+
+    [Fact]
+    public async Task Dice_que_campos_estan_mal_al_crear_y_al_actualizar()
+    {
+        var cliente = await EntrarComoAsync(ApiConBase.CorreoColaborador);
+        var producto = await CrearAsync(cliente, CrearDatos());
+        var malos = new { nombre = " ", descripcion = (string?)null, precio = 0, sku = "con espacio", inventario = -1 };
+
+        foreach (var (metodo, ruta) in new[] { (HttpMethod.Post, Productos), (HttpMethod.Put, Ruta(producto)) })
+        {
+            var respuesta = await cliente.EnviarConTokenAsync(metodo, ruta, malos);
+            var cuerpo = await respuesta.Content.ReadFromJsonAsync<HttpValidationProblemDetails>(Cancelacion);
+
+            Assert.Equal(HttpStatusCode.BadRequest, respuesta.StatusCode);
+            Assert.Equal(
+                ["descripcion", "inventario", "nombre", "precio", "sku"],
+                cuerpo!.Errors.Keys.Order(StringComparer.Ordinal));
+        }
+    }
+
+    [Fact]
+    public async Task Rechaza_un_precio_con_mas_de_dos_decimales()
+    {
+        var cliente = await EntrarComoAsync(ApiConBase.CorreoColaborador);
+
+        var respuesta = await cliente.EnviarConTokenAsync(HttpMethod.Post, Productos, CrearDatos() with { Precio = 10.005m });
+        var cuerpo = await respuesta.Content.ReadFromJsonAsync<HttpValidationProblemDetails>(Cancelacion);
+
+        Assert.Equal(HttpStatusCode.BadRequest, respuesta.StatusCode);
+        Assert.Equal(["El precio acepta hasta dos decimales."], cuerpo!.Errors["precio"]);
+    }
+
+    [Theory]
+    [InlineData("{")]
+    [InlineData("{}")]
+    [InlineData("null")]
+    [InlineData("""{"nombre":"A","descripcion":"A","precio":"gratis","sku":"A","inventario":1}""")]
+    [InlineData("""{"nombre":"A","descripcion":"A","precio":1,"sku":"A","inventario":1.5}""")]
+    public async Task Un_cuerpo_que_no_es_un_producto_responde_400(string json)
+    {
+        var cliente = await EntrarComoAsync(ApiConBase.CorreoColaborador);
+
+        var respuesta = await cliente.EnviarConTokenAsync(
+            HttpMethod.Post, Productos, new StringContent(json, new MediaTypeHeaderValue("application/json")));
+
+        Assert.Equal(HttpStatusCode.BadRequest, respuesta.StatusCode);
+    }
+
+    [Fact]
+    public async Task Lista_por_paginas_sin_repetir_y_en_orden_alfabetico_del_espanol()
+    {
+        var cliente = await EntrarComoAsync(ApiConBase.CorreoColaborador);
+        foreach (var nombre in (string[])["Aaad", "Áaac", "Aaab"])
+        {
+            await CrearAsync(cliente, CrearDatos() with { Nombre = nombre });
+        }
+
+        for (var i = 0; i < Pagina<ProductoDelPanel>.Tamano; i++)
+        {
+            await CrearAsync(cliente, CrearDatos());
+        }
+
+        var primera = await ListarAsync(cliente, 1);
+        var segunda = await ListarAsync(cliente, 2);
+        var vacia = await ListarAsync(cliente, 10_000);
+
+        Assert.Equal(["Aaab", "Áaac", "Aaad"], primera.Elementos.Take(3).Select(producto => producto.Nombre));
+        Assert.Equal(Pagina<ProductoDelPanel>.Tamano, primera.Elementos.Count);
+        Assert.NotEmpty(segunda.Elementos);
+        Assert.Empty(primera.Elementos.Select(p => p.Id).Intersect(segunda.Elementos.Select(p => p.Id)));
+        Assert.Empty(vacia.Elementos);
+        Assert.True(vacia.Total >= 23);
+    }
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("-1")]
+    [InlineData("2147483647")]
+    [InlineData("uno")]
+    public async Task Una_pagina_invalida_responde_400(string pagina)
+    {
+        var cliente = await EntrarComoAsync(ApiConBase.CorreoColaborador);
+
+        var respuesta = await cliente.GetAsync($"{Productos}?pagina={pagina}", Cancelacion);
+
+        Assert.Equal(HttpStatusCode.BadRequest, respuesta.StatusCode);
+    }
+
+    private static DatosDeProducto CrearDatos() =>
+        ProductoTests.Datos with { Sku = $"P-{Guid.NewGuid():N}"[..20].ToUpperInvariant() };
+
+    private static string Ruta(ProductoDelPanel producto) => $"{Productos}/{producto.Id}?version={producto.Version}";
+
+    private static async Task<ProductoDelPanel> CrearAsync(HttpClient cliente, DatosDeProducto datos) =>
+        await LeerAsync(await cliente.EnviarConTokenAsync(HttpMethod.Post, Productos, datos));
+
+    private static async Task<ProductoDelPanel> LeerAsync(HttpResponseMessage respuesta)
+    {
+        respuesta.EnsureSuccessStatusCode();
+        return (await respuesta.Content.ReadFromJsonAsync<ProductoDelPanel>(Cancelacion))!;
+    }
+
+    private static async Task<Pagina<ProductoDelPanel>> ListarAsync(HttpClient cliente, int pagina) =>
+        (await cliente.GetFromJsonAsync<Pagina<ProductoDelPanel>>($"{Productos}?pagina={pagina}", Cancelacion))!;
+
+    private static async Task EsConflictoAsync(HttpResponseMessage respuesta, string mensaje)
+    {
+        Assert.Equal(HttpStatusCode.Conflict, respuesta.StatusCode);
+        Assert.Equal(mensaje, (await respuesta.Content.ReadFromJsonAsync<ProblemDetails>(Cancelacion))!.Detail);
+    }
+
+    private async Task<HttpClient> EntrarComoAsync(string correo)
+    {
+        var cliente = api.CrearClienteDelPanel();
+        (await cliente.EntrarAsync(correo, ApiConBase.Contrasena)).EnsureSuccessStatusCode();
+        return cliente;
+    }
+}
