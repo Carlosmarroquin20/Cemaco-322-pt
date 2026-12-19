@@ -1,6 +1,8 @@
 import Link from "next/link";
 import estilos from "./paginacion.module.css";
 
+export type Pagina<T> = { elementos: T[]; numero: number; total: number; paginas: number };
+
 export function Paginacion({ numero, paginas }: { numero: number; paginas: number }) {
   if (paginas <= 1) return null;
 

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { type Pagina, Paginacion } from "../paginacion";
 import { consultar } from "./consultar";
 import { Encabezado } from "./encabezado";
-import { Paginacion } from "./paginacion";
 import estilos from "./panel.module.css";
-import type { Pagina, Producto } from "./producto";
+import type { Producto } from "./producto";
 import { exigirSesion } from "./sesion";
 import { TablaDeProductos } from "./tabla-de-productos";
 
