@@ -1,0 +1,49 @@
+# Notas de seguridad
+
+Medidas que ya están en el código y riesgos conocidos. De aquí saldrá `SECURITY.md` en la última fase.
+
+## Medidas aplicadas
+
+### Secretos y configuración
+- Las claves salen de `.env`, que Git ignora. `.env.example` solo tiene los nombres.
+- Si falta una clave, Docker Compose se detiene y dice cuál. La API hace lo mismo con su conexión.
+- gitleaks revisa todo el historial en cada push.
+
+### API
+- Los errores salen como ProblemDetails, sin trazas, SQL ni nombres internos.
+- `/api/health/ready` es público, pero solo responde si el sistema está listo.
+
+### Base de datos
+- La API usa un usuario que lee y escribe datos, pero no crea, cambia ni borra tablas.
+- La base no publica ningún puerto y su red no tiene salida a internet.
+- El frontend no comparte red con la base, así que no puede alcanzarla.
+
+### Docker
+- Ningún contenedor corre como root, tiene privilegios del sistema ni puede modificar sus archivos.
+- Solo el frontend publica un puerto, y únicamente en `127.0.0.1`.
+- Las imágenes base están fijadas por digest. Al construir se instalan los parches de Alpine
+  posteriores.
+- La imagen del frontend no incluye npm ni yarn: no los necesita y tenían vulnerabilidades.
+- `.dockerignore` excluye todo menos lo necesario.
+
+### Dependencias y CI
+- Versiones exactas con archivos de bloqueo en NuGet y npm.
+- npm no ejecuta scripts de instalación de los paquetes.
+- NuGet detiene la compilación si un paquete tiene una vulnerabilidad conocida.
+- Trivy revisa dependencias, Dockerfiles y nuestras imágenes en cada push y cada semana. Una
+  vulnerabilidad alta o crítica detiene la CI; en las imágenes, solo si ya tiene arreglo.
+- La CI solo tiene permiso de lectura. Las acciones están fijadas por SHA.
+
+## Riesgos conocidos
+
+| Riesgo | Situación |
+|---|---|
+| El usuario de migraciones es administrador de PostgreSQL | La imagen oficial lo crea así. Solo lo usa el contenedor de migraciones, que termina antes de que arranque la API. En producción conviene un usuario dueño únicamente de esta base. |
+| La imagen oficial de PostgreSQL tiene vulnerabilidades conocidas en `gosu` y `busybox` | No es nuestra y la CI no la revisa. `gosu` no se ejecuta, porque el contenedor ya arranca sin root, y la base no tiene salida a internet. Se corrige al actualizar la imagen. |
+| El usuario de la API puede modificar la tabla que registra las migraciones | Recibe permisos sobre todas las tablas. Podría confundir una migración futura, pero no cambiar tablas. |
+| El cliente puede falsificar `X-Forwarded-For` | Ver [ADR 0003](adr/0003-mismo-dominio-y-cookies.md). El bloqueo por intentos fallidos no debe depender solo de la IP. |
+| Las claves llegan a los contenedores como variables de entorno | Quien controle Docker puede leerlas. En producción se usará el gestor de secretos de la plataforma. |
+| La API y la base se comunican sin TLS | Ocurre dentro de una red privada de Docker. En la nube la conexión debe exigir TLS. |
+
+Los hooks de `.claude/` evitan descuidos al trabajar con Claude Code. No son una barrera de seguridad:
+no reemplazan la CI.
