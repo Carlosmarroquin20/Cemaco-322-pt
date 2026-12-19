@@ -1,0 +1,23 @@
+.portada {
+  padding: 48px 24px;
+  border-radius: var(--radio-tarjeta);
+  color: var(--fondo);
+  background: var(--azul);
+}
+
+.portada h1 {
+  margin-bottom: 8px;
+}
+
+.portada p {
+  margin: 0;
+}
+
+.acceso {
+  display: block;
+  margin: 24px 0;
+  padding: 24px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-tarjeta);
+  font-weight: 700;
+}
