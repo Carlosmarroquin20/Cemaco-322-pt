@@ -10,6 +10,13 @@
   scroll-margin-top: 130px;
 }
 
+/* El ancho de cemaco.com, 1378 px, más los márgenes. */
+.pagina {
+  max-width: 1410px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
 /* Solo aparece al llegar con el teclado: evita recorrer todo el menú en cada página. */
 .saltar:not(:focus) {
   position: absolute;

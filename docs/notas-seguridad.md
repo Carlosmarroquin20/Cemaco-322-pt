@@ -41,8 +41,9 @@ Las razones están en el [ADR 0004](adr/0004-sesion-del-panel.md).
 - Sin sesión solo se ve el nombre, el precio y la imagen principal de los productos publicados. No salen
   el SKU, la versión ni el inventario.
 - La regla de publicación se aplica dentro de la consulta: los productos ocultos no salen de la base.
-- Si alguien del personal navega la tienda, la respuesta que renueva su cookie no se puede guardar en
-  cachés compartidas.
+- La página se arma sin enviar cookies a la API: es la misma para todos, con o sin sesión del panel.
+- Si alguien del personal pide algo a la API de la tienda, la respuesta que renueva su cookie no se puede
+  guardar en cachés compartidas.
 
 ### Imágenes
 Los pasos y sus razones están en el [ADR 0005](adr/0005-imagenes-de-productos.md).

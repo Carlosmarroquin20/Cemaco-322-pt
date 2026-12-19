@@ -1,0 +1,75 @@
+import { cleanup, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import Page from "./page";
+
+vi.mock("next/navigation", () => ({
+  notFound: () => {
+    throw new Error("no existe");
+  },
+}));
+
+beforeEach(() => vi.stubEnv("API_URL", "http://api"));
+afterEach(() => {
+  cleanup();
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+
+function responder(cuerpo: object, status = 200) {
+  const fetch = vi.fn().mockResolvedValue(Response.json(cuerpo, { status }));
+  vi.stubGlobal("fetch", fetch);
+  return fetch;
+}
+
+const abrir = (consulta: Record<string, string> = {}) =>
+  Page({ params: Promise.resolve({}), searchParams: Promise.resolve(consulta) });
+
+const vacia = { elementos: [], numero: 1, total: 0, paginas: 0 };
+
+test("muestra el nombre, el precio y la miniatura de cada producto", async () => {
+  const olla = { id: "7", nombre: "Olla", precio: 1159.9, imagen: "a" };
+  const sarten = { id: "8", nombre: "Sartén", precio: 90, imagen: "b" };
+  responder({ elementos: [olla, sarten], numero: 1, total: 2, paginas: 1 });
+
+  render(await abrir());
+
+  const [primera, segunda] = screen.getAllByRole("listitem");
+  expect(primera?.textContent).toBe("OllaQ\u00a01,159.90");
+  expect(segunda?.textContent).toBe("SarténQ\u00a090.00");
+  expect(primera && within(primera).getByRole("presentation").getAttribute("src")).toBe(
+    "/api/productos/7/imagenes/a?miniatura=true",
+  );
+});
+
+// Con la sesión del panel, la respuesta podría cambiar según quién mire.
+test("consulta la API sin enviar cookies y sin que la dirección altere la consulta", async () => {
+  const fetch = responder(vacia);
+
+  await abrir({ pagina: "1&total=9" });
+
+  expect(fetch).toHaveBeenCalledExactlyOnceWith("http://api/api/productos?pagina=1%26total%3D9", {
+    cache: "no-store",
+  });
+});
+
+test("sin productos lo dice en vez de quedar en blanco", async () => {
+  responder(vacia);
+
+  render(await abrir());
+
+  expect(screen.getByText(/no hay productos disponibles/)).toBeDefined();
+});
+
+test("una página que no existe no se muestra vacía", async () => {
+  responder({ ...vacia, numero: 9, total: 30, paginas: 2 });
+  await expect(abrir({ pagina: "9" })).rejects.toThrow("no existe");
+
+  responder({}, 400);
+  await expect(abrir({ pagina: "abc" })).rejects.toThrow("no existe");
+});
+
+test("si la API falla no finge que no hay productos", async () => {
+  responder({}, 500);
+
+  await expect(abrir()).rejects.toThrow("La API respondió 500");
+});

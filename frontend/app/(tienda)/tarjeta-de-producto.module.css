@@ -1,0 +1,28 @@
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-tarjeta);
+  background: var(--fondo);
+}
+
+.tarjeta img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 229 / 200;
+  object-fit: contain;
+}
+
+.tarjeta h2 {
+  margin: 12px 0;
+  font-size: 14px;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+/* Al fondo de la tarjeta, para que los precios de una fila queden alineados. */
+.tarjeta p {
+  margin: auto 0 0;
+  font-weight: 700;
+}
