@@ -21,6 +21,19 @@
           }
         ]
       }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/formatear-archivo.mjs"],
+            "timeout": 60
+          }
+        ]
+      }
     ]
   }
 }
