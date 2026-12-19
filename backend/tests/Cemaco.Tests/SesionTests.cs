@@ -63,6 +63,7 @@ public class SesionTests(ApiConBase api)
                 "Health checks",
                 "HTTP: GET /api/panel/csrf",
                 "HTTP: GET /api/productos/",
+                "HTTP: GET /api/productos/{id:guid}/imagenes/{imagenId:guid}",
                 "HTTP: POST /api/panel/sesion",
             ],
             publicos);

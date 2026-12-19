@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Cemaco.Application;
@@ -51,6 +52,74 @@ public class TiendaTests(ApiConBase api)
         var listado = (await ListarTodoAsync()).Single(elemento => elemento.Id == producto.Id);
 
         Assert.Equal(producto.Imagenes[0], listado.Imagen);
+    }
+
+    [Fact]
+    public async Task Entrega_las_imagenes_de_un_producto_publicado()
+    {
+        var producto = await CrearProductoAsync();
+
+        var respuesta = await VerImagenAsync(producto);
+
+        Assert.Equal(HttpStatusCode.OK, respuesta.StatusCode);
+        Assert.Equal("image/webp", respuesta.Content.Headers.ContentType?.MediaType);
+        Assert.Equal("public, max-age=3600", respuesta.Headers.CacheControl?.ToString());
+    }
+
+    [Theory]
+    [InlineData(5, false)]
+    [InlineData(6, true)]
+    public async Task La_imagen_de_un_producto_sin_publicar_responde_igual_que_una_inexistente(
+        int inventario, bool eliminado)
+    {
+        var producto = await CrearProductoAsync(inventario, eliminado: eliminado);
+
+        var sinPublicar = await VerImagenAsync(producto);
+        var inexistente = await api.CreateClient()
+            .GetAsync($"{Productos}/{Guid.NewGuid()}/imagenes/{Guid.NewGuid()}", Cancelacion);
+
+        Assert.Equal(HttpStatusCode.NotFound, sinPublicar.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, inexistente.StatusCode);
+        Assert.Equal(await LeerSinTrazaAsync(inexistente), await LeerSinTrazaAsync(sinPublicar));
+        Assert.Null(sinPublicar.Headers.CacheControl);
+    }
+
+    [Fact]
+    public async Task No_entrega_la_imagen_de_un_producto_sin_publicar_usando_otro_que_si_lo_esta()
+    {
+        var (publicado, oculto) = (await CrearProductoAsync(), await CrearProductoAsync(inventario: 5));
+
+        var respuesta = await api.CreateClient()
+            .GetAsync($"{Productos}/{publicado.Id}/imagenes/{oculto.Imagenes[0]}", Cancelacion);
+
+        Assert.Equal(HttpStatusCode.NotFound, respuesta.StatusCode);
+    }
+
+    [Fact]
+    public async Task Una_respuesta_que_renueva_la_sesion_del_personal_no_se_guarda_en_caches_compartidas()
+    {
+        var producto = await CrearProductoAsync();
+        var cliente = api.CrearClienteDelPanel();
+        await cliente.EntrarAsync(ApiConBase.CorreoAdministrador, ApiConBase.Contrasena);
+
+        var respuesta = await cliente.GetAsync(Ruta(producto), Cancelacion);
+
+        Assert.Equal(HttpStatusCode.OK, respuesta.StatusCode);
+        Assert.True(respuesta.Headers.Contains("Set-Cookie"));
+        Assert.True(respuesta.Headers.CacheControl?.NoStore);
+        Assert.False(respuesta.Headers.CacheControl?.Public);
+    }
+
+    private static string Ruta(Producto producto) => $"{Productos}/{producto.Id}/imagenes/{producto.Imagenes[0]}";
+
+    private Task<HttpResponseMessage> VerImagenAsync(Producto producto) =>
+        api.CreateClient().GetAsync(Ruta(producto), Cancelacion);
+
+    private static async Task<string> LeerSinTrazaAsync(HttpResponseMessage respuesta)
+    {
+        var cuerpo = await respuesta.Content.ReadFromJsonAsync<Dictionary<string, JsonElement>>(Cancelacion);
+        cuerpo!.Remove("traceId");
+        return JsonSerializer.Serialize(cuerpo);
     }
 
     private async Task<List<ProductoDeTienda>> ListarTodoAsync()

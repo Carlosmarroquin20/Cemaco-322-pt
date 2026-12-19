@@ -1,3 +1,5 @@
+using Cemaco.Domain;
+
 namespace Cemaco.Application.Productos;
 
 public sealed class ImagenService(
@@ -63,11 +65,16 @@ public sealed class ImagenService(
         return ProductoDelPanel.De(producto);
     }
 
-    public async Task<Stream?> AbrirImagenAsync(Guid productoId, Guid imagenId, CancellationToken cancelacion)
+    public async Task<Stream?> AbrirImagenAsync(Guid productoId, Guid imagenId, CancellationToken cancelacion) =>
+        await AbrirAsync(await productos.BuscarAsync(productoId, cancelacion), imagenId, cancelacion);
+
+    /// <summary>Para quien no tiene sesión: la de un producto sin publicar es como si no existiera.</summary>
+    public async Task<Stream?> AbrirImagenPublicadaAsync(Guid productoId, Guid imagenId, CancellationToken cancelacion)
     {
         var producto = await productos.BuscarAsync(productoId, cancelacion);
-        return producto is not null && producto.Imagenes.Contains(imagenId)
-            ? await storage.AbrirAsync(imagenId, cancelacion)
-            : null;
+        return producto?.EsVisibleEnTienda() == true ? await AbrirAsync(producto, imagenId, cancelacion) : null;
     }
+
+    private async Task<Stream?> AbrirAsync(Producto? producto, Guid imagenId, CancellationToken cancelacion) =>
+        producto?.Imagenes.Contains(imagenId) == true ? await storage.AbrirAsync(imagenId, cancelacion) : null;
 }

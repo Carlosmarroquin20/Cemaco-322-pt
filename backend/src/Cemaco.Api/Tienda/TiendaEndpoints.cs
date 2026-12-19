@@ -12,6 +12,7 @@ internal static class TiendaEndpoints
         var productos = app.MapGroup("/api/productos").AllowAnonymous();
 
         productos.MapGet("/", ListarAsync);
+        productos.MapGet("/{id:guid}/imagenes/{imagenId:guid}", AbrirImagenAsync);
     }
 
     private static async Task<Ok<Pagina<ProductoDeTienda>>> ListarAsync(
@@ -19,4 +20,18 @@ internal static class TiendaEndpoints
         CancellationToken cancelacion,
         [Range(1, 10_000, ErrorMessage = "La página no es válida.")] int pagina = 1) =>
         TypedResults.Ok(await productos.ListarProductosDeTiendaAsync(pagina, cancelacion));
+
+    private static async Task<Results<FileStreamHttpResult, NotFound>> AbrirImagenAsync(
+        Guid id, Guid imagenId, ImagenService imagenes, HttpResponse respuesta, CancellationToken cancelacion)
+    {
+        var imagen = await imagenes.AbrirImagenPublicadaAsync(id, imagenId, cancelacion);
+        if (imagen is null)
+        {
+            return TypedResults.NotFound();
+        }
+
+        // Una imagen nunca cambia, pero puede dejar de publicarse: por eso una hora y no un año.
+        respuesta.Headers.CacheControl = "public, max-age=3600";
+        return TypedResults.Stream(imagen, "image/webp");
+    }
 }

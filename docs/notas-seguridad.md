@@ -38,6 +38,8 @@ Las razones están en el [ADR 0004](adr/0004-sesion-del-panel.md).
 - Sin sesión solo se ve el nombre, el precio y la imagen principal de los productos publicados. No salen
   el SKU, la versión ni el inventario.
 - La regla de publicación se aplica dentro de la consulta: los productos ocultos no salen de la base.
+- Si alguien del personal navega la tienda, la respuesta que renueva su cookie no se puede guardar en
+  cachés compartidas.
 
 ### Imágenes
 Los pasos y sus razones están en el [ADR 0005](adr/0005-imagenes-de-productos.md).
@@ -48,7 +50,8 @@ Los pasos y sus razones están en el [ADR 0005](adr/0005-imagenes-de-productos.m
 - El peso y las dimensiones se revisan antes de abrir el archivo.
 - El código nativo procesa una imagen a la vez, en un contenedor con tope de memoria y de procesos. La
   CI sube una imagen al sistema completo para comprobar que funciona.
-- Las imágenes solo se entregan con sesión. Sin ella, conocer la dirección no sirve.
+- Sin sesión solo se entregan las de productos publicados. Las demás responden igual que si no existieran,
+  aunque se conozca la dirección.
 - Si la base rechaza el cambio, el archivo se borra.
 
 ### Páginas
@@ -101,7 +104,7 @@ Los pasos y sus razones están en el [ADR 0005](adr/0005-imagenes-de-productos.m
 | Un ataque masivo al login puede demorar la entrada al panel | Los intentos se atienden de uno en uno. A cambio, la tienda sigue funcionando. En producción conviene un límite de peticiones antes de llegar a la API. |
 | Las llaves que firman las cookies están sin cifrar en la base | Quien lea la base podría fabricar una sesión. En producción se cifran con un certificado o con el gestor de llaves de la plataforma. |
 | Una imagen que aproveche una falla de SkiaSharp podría ejecutar código en la API | Es código nativo. Solo puede subir archivos quien tiene cuenta, el contenedor no tiene root ni puede modificar sus archivos, y Trivy avisa si se publica una vulnerabilidad. |
-| Puede quedar un archivo sin producto | Solo si la API se apaga justo entre guardar el archivo y guardar la base. Ocupa espacio, pero nadie puede verlo. |
+| Puede quedar un archivo sin producto | Solo si la API se apaga, o se corta la petición, justo entre el cambio del archivo y el de la base. Ocupa espacio, pero nadie puede verlo. |
 | Los bloqueos no generan ningún aviso | Se ven en la base, pero nadie se entera de un ataque en curso. En producción conviene una alerta. |
 | Las claves llegan a los contenedores como variables de entorno | Quien controle Docker puede leerlas. En producción se usará el gestor de secretos de la plataforma. |
 | La API y la base se comunican sin TLS | Ocurre dentro de una red privada de Docker. En la nube la conexión debe exigir TLS. |

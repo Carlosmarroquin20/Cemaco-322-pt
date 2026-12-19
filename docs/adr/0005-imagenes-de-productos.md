@@ -25,7 +25,8 @@ Nunca se guarda el archivo recibido. Se abre y se crea una **imagen nueva**, que
   usar un servicio en la nube se cambia esa clase.
 - **En la base:** una lista de identificadores dentro del producto. La posición es el orden y la primera
   es la principal. Así, el aviso de edición simultánea también protege las imágenes.
-- **Quién las ve:** solo se entregan a través de la API, que revisa el permiso en cada petición.
+- **Quién las ve:** solo se entregan a través de la API. Con sesión del panel, todas. Sin sesión, solo las
+  de productos publicados; las demás responden igual que si no existieran.
 - **Si algo falla:** se guarda primero el archivo y después la base. Si la base lo rechaza, se borra el
   archivo.
 
@@ -48,5 +49,10 @@ root ni poder modificar sus archivos.
 - El respaldo debe incluir la base y el volumen.
 - Las imágenes se procesan de una en una. Con el máximo de 25 megapíxeles tarda cerca de un segundo.
 - De un WebP animado queda solo el primer cuadro.
+- Una imagen pública puede quedar hasta una hora en el navegador de quien ya la vio, aunque el producto
+  se deje de publicar.
+- Eliminar un producto conserva sus imágenes, igual que su registro.
+- Si la conexión con la base se pierde justo al confirmar, el producto podría quedar con una imagen que no
+  existe. Se quita desde el panel.
 - Si el archivo pesa más de 5 MB, la API corta la conexión y Next.js responde 500 en vez de 413. El
   formulario debe revisar el peso antes de enviarlo.
