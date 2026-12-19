@@ -1,0 +1,120 @@
+.encabezado ul {
+  display: flex;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cintillo {
+  padding: 8px 16px;
+  background: #f1f2ff;
+  font-size: 12px;
+}
+
+.cintillo ul {
+  justify-content: space-between;
+}
+
+.cintillo a,
+.navegacion a {
+  color: #333333;
+  text-decoration: none;
+}
+
+.principal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  padding: 12px 16px;
+  background: var(--azul);
+}
+
+.logo {
+  margin-right: auto;
+  padding: 4px 0 4px 40px;
+  color: var(--fondo);
+  background: url("../icon.png") left center / 32px no-repeat;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-decoration: none;
+}
+
+/* En el celular, el buscador ocupa su propia fila debajo del logo. */
+.principal input {
+  order: 1;
+  padding: 7px 16px;
+  border-color: var(--fondo);
+  background: var(--fondo);
+}
+
+.principal button {
+  padding: 4px 0;
+  border: 0;
+  font-size: 14px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.principal button:hover {
+  background: none;
+}
+
+.navegacion {
+  background: var(--fondo);
+  box-shadow: var(--sombra);
+  font-size: 14px;
+}
+
+/* En el celular no caben todos: se deslizan de lado, sin mover la página. */
+.navegacion ul {
+  padding: 0 16px;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.navegacion a {
+  display: block;
+  padding: 12px 0;
+}
+
+.cintillo a:hover,
+.navegacion a:hover {
+  text-decoration: underline;
+}
+
+@media (min-width: 900px) {
+  /* Al bajar, el cintillo sale de la pantalla y lo demás queda fijo, como en cemaco.com. */
+  .encabezado {
+    position: sticky;
+    top: -33px;
+    z-index: 1;
+  }
+
+  .cintillo {
+    height: 33px;
+  }
+
+  .cintillo,
+  .principal {
+    padding-right: max(16px, (100% - 1378px) / 2);
+    padding-left: max(16px, (100% - 1378px) / 2);
+  }
+
+  .principal {
+    flex-wrap: nowrap;
+    gap: 32px;
+  }
+
+  .principal input {
+    order: 0;
+    flex: 0 1 600px;
+    margin-right: auto;
+  }
+
+  .navegacion ul {
+    justify-content: center;
+  }
+}

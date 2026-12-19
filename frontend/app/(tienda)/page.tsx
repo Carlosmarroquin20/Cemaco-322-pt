@@ -1,4 +1,4 @@
-import { EstadoApi } from "./estado-api";
+import { EstadoApi } from "../estado-api";
 
 export default function Page() {
   return (

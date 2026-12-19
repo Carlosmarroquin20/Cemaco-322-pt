@@ -1,0 +1,17 @@
+.tienda {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.contenido {
+  flex: 1;
+  /* El header fijo taparía el principio al saltar aquí. */
+  scroll-margin-top: 130px;
+}
+
+/* Solo aparece al llegar con el teclado: evita recorrer todo el menú en cada página. */
+.saltar:not(:focus) {
+  position: absolute;
+  transform: translateY(-200%);
+}

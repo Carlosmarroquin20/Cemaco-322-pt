@@ -1,0 +1,61 @@
+.pie {
+  margin-top: 48px;
+  padding: 0 max(16px, (100% - 1378px) / 2) 24px;
+  border-radius: 20px 20px 0 0;
+  color: var(--fondo);
+  background: var(--azul);
+  font-size: 14px;
+}
+
+.pie ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pie a {
+  display: inline-block;
+  padding: 4px 0;
+  color: var(--fondo);
+  text-decoration: none;
+  /* Al retroceder con el teclado, el header fijo taparía el enlace. */
+  scroll-margin-top: 130px;
+}
+
+.contacto {
+  padding: 16px 0;
+  border-bottom: 1px solid rgb(255 255 255 / 40%);
+}
+
+.contacto ul,
+.legal ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 32px;
+  justify-content: center;
+}
+
+.columnas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 24px;
+  padding: 24px 0;
+}
+
+.columnas h2 {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.legal {
+  text-align: center;
+}
+
+.legal p {
+  margin: 8px 0 0;
+}
+
+.legal a,
+.pie a:hover {
+  text-decoration: underline;
+}
