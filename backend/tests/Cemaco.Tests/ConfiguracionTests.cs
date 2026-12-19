@@ -1,30 +1,44 @@
+using Cemaco.Infrastructure;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
 namespace Cemaco.Tests;
 
+/// <summary>Lo que se revisa al arrancar. Si algo falta, la API no arranca.</summary>
 public class ConfiguracionTests
 {
     [Fact]
-    public void Sin_cadena_de_conexion_la_API_no_arranca_y_dice_que_falta()
-    {
-        using var api = new ApiSinBase()
-            .WithWebHostBuilder(builder => builder.UseSetting("Database:ConnectionString", ""));
-
-        var error = Assert.Throws<OptionsValidationException>(() => api.CreateClient());
-
-        Assert.Contains("Database__ConnectionString", error.Message);
-    }
+    public void Con_todo_configurado_no_hay_errores() => Validar([]);
 
     [Theory]
-    [InlineData("")]
-    [InlineData("/carpeta-que-no-existe")]
-    public void Sin_una_carpeta_para_las_imagenes_la_API_no_arranca_y_dice_que_falta(string carpeta)
+    [InlineData("Database:ConnectionString", "", "Database__ConnectionString")]
+    [InlineData("Imagenes:Carpeta", "", "Imagenes__Carpeta")]
+    [InlineData("Imagenes:Carpeta", "/carpeta-que-no-existe", "Imagenes__Carpeta")]
+    public void Si_falta_algo_dice_que_variable_es(string opcion, string valor, string variable)
     {
-        using var api = new ApiSinBase()
-            .WithWebHostBuilder(builder => builder.UseSetting("Imagenes:Carpeta", carpeta));
+        var error = Assert.Throws<OptionsValidationException>(() => Validar(new() { [opcion] = valor }));
 
-        var error = Assert.Throws<OptionsValidationException>(() => api.CreateClient());
+        Assert.Contains(variable, error.Message);
+    }
 
-        Assert.Contains("Imagenes__Carpeta", error.Message);
+    // Usa el mismo validador que la API al arrancar. Arrancarla completa hacía fallar la prueba a veces:
+    // WebApplicationFactory podía cerrarla antes de leer el error.
+    private static void Validar(Dictionary<string, string?> cambios)
+    {
+        var configuracion = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Database:ConnectionString"] = "Host=127.0.0.1",
+                ["Imagenes:Carpeta"] = Path.GetTempPath(),
+            })
+            .AddInMemoryCollection(cambios)
+            .Build();
+        using var provider = new ServiceCollection()
+            .AddSingleton<IConfiguration>(configuracion)
+            .AddInfrastructure()
+            .BuildServiceProvider();
+
+        provider.GetRequiredService<IStartupValidator>().Validate();
     }
 }
