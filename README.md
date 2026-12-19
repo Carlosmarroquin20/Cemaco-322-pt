@@ -3,7 +3,8 @@
 Prueba técnica: tienda en línea con una vista pública de productos y un panel de administración con
 roles. El detalle está en [docs/alcance.md](docs/alcance.md).
 
-**Estado:** fase 1, acceso al panel con dos roles. Todavía no hay productos ni diseño.
+**Estado:** fase 2, API de productos e imágenes. Las pantallas llegan en las fases 3 y 4; por ahora solo
+se puede entrar al panel.
 
 ## Cómo levantarlo
 
@@ -39,7 +40,8 @@ Navegador ──► Next.js ──► /api/* ──► API .NET ──► Postgr
 
 El navegador solo habla con Next.js. El porqué está en el
 [ADR 0003](docs/adr/0003-mismo-dominio-y-cookies.md), y cómo funciona la sesión, en el
-[ADR 0004](docs/adr/0004-sesion-del-panel.md).
+[ADR 0004](docs/adr/0004-sesion-del-panel.md). Las imágenes tienen su propio control, explicado en el
+[ADR 0005](docs/adr/0005-imagenes-de-productos.md).
 
 ## Pruebas
 
