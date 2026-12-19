@@ -24,7 +24,8 @@ Nunca se guarda el archivo recibido. Se abre y se crea una **imagen nueva**, que
 - **Dónde se guardan:** en un volumen de Docker. Solo `ImagenStorage` sabe que es una carpeta; para
   usar un servicio en la nube se cambia esa clase.
 - **En la base:** una lista de identificadores dentro del producto. La posición es el orden y la primera
-  es la principal. Así, el aviso de edición simultánea también protege las imágenes.
+  es la principal. Así, el aviso de edición simultánea también protege las imágenes: subir, ordenar y quitar
+  exigen la versión del producto que se tenía en pantalla.
 - **Quién las ve:** solo se entregan a través de la API. Con sesión del panel, todas. Sin sesión, solo las
   de productos publicados; las demás responden igual que si no existieran.
 - **Si algo falla:** se guarda primero el archivo y después la base. Si la base lo rechaza, se borra el

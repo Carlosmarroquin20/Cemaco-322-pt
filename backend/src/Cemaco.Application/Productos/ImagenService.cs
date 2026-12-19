@@ -6,7 +6,7 @@ public sealed class ImagenService(
     IProductoRepository productos, IConversorDeImagenes conversor, IImagenStorage storage)
 {
     public async Task<ProductoDelPanel?> AgregarImagenAsync(
-        Guid productoId, byte[] original, CancellationToken cancelacion)
+        Guid productoId, uint version, byte[] original, CancellationToken cancelacion)
     {
         var producto = await productos.BuscarAsync(productoId, cancelacion);
         if (producto is null)
@@ -14,6 +14,7 @@ public sealed class ImagenService(
             return null;
         }
 
+        producto.ExigirVersion(version);
         // Al azar y no por fecha, como el id del producto: así no se puede deducir.
         var imagenId = Guid.NewGuid();
         // Primero la regla de seis imágenes: convertir es lo más costoso.
@@ -51,10 +52,16 @@ public sealed class ImagenService(
     }
 
     public async Task<ProductoDelPanel?> QuitarImagenAsync(
-        Guid productoId, Guid imagenId, CancellationToken cancelacion)
+        Guid productoId, uint version, Guid imagenId, CancellationToken cancelacion)
     {
         var producto = await productos.BuscarAsync(productoId, cancelacion);
-        if (producto is null || !producto.QuitarImagen(imagenId))
+        if (producto is null)
+        {
+            return null;
+        }
+
+        producto.ExigirVersion(version);
+        if (!producto.QuitarImagen(imagenId))
         {
             return null;
         }

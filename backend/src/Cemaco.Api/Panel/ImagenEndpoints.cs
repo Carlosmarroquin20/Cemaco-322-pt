@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Cemaco.Api.Panel;
 
-/// <summary>Cada cambio devuelve el producto completo, porque también cambia su versión.</summary>
+/// <summary>Cada cambio exige la versión que se tenía en pantalla y devuelve el producto con la nueva.</summary>
 internal static class ImagenEndpoints
 {
     private const int PesoMaximo = 5 * 1024 * 1024;
@@ -22,12 +22,12 @@ internal static class ImagenEndpoints
 
     // El cuerpo es el archivo, sin formulario: no hay nombre ni tipo enviados por el usuario en los que confiar.
     private static async Task<Results<Ok<ProductoDelPanel>, NotFound>> AgregarAsync(
-        Guid id, Stream archivo, ImagenService imagenes, CancellationToken cancelacion)
+        Guid id, uint version, Stream archivo, ImagenService imagenes, CancellationToken cancelacion)
     {
         using var original = new MemoryStream();
         await archivo.CopyToAsync(original, cancelacion);
 
-        return Responder(await imagenes.AgregarImagenAsync(id, original.ToArray(), cancelacion));
+        return Responder(await imagenes.AgregarImagenAsync(id, version, original.ToArray(), cancelacion));
     }
 
     private static async Task<Results<Ok<ProductoDelPanel>, NotFound>> OrdenarAsync(
@@ -35,8 +35,8 @@ internal static class ImagenEndpoints
         Responder(await imagenes.OrdenarImagenesAsync(id, version, orden, cancelacion));
 
     private static async Task<Results<Ok<ProductoDelPanel>, NotFound>> QuitarAsync(
-        Guid id, Guid imagenId, ImagenService imagenes, CancellationToken cancelacion) =>
-        Responder(await imagenes.QuitarImagenAsync(id, imagenId, cancelacion));
+        Guid id, uint version, Guid imagenId, ImagenService imagenes, CancellationToken cancelacion) =>
+        Responder(await imagenes.QuitarImagenAsync(id, version, imagenId, cancelacion));
 
     private static async Task<Results<FileStreamHttpResult, NotFound>> AbrirAsync(
         Guid id, Guid imagenId, ImagenService imagenes, CancellationToken cancelacion) =>

@@ -75,11 +75,11 @@ jobs:
           }
           touch cookies
           enviar --json "{\"correo\":\"$ADMIN_CORREO\",\"contrasena\":\"$ADMIN_CONTRASENA\"}" "$panel/sesion"
-          id="$(enviar --json '{"nombre":"Prueba","descripcion":"Prueba","precio":1,"sku":"CI-1","inventario":6}' \
-            "$panel/productos" | jq --raw-output .id)"
+          imagenes="$(enviar --json '{"nombre":"Prueba","descripcion":"Prueba","precio":1,"sku":"CI-1","inventario":6}' \
+            "$panel/productos" | jq --raw-output '"\(.id)/imagenes?version=\(.version)"')"
           base64 --decode > punto.png \
             <<< 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
-          enviar --data-binary @punto.png "$panel/productos/$id/imagenes" | jq --exit-status .visibleEnTienda
+          enviar --data-binary @punto.png "$panel/productos/$imagenes" | jq --exit-status .visibleEnTienda
       - name: Buscar vulnerabilidades en las imágenes
         # Trivy recibe cada imagen como archivo: así no necesita controlar Docker.
         run: |

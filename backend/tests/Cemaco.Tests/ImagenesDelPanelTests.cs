@@ -25,11 +25,11 @@ public class ImagenesDelPanelTests(ApiConBase api)
 
         var primera = await LeerAsync(await SubirAsync(cliente, ruta));
         var (a, b) = (primera.Imagenes[0], (await LeerAsync(await SubirAsync(cliente, ruta))).Imagenes[1]);
-        var version = (await cliente.GetFromJsonAsync<ProductoDelPanel>(ruta, Cancelacion))!.Version;
+        var version = (await BuscarAsync(cliente, ruta)).Version;
         var ordenado = await LeerAsync(await cliente.EnviarConTokenAsync(
             HttpMethod.Put, $"{ruta}/imagenes?version={version}", new[] { b, a }));
         var imagen = await cliente.GetAsync($"{ruta}/imagenes/{b}", Cancelacion);
-        var sinLaPrincipal = await LeerAsync(await cliente.EnviarConTokenAsync(HttpMethod.Delete, $"{ruta}/imagenes/{b}"));
+        var sinLaPrincipal = await LeerAsync(await QuitarAsync(cliente, ruta, b, ordenado.Version));
 
         Assert.True(primera.VisibleEnTienda);
         Assert.Equal([b, a], ordenado.Imagenes);
@@ -61,7 +61,7 @@ public class ImagenesDelPanelTests(ApiConBase api)
         var imagen = (await LeerAsync(await SubirAsync(cliente, suya))).Imagenes[0];
 
         var ver = await cliente.GetAsync($"{otra}/imagenes/{imagen}", Cancelacion);
-        var quitar = await cliente.EnviarConTokenAsync(HttpMethod.Delete, $"{otra}/imagenes/{imagen}");
+        var quitar = await QuitarAsync(cliente, otra, imagen, (await BuscarAsync(cliente, otra)).Version);
 
         Assert.Equal(HttpStatusCode.NotFound, ver.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, quitar.StatusCode);
@@ -92,7 +92,8 @@ public class ImagenesDelPanelTests(ApiConBase api)
         var ruta = await CrearProductoAsync(cliente);
         var svg = new StringContent("<svg xmlns='http://www.w3.org/2000/svg'/>", null, "image/jpeg");
 
-        var respuesta = await cliente.EnviarConTokenAsync(HttpMethod.Post, $"{ruta}/imagenes", svg);
+        var version = (await BuscarAsync(cliente, ruta)).Version;
+        var respuesta = await cliente.EnviarConTokenAsync(HttpMethod.Post, $"{ruta}/imagenes?version={version}", svg);
 
         await EsProblemaAsync(respuesta, HttpStatusCode.BadRequest, "Solo se aceptan imágenes JPG, PNG o WebP.");
     }
@@ -113,19 +114,54 @@ public class ImagenesDelPanelTests(ApiConBase api)
         Assert.Equal(antes, ContarArchivos());
     }
 
+    // Sin este aviso, quien cambia una imagen recibiría la versión nueva sin haber visto el cambio de la otra
+    // persona, y al guardar sus datos lo borraría.
     [Fact]
-    public async Task No_cambia_el_orden_si_otra_persona_modifico_el_producto()
+    public async Task No_cambia_las_imagenes_si_otra_persona_modifico_el_producto()
     {
         var cliente = await EntrarAsync(api);
         var ruta = await CrearProductoAsync(cliente);
-        var primera = await LeerAsync(await SubirAsync(cliente, ruta));
-        var actual = await LeerAsync(await SubirAsync(cliente, ruta));
+        await SubirAsync(cliente, ruta);
+        var alAbrir = await LeerAsync(await SubirAsync(cliente, ruta));
+        var datos = ProductoTests.Datos with { Sku = alAbrir.Sku, Precio = 99 };
+        await LeerAsync(await cliente.EnviarConTokenAsync(HttpMethod.Put, $"{ruta}?version={alAbrir.Version}", datos));
+        var archivos = ContarArchivos();
 
-        var respuesta = await cliente.EnviarConTokenAsync(
-            HttpMethod.Put, $"{ruta}/imagenes?version={primera.Version}", actual.Imagenes.Reverse());
+        var respuestas = new[]
+        {
+            await SubirAsync(cliente, ruta, alAbrir.Version),
+            await cliente.EnviarConTokenAsync(
+                HttpMethod.Put, $"{ruta}/imagenes?version={alAbrir.Version}", alAbrir.Imagenes.Reverse()),
+            await QuitarAsync(cliente, ruta, alAbrir.Imagenes[0], alAbrir.Version),
+        };
 
-        await EsProblemaAsync(
-            respuesta, HttpStatusCode.Conflict, "Otra persona modificó este producto. Vuelve a cargarlo antes de guardar.");
+        foreach (var respuesta in respuestas)
+        {
+            await EsProblemaAsync(
+                respuesta, HttpStatusCode.Conflict, "Otra persona modificó este producto. Vuelve a cargarlo antes de guardar.");
+        }
+
+        Assert.Equal(alAbrir.Imagenes, (await BuscarAsync(cliente, ruta)).Imagenes);
+        Assert.Equal(archivos, ContarArchivos());
+    }
+
+    [Fact]
+    public async Task No_cambia_las_imagenes_sin_decir_que_version_se_tenia_en_pantalla()
+    {
+        var cliente = await EntrarAsync(api);
+        var ruta = await CrearProductoAsync(cliente);
+        var imagen = (await LeerAsync(await SubirAsync(cliente, ruta))).Imagenes[0];
+
+        var respuestas = new[]
+        {
+            await cliente.EnviarConTokenAsync(
+                HttpMethod.Post, $"{ruta}/imagenes", new ByteArrayContent(ImagenDePrueba.Crear())),
+            await cliente.EnviarConTokenAsync(HttpMethod.Put, $"{ruta}/imagenes", new[] { imagen }),
+            await cliente.EnviarConTokenAsync(HttpMethod.Delete, $"{ruta}/imagenes/{imagen}"),
+        };
+
+        Assert.All(respuestas, respuesta => Assert.Equal(HttpStatusCode.BadRequest, respuesta.StatusCode));
+        Assert.Equal([imagen], (await BuscarAsync(cliente, ruta)).Imagenes);
     }
 
     [Theory]
@@ -136,9 +172,11 @@ public class ImagenesDelPanelTests(ApiConBase api)
         // El límite lo aplica Kestrel; el servidor en memoria lo ignora. La sesión sirve en los dos.
         using var apiConKestrel = api.WithWebHostBuilder(_ => { });
         apiConKestrel.UseKestrel(0);
-        var ruta = await CrearProductoAsync(await EntrarAsync(api));
+        var cliente = await EntrarAsync(api);
+        var ruta = await CrearProductoAsync(cliente);
+        var version = (await BuscarAsync(cliente, ruta)).Version;
         var (cookies, token) = await LeerSesionYTokenAsync();
-        var peticion = new HttpRequestMessage(HttpMethod.Post, $"{ruta}/imagenes")
+        var peticion = new HttpRequestMessage(HttpMethod.Post, $"{ruta}/imagenes?version={version}")
         {
             Content = new ByteArrayContent(new byte[peso]),
             Headers = { { "Cookie", cookies }, { "RequestVerificationToken", token } },
@@ -151,6 +189,9 @@ public class ImagenesDelPanelTests(ApiConBase api)
 
         Assert.Equal(esperado, respuesta.StatusCode);
         Assert.Equal("application/problem+json", respuesta.Content.Headers.ContentType?.MediaType);
+        Assert.Equal(
+            esperado == HttpStatusCode.BadRequest ? "Solo se aceptan imágenes JPG, PNG o WebP." : null,
+            (await respuesta.Content.ReadFromJsonAsync<ProblemDetails>(Cancelacion))!.Detail);
     }
 
     private static async Task<HttpClient> EntrarAsync(WebApplicationFactory<Program> fabrica)
@@ -183,8 +224,19 @@ public class ImagenesDelPanelTests(ApiConBase api)
         return $"{Productos}/{(await LeerAsync(respuesta)).Id}";
     }
 
-    private static Task<HttpResponseMessage> SubirAsync(HttpClient cliente, string ruta) =>
-        cliente.EnviarConTokenAsync(HttpMethod.Post, $"{ruta}/imagenes", new ByteArrayContent(ImagenDePrueba.Crear()));
+    /// <summary>Si no se indica la versión, usa la actual.</summary>
+    private static async Task<HttpResponseMessage> SubirAsync(HttpClient cliente, string ruta, uint? version = null)
+    {
+        version ??= (await BuscarAsync(cliente, ruta)).Version;
+        return await cliente.EnviarConTokenAsync(
+            HttpMethod.Post, $"{ruta}/imagenes?version={version}", new ByteArrayContent(ImagenDePrueba.Crear()));
+    }
+
+    private static Task<HttpResponseMessage> QuitarAsync(HttpClient cliente, string ruta, Guid imagen, uint version) =>
+        cliente.EnviarConTokenAsync(HttpMethod.Delete, $"{ruta}/imagenes/{imagen}?version={version}");
+
+    private static async Task<ProductoDelPanel> BuscarAsync(HttpClient cliente, string ruta) =>
+        (await cliente.GetFromJsonAsync<ProductoDelPanel>(ruta, Cancelacion))!;
 
     private static async Task<ProductoDelPanel> LeerAsync(HttpResponseMessage respuesta)
     {

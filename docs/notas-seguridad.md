@@ -31,7 +31,8 @@ Las razones están en el [ADR 0004](adr/0004-sesion-del-panel.md).
 - Solo el Administrador elimina. El Colaborador recibe 403 aunque llame a la API directamente.
 - Cada campo se valida dos veces: en la API y en el propio producto. PostgreSQL rechaza además un
   precio de cero, un inventario negativo y un SKU repetido.
-- Si dos personas editan el mismo producto, la segunda recibe un aviso y no borra el cambio de la otra.
+- Si dos personas editan el mismo producto o sus imágenes, la segunda recibe un aviso y no borra el cambio
+  de la otra.
 - Eliminar conserva el registro en la base.
 
 ### Tienda
