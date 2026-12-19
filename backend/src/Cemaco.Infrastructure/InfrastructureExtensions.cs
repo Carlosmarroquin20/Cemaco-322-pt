@@ -1,4 +1,5 @@
 using Cemaco.Infrastructure.Usuarios;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -24,6 +25,9 @@ public static class InfrastructureExtensions
         services.AddIdentityCore<Usuario>().AddEntityFrameworkStores<CemacoDbContext>();
         // Lo que recomienda OWASP para PBKDF2-HMAC-SHA512; el valor de Identity es 100 000.
         services.Configure<PasswordHasherOptions>(options => options.IterationCount = 220_000);
+
+        // Firman las cookies. En la base sobreviven a un reinicio; los contenedores no guardan archivos.
+        services.AddDataProtection().PersistKeysToDbContext<CemacoDbContext>();
 
         services.AddOptions<CuentasInicialesOptions>().BindConfiguration("CuentasIniciales");
         services.AddScoped<CuentasIniciales>();

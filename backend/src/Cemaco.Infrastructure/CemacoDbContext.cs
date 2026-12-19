@@ -1,12 +1,15 @@
 using Cemaco.Infrastructure.Usuarios;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace Cemaco.Infrastructure;
 
 public sealed class CemacoDbContext(DbContextOptions<CemacoDbContext> options)
-    : IdentityUserContext<Usuario, Guid>(options)
+    : IdentityUserContext<Usuario, Guid>(options), IDataProtectionKeyContext
 {
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
