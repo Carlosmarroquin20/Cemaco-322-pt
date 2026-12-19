@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Encabezado } from "../../encabezado";
 import estilos from "../../panel.module.css";
 import { exigirSesion } from "../../sesion";
-import { FormularioProducto } from "../formulario-producto";
+import { CrearProducto } from "../crear-producto";
 
 export const metadata: Metadata = { title: "Nuevo producto | Cemaco 322 PT" };
 
@@ -18,7 +18,7 @@ export default async function Page() {
           <h1>Nuevo producto</h1>
           <Link href="/panel">Volver a productos</Link>
         </div>
-        <FormularioProducto />
+        <CrearProducto />
       </main>
     </>
   );

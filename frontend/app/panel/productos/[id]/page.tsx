@@ -5,7 +5,7 @@ import { Encabezado } from "../../encabezado";
 import estilos from "../../panel.module.css";
 import type { Producto } from "../../producto";
 import { exigirSesion } from "../../sesion";
-import { FormularioProducto } from "../formulario-producto";
+import { EditarProducto } from "../editar-producto";
 
 export const metadata: Metadata = { title: "Editar producto | Cemaco 322 PT" };
 
@@ -24,7 +24,7 @@ export default async function Page({ params }: PageProps<"/panel/productos/[id]"
           <h1>Editar producto</h1>
           <Link href="/panel">Volver a productos</Link>
         </div>
-        <FormularioProducto inicial={producto} />
+        <EditarProducto inicial={producto} />
       </main>
     </>
   );

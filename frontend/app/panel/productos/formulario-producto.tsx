@@ -1,17 +1,19 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
-import { enviar, leerProblema, type Problema } from "../enviar";
+import type { Problema } from "../enviar";
 import type { Producto } from "../producto";
 import { Campo } from "./campo";
 import estilos from "./formulario-producto.module.css";
 import { type Errores, revisar } from "./revisar";
 
-/** Crea un producto o, si recibe uno, lo edita. */
-export function FormularioProducto({ inicial }: { inicial?: Producto }) {
-  const router = useRouter();
-  const [producto, setProducto] = useState(inicial);
+type Props = {
+  producto?: Producto;
+  guardar: (datos: unknown) => Promise<Problema | undefined>;
+};
+
+/** Revisa y muestra los errores. Quien lo usa decide si guardar es crear o editar. */
+export function FormularioProducto({ producto, guardar }: Props) {
   const [errores, setErrores] = useState<Errores>({});
   const [mensaje, setMensaje] = useState<string>();
   const [estado, setEstado] = useState<"editando" | "guardando" | "guardado">("editando");
@@ -30,7 +32,7 @@ export function FormularioProducto({ inicial }: { inicial?: Producto }) {
     enfocarPrimerError(formulario, problema.campos);
   }
 
-  async function guardar(evento: FormEvent<HTMLFormElement>) {
+  async function enviarFormulario(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     const formulario = evento.currentTarget;
     const datos = Object.fromEntries(new FormData(formulario)) as Record<string, string>;
@@ -41,31 +43,18 @@ export function FormularioProducto({ inicial }: { inicial?: Producto }) {
       return;
     }
 
-    const cuerpo = { ...datos, precio: Number(datos.precio), inventario: Number(datos.inventario) };
     setErrores({});
     setMensaje(undefined);
     setEstado("guardando");
+    const problema = await guardar({
+      ...datos,
+      precio: Number(datos.precio),
+      inventario: Number(datos.inventario),
+    });
 
-    const respuesta = await (producto
-      ? enviar("PUT", `/api/panel/productos/${producto.id}?version=${producto.version}`, cuerpo)
-      : enviar("POST", "/api/panel/productos", cuerpo)
-    ).catch(() => null);
-
-    if (!respuesta?.ok) {
-      rechazar(formulario, await leerProblema(respuesta, "No se pudo guardar. Revisa los datos."));
-      return;
-    }
-
-    const guardado: Producto = await respuesta.json();
-    if (producto) {
-      setProducto(guardado);
-      setEstado("guardado");
-    } else {
-      // Reemplaza la dirección para que el botón Atrás no vuelva al formulario vacío.
-      router.replace(`/panel/productos/${guardado.id}`);
-    }
-    // La lista que el navegador guarda en memoria ya no está al día.
-    router.refresh();
+    if (problema) rechazar(formulario, problema);
+    // Al crear sigue ocupado hasta que se abre la página del producto.
+    else if (producto) setEstado("guardado");
   }
 
   // noValidate: los avisos del navegador salen de uno en uno y en su propio idioma.
@@ -76,7 +65,7 @@ export function FormularioProducto({ inicial }: { inicial?: Producto }) {
       className={estilos.formulario}
       noValidate
       autoComplete="off"
-      onSubmit={guardar}
+      onSubmit={enviarFormulario}
       onInput={revisarCampo}
     >
       <Campo nombre="nombre" etiqueta="Nombre" valor={producto?.nombre} error={errores.nombre} />

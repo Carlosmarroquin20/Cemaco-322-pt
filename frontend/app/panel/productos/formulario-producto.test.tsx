@@ -1,7 +1,9 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
+import { responder } from "../api-de-prueba";
 import { publicado } from "../producto-de-prueba";
-import { FormularioProducto } from "./formulario-producto";
+import { CrearProducto } from "./crear-producto";
+import { EditarProducto } from "./editar-producto";
 
 const router = vi.hoisted(() => ({ replace: vi.fn(), refresh: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
@@ -12,27 +14,13 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-/** Responde el token CSRF antes de cada petición. */
-function responder(...respuestas: Response[]) {
-  const fetch = vi.fn(async (ruta: string, _peticion?: RequestInit) =>
-    ruta === "/api/panel/csrf"
-      ? Response.json({ token: "token-de-prueba" })
-      : (respuestas.shift() ?? Response.error()),
-  );
-  vi.stubGlobal("fetch", fetch);
-  return () =>
-    fetch.mock.calls
-      .filter(([ruta]) => ruta !== "/api/panel/csrf")
-      .map(([ruta, peticion]) => [peticion?.method, ruta, JSON.parse(String(peticion?.body))]);
-}
-
 const escribir = (etiqueta: string, value: string) =>
   fireEvent.input(screen.getByLabelText(etiqueta), { target: { value } });
 const guardar = () => fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
 
 test("crea el producto y lleva a su página", async () => {
   const leerPeticiones = responder(Response.json(publicado, { status: 201 }));
-  render(<FormularioProducto />);
+  render(<CrearProducto />);
 
   escribir("Nombre", "Sartén");
   escribir("Descripción", "De 26 cm");
@@ -42,6 +30,9 @@ test("crea el producto y lleva a su página", async () => {
   guardar();
 
   await vi.waitFor(() => expect(router.replace).toHaveBeenCalledWith("/panel/productos/7"));
+  expect(router.refresh).toHaveBeenCalledOnce();
+  // Sigue bloqueado hasta que se abre la página, para no crearlo dos veces.
+  expect(screen.getByRole("button", { name: "Guardando..." })).toHaveProperty("disabled", true);
   expect(leerPeticiones()).toEqual([
     [
       "POST",
@@ -56,7 +47,7 @@ test("al editar envía la versión más reciente en cada guardado", async () => 
     Response.json({ ...publicado, version: 2 }),
     Response.json({ ...publicado, version: 3 }),
   );
-  render(<FormularioProducto inicial={publicado} />);
+  render(<EditarProducto inicial={publicado} />);
 
   guardar();
   await screen.findByText("Cambios guardados.");
@@ -82,7 +73,7 @@ test.each([
   ["SKU", "con espacio", "El SKU solo acepta letras, números y guiones."],
 ])("al escribir en %s «%s» avisa junto al campo, y deja de avisar al corregirlo", (...caso) => {
   const [etiqueta, malo, error] = caso;
-  render(<FormularioProducto inicial={publicado} />);
+  render(<EditarProducto inicial={publicado} />);
   const campo = screen.getByLabelText(etiqueta);
   const bueno = (campo as HTMLInputElement).value;
 
@@ -96,7 +87,7 @@ test.each([
 });
 
 test("avisa si lo escrito no es un número", () => {
-  render(<FormularioProducto />);
+  render(<CrearProducto />);
 
   // Al escribir "-", el navegador avisa del cambio pero entrega un texto vacío.
   escribir("Precio en quetzales", "");
@@ -106,7 +97,7 @@ test("avisa si lo escrito no es un número", () => {
 
 test("si falta algo lo dice todo junto y no envía nada", () => {
   const leerPeticiones = responder();
-  const { container } = render(<FormularioProducto />);
+  const { container } = render(<CrearProducto />);
   guardar();
 
   expect(screen.getByText("Escribe el nombre.")).toBeDefined();
@@ -125,7 +116,7 @@ test("muestra cada error de la API junto a su campo sin perder lo escrito", asyn
       { status: 400 },
     ),
   );
-  render(<FormularioProducto inicial={publicado} />);
+  render(<EditarProducto inicial={publicado} />);
   escribir("SKU", "OTRO-1");
   guardar();
 
@@ -143,7 +134,7 @@ test.each([
   [500, {}, "No se pudo guardar"],
 ])("si la API responde %i explica qué pasó y permite reintentar", async (status, cuerpo, texto) => {
   responder(Response.json(cuerpo, { status }));
-  render(<FormularioProducto inicial={publicado} />);
+  render(<EditarProducto inicial={publicado} />);
   guardar();
 
   expect((await screen.findByRole("alert")).textContent).toContain(texto);
@@ -153,7 +144,7 @@ test.each([
 
 test("mientras guarda no se puede enviar otra vez, aunque se siga escribiendo", async () => {
   const leerPeticiones = responder(Response.json({ ...publicado, version: 2 }));
-  render(<FormularioProducto inicial={publicado} />);
+  render(<EditarProducto inicial={publicado} />);
 
   guardar();
   escribir("Nombre", "Sartén grande");
@@ -164,14 +155,14 @@ test("mientras guarda no se puede enviar otra vez, aunque se siga escribiendo", 
 });
 
 test("muestra el precio con dos decimales", () => {
-  render(<FormularioProducto inicial={publicado} />);
+  render(<EditarProducto inicial={publicado} />);
 
   expect(screen.getByLabelText("Precio en quetzales")).toHaveProperty("value", "1159.90");
 });
 
 // Firefox conserva lo escrito al recargar: se guardarían datos viejos con la versión nueva.
 test("al recargar no conserva lo escrito", () => {
-  const { container } = render(<FormularioProducto inicial={publicado} />);
+  const { container } = render(<EditarProducto inicial={publicado} />);
 
   expect(container.querySelector("form")?.getAttribute("autocomplete")).toBe("off");
 });
