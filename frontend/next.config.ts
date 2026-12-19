@@ -10,9 +10,16 @@ const config: NextConfig = {
   experimental: { agentUpgrade: false },
   // Deja la misma dirección disponible en el código del servidor.
   env: { API_URL: apiUrl },
-  // Evita que el navegador interprete un archivo como algo distinto de lo que declara.
   headers: () => [
-    { source: "/:path*", headers: [{ key: "X-Content-Type-Options", value: "nosniff" }] },
+    {
+      source: "/:path*",
+      headers: [
+        // Evita que el navegador interprete un archivo como algo distinto de lo que declara.
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        // Se parece al sitio de Cemaco: en un buscador, alguien podría confundirlos.
+        { key: "X-Robots-Tag", value: "noindex" },
+      ],
+    },
   ],
   // Para el navegador, la API vive en el mismo dominio: las cookies no necesitan CORS.
   // El destino se fija al compilar; cambiar API_URL exige construir de nuevo.

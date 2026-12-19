@@ -64,6 +64,8 @@ Los pasos y sus razones están en el [ADR 0005](adr/0005-imagenes-de-productos.m
 - Ningún sitio puede mostrar estas páginas dentro de un marco (clickjacking).
 - Lo que escribe una persona se muestra siempre como texto, nunca como HTML.
 - Las páginas del panel no se guardan en cachés, para que no queden a la vista después de salir.
+- La tienda se parece al sitio de Cemaco, así que el footer aclara que no es el oficial y cada página pide a
+  los buscadores que no la muestren. Tampoco copia la suscripción por correo: no se pide un dato que no se usa.
 - La contraseña no termina en la URL aunque el formulario se envíe antes de que cargue JavaScript.
 - La CI comprueba en el sistema completo que la política se envía y que el panel lleva al login.
 

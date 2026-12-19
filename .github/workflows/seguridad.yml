@@ -61,6 +61,7 @@ jobs:
           curl --silent --show-error --head http://127.0.0.1:3000/panel | tee panel.txt
           grep --ignore-case '^location: /panel/login' panel.txt
           grep --ignore-case "^content-security-policy: .*frame-ancestors 'none'" panel.txt
+          grep --ignore-case '^x-robots-tag: noindex' panel.txt
           # La API debe estar conectada como cemaco_api, y ese usuario no debe poder crear tablas.
           docker compose exec -T db psql --username cemaco_migraciones --dbname cemaco --tuples-only --no-align \
             --command "select distinct usename, has_schema_privilege(usename, 'public', 'CREATE')
