@@ -3,7 +3,12 @@ using Cemaco.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.AddServerHeader = false;
+    // Suficiente para cualquier JSON de esta API. Lo normal son 30 MB, y entrar no exige sesión.
+    options.Limits.MaxRequestBodySize = 64 * 1024;
+});
 
 builder.Services.AddProblemDetails();
 builder.Services.AddValidation();

@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -43,6 +44,19 @@ public class ErroresTests(ApiSinBase api) : IClassFixture<ApiSinBase>
         var respuesta = await apiConKestrel.CreateClient().GetAsync("/api/health/live", TestContext.Current.CancellationToken);
 
         Assert.False(respuesta.Headers.Contains("Server"));
+    }
+
+    [Fact]
+    public async Task Rechaza_un_cuerpo_demasiado_grande()
+    {
+        // El límite lo aplica Kestrel; el servidor en memoria lo ignora.
+        using var apiConKestrel = new ApiSinBase();
+        apiConKestrel.UseKestrel(0);
+
+        var respuesta = await apiConKestrel.CreateClient().PostAsJsonAsync(
+            "/api/panel/sesion", new { Correo = new string('a', 65 * 1024) }, TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, respuesta.StatusCode);
     }
 
     // Agrega un paso que falla al final del pipeline, para no tener un endpoint de prueba en la API.
