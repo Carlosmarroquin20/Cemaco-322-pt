@@ -8,6 +8,8 @@ const config: NextConfig = {
   // Evita que "next dev" genere AGENTS.md: las reglas del proyecto están en CLAUDE.md.
   agentRules: false,
   experimental: { agentUpgrade: false },
+  // Deja la misma dirección disponible en el código del servidor.
+  env: { API_URL: apiUrl },
   // Para el navegador, la API vive en el mismo dominio: las cookies no necesitan CORS.
   // El destino se fija al compilar; cambiar API_URL exige construir de nuevo.
   rewrites: () => [{ source: "/api/:path*", destination: `${apiUrl}/api/:path*` }],

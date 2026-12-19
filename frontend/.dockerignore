@@ -6,4 +6,5 @@
 !package.json
 !package-lock.json
 !tsconfig.json
+**/*.test.ts
 **/*.test.tsx
