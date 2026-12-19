@@ -10,7 +10,10 @@ COPY src/Cemaco.Api/Cemaco.Api.csproj src/Cemaco.Api/packages.lock.json src/Cema
 RUN dotnet restore src/Cemaco.Api --locked-mode && dotnet tool restore
 
 COPY src src
-RUN dotnet publish src/Cemaco.Api --configuration Release --no-restore --output /app/api
+# SkiaSharp trae código nativo para muchos sistemas; así se incluye solo el de este contenedor.
+ARG TARGETARCH
+RUN dotnet publish src/Cemaco.Api --configuration Release --no-restore \
+    --arch $TARGETARCH --no-self-contained --output /app/api
 
 # La API exige la cadena de conexión para crear el contexto, pero aquí no se conecta a nada.
 RUN mkdir /app/migraciones && Database__ConnectionString="Host=solo-para-compilar" \

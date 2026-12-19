@@ -42,6 +42,8 @@ public static class InfrastructureExtensions
         services.AddScoped<IProductoRepository, ProductoRepository>();
         services.AddScoped<ProductoService>();
 
+        services.AddSingleton<IConversorDeImagenes, ConversorDeImagenes>();
+
         return services;
     }
 }
