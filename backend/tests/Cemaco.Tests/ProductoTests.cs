@@ -76,6 +76,24 @@ public class ProductoTests
         Assert.Equal("Sartén de hierro", producto.Nombre);
     }
 
+    [Fact]
+    public void El_orden_debe_incluir_cada_imagen_una_sola_vez()
+    {
+        var (a, b) = (Guid.NewGuid(), Guid.NewGuid());
+        var producto = new Producto(Datos);
+        producto.AgregarImagen(a);
+        producto.AgregarImagen(b);
+
+        foreach (var orden in (Guid[][])[[], [a], [a, a], [a, Guid.NewGuid()], [a, b, b]])
+        {
+            Assert.Throws<ValidationException>(() => producto.OrdenarImagenes(orden));
+        }
+
+        producto.OrdenarImagenes([b, a]);
+
+        Assert.Equal([b, a], producto.Imagenes);
+    }
+
     private static void Rechaza(DatosDeProducto datos, string mensaje) =>
         Assert.Equal(mensaje, Assert.Throws<ValidationException>(() => new Producto(datos)).Message);
 }

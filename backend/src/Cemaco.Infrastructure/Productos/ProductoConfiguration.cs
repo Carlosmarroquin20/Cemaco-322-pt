@@ -15,6 +15,7 @@ internal sealed class ProductoConfiguration : IEntityTypeConfiguration<Producto>
             // Segunda barrera: protege los datos aunque un cambio no pase por la entidad.
             tabla.HasCheckConstraint("CK_Productos_Precio", "\"Precio\" > 0");
             tabla.HasCheckConstraint("CK_Productos_Inventario", "\"Inventario\" >= 0");
+            tabla.HasCheckConstraint("CK_Productos_Imagenes", $"cardinality(\"Imagenes\") <= {Producto.ImagenesMaximas}");
         });
 
         producto.Property(p => p.Id).ValueGeneratedNever();
@@ -22,6 +23,8 @@ internal sealed class ProductoConfiguration : IEntityTypeConfiguration<Producto>
         producto.Property(p => p.Descripcion).HasMaxLength(DatosDeProducto.DescripcionMaxima);
         producto.Property(p => p.Precio).HasPrecision(8, 2);
         producto.Property(p => p.Sku).HasMaxLength(DatosDeProducto.SkuMaximo);
+        // Hay que declararla: EF Core ignora las propiedades que no se pueden asignar.
+        producto.PrimitiveCollection(p => p.Imagenes);
         producto.Property(p => p.Version).IsRowVersion();
 
         // Los eliminados no cuentan, así que su SKU se puede volver a usar.

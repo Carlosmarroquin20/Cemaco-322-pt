@@ -10,6 +10,7 @@ public sealed record ProductoDelPanel(
     decimal Precio,
     string Sku,
     int Inventario,
+    IReadOnlyList<Guid> Imagenes,
     bool VisibleEnTienda,
     uint Version)
 {
@@ -20,6 +21,7 @@ public sealed record ProductoDelPanel(
         producto.Precio,
         producto.Sku,
         producto.Inventario,
+        producto.Imagenes,
         producto.EsVisibleEnTienda(),
         producto.Version);
 }

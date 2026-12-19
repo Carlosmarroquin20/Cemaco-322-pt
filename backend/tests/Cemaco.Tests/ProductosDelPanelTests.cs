@@ -30,10 +30,13 @@ public class ProductosDelPanelTests(ApiConBase api)
 
         Assert.Equal(HttpStatusCode.Created, creacion.StatusCode);
         Assert.Equal($"{Productos}/{creado.Id}", creacion.Headers.Location?.OriginalString);
-        Assert.Equal((12, true), (creado.Inventario, creado.VisibleEnTienda));
+        Assert.Equal(12, creado.Inventario);
         Assert.Equal(HttpStatusCode.OK, actualizacion.StatusCode);
-        Assert.Equal(("Sartén grande", 5, false), (actualizado.Nombre, actualizado.Inventario, actualizado.VisibleEnTienda));
-        Assert.Equal(actualizado, await cliente.GetFromJsonAsync<ProductoDelPanel>($"{Productos}/{creado.Id}", Cancelacion));
+        Assert.Equal(("Sartén grande", 5), (actualizado.Nombre, actualizado.Inventario));
+        Assert.Equivalent(
+            actualizado,
+            await cliente.GetFromJsonAsync<ProductoDelPanel>($"{Productos}/{creado.Id}", Cancelacion),
+            strict: true);
     }
 
     [Fact]
@@ -85,7 +88,10 @@ public class ProductosDelPanelTests(ApiConBase api)
         };
 
         Assert.All(respuestas, respuesta => Assert.Equal(HttpStatusCode.BadRequest, respuesta.StatusCode));
-        Assert.Equal(producto, await cliente.GetFromJsonAsync<ProductoDelPanel>($"{Productos}/{producto.Id}", Cancelacion));
+        Assert.Equivalent(
+            producto,
+            await cliente.GetFromJsonAsync<ProductoDelPanel>($"{Productos}/{producto.Id}", Cancelacion),
+            strict: true);
     }
 
     [Fact]

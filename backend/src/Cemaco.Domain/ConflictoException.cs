@@ -1,4 +1,4 @@
-namespace Cemaco.Application;
+namespace Cemaco.Domain;
 
 /// <summary>La petición es válida, pero choca con lo que ya está guardado. La API responde 409.</summary>
 public sealed class ConflictoException(string mensaje, Exception? causa = null) : Exception(mensaje, causa)

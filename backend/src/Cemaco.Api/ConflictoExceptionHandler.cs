@@ -1,4 +1,4 @@
-using Cemaco.Application;
+using Cemaco.Domain;
 using Microsoft.AspNetCore.Diagnostics;
 
 namespace Cemaco.Api;

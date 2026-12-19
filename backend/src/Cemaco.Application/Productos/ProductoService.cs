@@ -30,12 +30,7 @@ public sealed class ProductoService(IProductoRepository productos)
             return null;
         }
 
-        // Es la versión que la persona tenía en pantalla al empezar a editar.
-        if (producto.Version != version)
-        {
-            throw ConflictoException.EdicionSimultanea();
-        }
-
+        producto.ExigirVersion(version);
         producto.Actualizar(datos);
         await productos.GuardarAsync(cancelacion);
         return ProductoDelPanel.De(producto);

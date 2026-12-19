@@ -8,6 +8,10 @@ public sealed class Producto
     /// <summary>Con esta cantidad o menos, el producto no se muestra en la tienda.</summary>
     public const int InventarioOculto = 5;
 
+    public const int ImagenesMaximas = 6;
+
+    private readonly List<Guid> _imagenes = [];
+
     public Producto(DatosDeProducto datos) => Actualizar(datos);
 
     // Lo usa EF Core al leer de la base.
@@ -17,7 +21,7 @@ public sealed class Producto
 
     /// <summary>Es una expresión para que EF Core aplique la misma regla dentro de la consulta.</summary>
     public static Expression<Func<Producto, bool>> VisibleEnTienda { get; } =
-        producto => producto.Inventario > InventarioOculto;
+        producto => producto.Inventario > InventarioOculto && producto.Imagenes.Any();
 
     // La misma regla para un producto ya leído. Se compila una sola vez porque es lento.
     private static readonly Func<Producto, bool> _visibleEnTienda = VisibleEnTienda.Compile();
@@ -33,6 +37,9 @@ public sealed class Producto
     public string Sku { get; private set; } = "";
 
     public int Inventario { get; private set; }
+
+    /// <summary>En el orden en que se muestran. La primera es la principal.</summary>
+    public IReadOnlyList<Guid> Imagenes => _imagenes;
 
     public bool Eliminado { get; private set; }
 
@@ -52,6 +59,39 @@ public sealed class Producto
         Sku = datos.Sku.ToUpperInvariant();
         Inventario = datos.Inventario;
     }
+
+    /// <param name="version">La que la persona tenía en pantalla al empezar a editar.</param>
+    /// <exception cref="ConflictoException">Alguien guardó el producto después.</exception>
+    public void ExigirVersion(uint version)
+    {
+        if (Version != version)
+        {
+            throw ConflictoException.EdicionSimultanea();
+        }
+    }
+
+    public void AgregarImagen(Guid imagen)
+    {
+        if (_imagenes.Count >= ImagenesMaximas)
+        {
+            throw new ConflictoException($"Un producto acepta hasta {ImagenesMaximas} imágenes.");
+        }
+
+        _imagenes.Add(imagen);
+    }
+
+    public void OrdenarImagenes(IReadOnlyCollection<Guid> orden)
+    {
+        if (orden.Count != _imagenes.Count || !_imagenes.ToHashSet().SetEquals(orden))
+        {
+            throw new ValidationException("El orden debe incluir cada imagen del producto una sola vez.");
+        }
+
+        _imagenes.Clear();
+        _imagenes.AddRange(orden);
+    }
+
+    public bool QuitarImagen(Guid imagen) => _imagenes.Remove(imagen);
 
     /// <summary>El registro se conserva para no dañar los pedidos anteriores.</summary>
     public void Eliminar() => Eliminado = true;

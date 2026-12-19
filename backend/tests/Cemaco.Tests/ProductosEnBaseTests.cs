@@ -43,11 +43,13 @@ public sealed class ProductosEnBaseTests(ApiConBase api) : IDisposable
     }
 
     [Theory]
-    [InlineData(5, false)]
-    [InlineData(6, true)]
-    public async Task Solo_es_visible_en_la_tienda_con_inventario_mayor_a_cinco(int inventario, bool visible)
+    [InlineData(5, true, false)]
+    [InlineData(6, true, true)]
+    [InlineData(6, false, false)]
+    public async Task Solo_es_visible_en_la_tienda_con_inventario_mayor_a_cinco_y_una_imagen(
+        int inventario, bool conImagen, bool visible)
     {
-        var id = await GuardarAsync(CrearSku(), inventario);
+        var id = await GuardarAsync(CrearSku(), inventario, conImagen ? 1 : 0);
 
         var encontrado = await AbrirBase().Productos.Where(Producto.VisibleEnTienda)
             .AnyAsync(producto => producto.Id == id, Cancelacion);
@@ -73,6 +75,7 @@ public sealed class ProductosEnBaseTests(ApiConBase api) : IDisposable
     [Theory]
     [InlineData("UPDATE \"Productos\" SET \"Inventario\" = -1 WHERE \"Id\" = {0}")]
     [InlineData("UPDATE \"Productos\" SET \"Precio\" = 0 WHERE \"Id\" = {0}")]
+    [InlineData("UPDATE \"Productos\" SET \"Imagenes\" = array_fill(\"Id\", ARRAY[7]) WHERE \"Id\" = {0}")]
     public async Task La_base_rechaza_valores_imposibles_aunque_no_pasen_por_el_producto(string sql)
     {
         var id = await GuardarAsync(CrearSku());
@@ -85,9 +88,14 @@ public sealed class ProductosEnBaseTests(ApiConBase api) : IDisposable
 
     private static string CrearSku() => $"P-{Guid.NewGuid():N}"[..20].ToUpperInvariant();
 
-    private async Task<Guid> GuardarAsync(string sku, int inventario = 10)
+    private async Task<Guid> GuardarAsync(string sku, int inventario = 10, int imagenes = 0)
     {
         var producto = new Producto(ProductoTests.Datos with { Sku = sku, Inventario = inventario });
+        for (var i = 0; i < imagenes; i++)
+        {
+            producto.AgregarImagen(Guid.NewGuid());
+        }
+
         var db = AbrirBase();
         db.Add(producto);
         await db.SaveChangesAsync(Cancelacion);

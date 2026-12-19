@@ -35,6 +35,10 @@ namespace Cemaco.Infrastructure.Migrations
                     b.Property<bool>("Eliminado")
                         .HasColumnType("boolean");
 
+                    b.PrimitiveCollection<Guid[]>("Imagenes")
+                        .IsRequired()
+                        .HasColumnType("uuid[]");
+
                     b.Property<int>("Inventario")
                         .HasColumnType("integer");
 
@@ -62,10 +66,13 @@ namespace Cemaco.Infrastructure.Migrations
 
                     b.HasIndex("Sku")
                         .IsUnique()
+                        .HasDatabaseName("IX_Productos_Sku")
                         .HasFilter("NOT \"Eliminado\"");
 
                     b.ToTable("Productos", null, t =>
                         {
+                            t.HasCheckConstraint("CK_Productos_Imagenes", "cardinality(\"Imagenes\") <= 6");
+
                             t.HasCheckConstraint("CK_Productos_Inventario", "\"Inventario\" >= 0");
 
                             t.HasCheckConstraint("CK_Productos_Precio", "\"Precio\" > 0");
