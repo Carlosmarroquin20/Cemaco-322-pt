@@ -11,10 +11,12 @@ Medidas que ya están en el código y riesgos conocidos. De aquí saldrá `SECUR
 
 ### API
 - Los errores salen como ProblemDetails, sin trazas, SQL ni nombres internos.
+- No se envían las cabeceras `Server` ni `X-Powered-By`.
 - `/api/health/ready` es público, pero solo responde si el sistema está listo.
 
 ### Base de datos
-- La API usa un usuario que lee y escribe datos, pero no crea, cambia ni borra tablas.
+- La API usa un usuario que lee y escribe datos, pero no crea, cambia ni borra tablas. La CI lo
+  comprueba.
 - La base no publica ningún puerto y su red no tiene salida a internet.
 - El frontend no comparte red con la base, así que no puede alcanzarla.
 
@@ -41,6 +43,7 @@ Medidas que ya están en el código y riesgos conocidos. De aquí saldrá `SECUR
 | El usuario de migraciones es administrador de PostgreSQL | La imagen oficial lo crea así. Solo lo usa el contenedor de migraciones, que termina antes de que arranque la API. En producción conviene un usuario dueño únicamente de esta base. |
 | La imagen oficial de PostgreSQL tiene vulnerabilidades conocidas en `gosu` y `busybox` | No es nuestra y la CI no la revisa. `gosu` no se ejecuta, porque el contenedor ya arranca sin root, y la base no tiene salida a internet. Se corrige al actualizar la imagen. |
 | El usuario de la API puede modificar la tabla que registra las migraciones | Recibe permisos sobre todas las tablas. Podría confundir una migración futura, pero no cambiar tablas. |
+| Las páginas no envían cabeceras contra su uso dentro de otro sitio (clickjacking) ni CSP | Hoy no hay sesión ni acciones que atacar. Se agregan en la fase 1, junto con el login. |
 | El cliente puede falsificar `X-Forwarded-For` | Ver [ADR 0003](adr/0003-mismo-dominio-y-cookies.md). El bloqueo por intentos fallidos no debe depender solo de la IP. |
 | Las claves llegan a los contenedores como variables de entorno | Quien controle Docker puede leerlas. En producción se usará el gestor de secretos de la plataforma. |
 | La API y la base se comunican sin TLS | Ocurre dentro de una red privada de Docker. En la nube la conexión debe exigir TLS. |
