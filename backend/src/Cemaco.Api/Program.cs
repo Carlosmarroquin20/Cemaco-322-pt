@@ -25,6 +25,17 @@ builder.Services.AddSesionDelPanel();
 
 var app = builder.Build();
 
+// Que el navegador no interprete una respuesta como algo distinto de lo que declara. Next.js solo agrega
+// esta cabecera a sus páginas. Va al final de la respuesta porque un error borra las anteriores.
+app.Use((context, next) =>
+{
+    context.Response.OnStarting(() =>
+    {
+        context.Response.Headers.XContentTypeOptions = "nosniff";
+        return Task.CompletedTask;
+    });
+    return next(context);
+});
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseCookiePolicy();

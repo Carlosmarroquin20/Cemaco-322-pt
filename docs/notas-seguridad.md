@@ -46,6 +46,7 @@ Las razones están en el [ADR 0004](adr/0004-sesion-del-panel.md).
 - Los errores salen como ProblemDetails, sin trazas, SQL ni nombres internos.
 - Rechaza cuerpos de más de 64 KB, para que nadie agote la memoria con peticiones enormes.
 - No se envían las cabeceras `Server` ni `X-Powered-By`.
+- Toda respuesta lleva `X-Content-Type-Options: nosniff`.
 - `/api/health/ready` es público, pero solo responde si el sistema está listo.
 
 ### Base de datos

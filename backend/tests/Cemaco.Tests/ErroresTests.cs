@@ -30,6 +30,7 @@ public class ErroresTests(ApiSinBase api) : IClassFixture<ApiSinBase>
 
         Assert.Equal(HttpStatusCode.InternalServerError, respuesta.StatusCode);
         Assert.Equal("application/problem+json", respuesta.Content.Headers.ContentType?.MediaType);
+        Assert.Equal(["nosniff"], respuesta.Headers.GetValues("X-Content-Type-Options"));
         Assert.DoesNotContain(DetalleInterno, cuerpo);
         Assert.DoesNotContain(nameof(InvalidOperationException), cuerpo);
     }
