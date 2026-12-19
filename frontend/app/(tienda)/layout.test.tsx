@@ -17,10 +17,11 @@ const leerEnlaces = (zona: HTMLElement) =>
     .getAllByRole("link")
     .map((enlace) => enlace.getAttribute("href"));
 
-test("el logo lleva al inicio de esta tienda y las secciones a cemaco.com", () => {
-  const enlaces = leerEnlaces(screen.getByRole("navigation"));
+test("el logo y Productos se quedan en esta tienda; las demás secciones llevan a cemaco.com", () => {
+  const [productos, ...enlaces] = leerEnlaces(screen.getByRole("navigation"));
 
   expect(screen.getByRole("link", { name: "CEMACO" }).getAttribute("href")).toBe("/");
+  expect(productos).toBe("/productos");
   expect(enlaces).toContain("https://www.cemaco.com/tiendas");
   expect(enlaces.every((enlace) => enlace?.startsWith("https://www.cemaco.com/"))).toBe(true);
 });
