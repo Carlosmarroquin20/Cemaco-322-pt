@@ -8,7 +8,7 @@ RUN npm ci
 COPY . .
 # Next fija el destino de /api al compilar, por eso es un argumento y no una variable de ejecución.
 ARG API_URL
-RUN npm run build
+RUN : "${API_URL:?Falta el argumento API_URL}" && npm run build
 
 FROM base
 # Instala los parches de seguridad que Alpine publicó después de la imagen base. Quita npm y yarn:
