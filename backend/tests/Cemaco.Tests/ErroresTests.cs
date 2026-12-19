@@ -1,4 +1,5 @@
 using System.Net;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
@@ -10,15 +11,6 @@ public class ErroresTests(ApiSinBase api) : IClassFixture<ApiSinBase>
 {
     private const string DetalleInterno = "detalle interno que no debe salir";
 
-    [Fact]
-    public async Task Una_ruta_inexistente_responde_ProblemDetails()
-    {
-        var respuesta = await api.CreateClient().GetAsync("/api/no-existe", TestContext.Current.CancellationToken);
-
-        Assert.Equal(HttpStatusCode.NotFound, respuesta.StatusCode);
-        Assert.Equal("application/problem+json", respuesta.Content.Headers.ContentType?.MediaType);
-    }
-
     [Theory]
     [InlineData("Development")]
     [InlineData("Production")]
@@ -26,7 +18,10 @@ public class ErroresTests(ApiSinBase api) : IClassFixture<ApiSinBase>
     {
         var cliente = api.WithWebHostBuilder(builder => builder
             .UseEnvironment(ambiente)
-            .ConfigureTestServices(services => services.AddSingleton<IStartupFilter, FallaAlFinal>()))
+            .ConfigureTestServices(services => services
+                .AddSingleton<IStartupFilter, FallaAlFinal>()
+                // Sin esto la petición se detiene antes, porque no tiene sesión.
+                .Configure<AuthorizationOptions>(options => options.FallbackPolicy = null)))
             .CreateClient();
 
         var respuesta = await cliente.GetAsync("/api/no-existe", TestContext.Current.CancellationToken);

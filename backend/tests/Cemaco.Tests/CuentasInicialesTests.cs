@@ -31,7 +31,8 @@ public class CuentasInicialesTests(ApiConBase api)
         using var scope = api.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<CemacoDbContext>();
 
-        var hash = await db.Users.Select(usuario => usuario.PasswordHash!).FirstAsync(TestContext.Current.CancellationToken);
+        var hash = await db.Users.Where(usuario => usuario.Email == ApiConBase.CorreoAdministrador)
+            .Select(usuario => usuario.PasswordHash!).SingleAsync(TestContext.Current.CancellationToken);
 
         // Formato de Identity v3: 1 byte de versión, 4 del algoritmo y 4 de las repeticiones.
         var repeticiones = System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(Convert.FromBase64String(hash).AsSpan(5));

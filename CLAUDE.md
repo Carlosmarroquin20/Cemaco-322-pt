@@ -64,6 +64,7 @@ Navegador ──► Next.js ──► /api/* ──► API .NET ──► Postgr
 - Nunca leas `.env` ni escribas secretos en código, pruebas, logs o documentación.
 - Los permisos se verifican en el backend. Ocultar un botón es solo comodidad visual.
 - El backend valida toda entrada, aunque el frontend ya lo haga.
+- Los tipos que recibe un endpoint son `public`: `AddValidation` ignora los demás sin avisar.
 - Los errores salen como ProblemDetails, sin detalles internos.
 - Sesión en cookies `HttpOnly`, `Secure` y `SameSite`. Nada de tokens en `localStorage`.
 - La API usa el usuario de base de datos sin permiso para cambiar tablas.

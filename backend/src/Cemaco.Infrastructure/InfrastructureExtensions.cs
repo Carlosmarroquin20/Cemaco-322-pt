@@ -22,7 +22,10 @@ public static class InfrastructureExtensions
 
         services.AddHealthChecks().AddDbContextCheck<CemacoDbContext>();
 
-        services.AddIdentityCore<Usuario>().AddEntityFrameworkStores<CemacoDbContext>();
+        services.AddIdentityCore<Usuario>()
+            .AddEntityFrameworkStores<CemacoDbContext>()
+            .AddClaimsPrincipalFactory<UsuarioClaimsFactory>()
+            .AddSignInManager();
         // Lo que recomienda OWASP para PBKDF2-HMAC-SHA512; el valor de Identity es 100 000.
         services.Configure<PasswordHasherOptions>(options => options.IterationCount = 220_000);
 
