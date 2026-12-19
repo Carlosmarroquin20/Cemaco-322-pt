@@ -5,4 +5,7 @@
     <Project Path="src/Cemaco.Domain/Cemaco.Domain.csproj" />
     <Project Path="src/Cemaco.Infrastructure/Cemaco.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Cemaco.Tests/Cemaco.Tests.csproj" />
+  </Folder>
 </Solution>
