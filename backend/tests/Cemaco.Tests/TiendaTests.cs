@@ -6,6 +6,7 @@ using Cemaco.Application.Productos;
 using Cemaco.Domain;
 using Cemaco.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
+using SkiaSharp;
 
 namespace Cemaco.Tests;
 
@@ -54,29 +55,34 @@ public class TiendaTests(ApiConBase api)
         Assert.Equal(producto.Imagenes[0], listado.Imagen);
     }
 
-    [Fact]
-    public async Task Entrega_las_imagenes_de_un_producto_publicado()
+    [Theory]
+    [InlineData("", 40)]
+    [InlineData("?miniatura=true", 20)]
+    public async Task Entrega_las_imagenes_de_un_producto_publicado(string consulta, int ancho)
     {
         var producto = await CrearProductoAsync();
 
-        var respuesta = await VerImagenAsync(producto);
+        var respuesta = await VerImagenAsync(producto, consulta);
 
         Assert.Equal(HttpStatusCode.OK, respuesta.StatusCode);
         Assert.Equal("image/webp", respuesta.Content.Headers.ContentType?.MediaType);
+        Assert.Equal(ancho, SKBitmap.DecodeBounds(await respuesta.Content.ReadAsByteArrayAsync(Cancelacion)).Width);
         Assert.Equal("public, max-age=3600", respuesta.Headers.CacheControl?.ToString());
     }
 
     [Theory]
-    [InlineData(5, false)]
-    [InlineData(6, true)]
+    [InlineData(5, false, "")]
+    [InlineData(5, false, "?miniatura=true")]
+    [InlineData(6, true, "")]
+    [InlineData(6, true, "?miniatura=true")]
     public async Task La_imagen_de_un_producto_sin_publicar_responde_igual_que_una_inexistente(
-        int inventario, bool eliminado)
+        int inventario, bool eliminado, string consulta)
     {
         var producto = await CrearProductoAsync(inventario, eliminado: eliminado);
 
-        var sinPublicar = await VerImagenAsync(producto);
+        var sinPublicar = await VerImagenAsync(producto, consulta);
         var inexistente = await api.CreateClient()
-            .GetAsync($"{Productos}/{Guid.NewGuid()}/imagenes/{Guid.NewGuid()}", Cancelacion);
+            .GetAsync($"{Productos}/{Guid.NewGuid()}/imagenes/{Guid.NewGuid()}{consulta}", Cancelacion);
 
         Assert.Equal(HttpStatusCode.NotFound, sinPublicar.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, inexistente.StatusCode);
@@ -84,13 +90,15 @@ public class TiendaTests(ApiConBase api)
         Assert.Null(sinPublicar.Headers.CacheControl);
     }
 
-    [Fact]
-    public async Task No_entrega_la_imagen_de_un_producto_sin_publicar_usando_otro_que_si_lo_esta()
+    [Theory]
+    [InlineData("")]
+    [InlineData("?miniatura=true")]
+    public async Task No_entrega_la_imagen_de_un_producto_sin_publicar_usando_otro_que_si_lo_esta(string consulta)
     {
         var (publicado, oculto) = (await CrearProductoAsync(), await CrearProductoAsync(inventario: 5));
 
         var respuesta = await api.CreateClient()
-            .GetAsync($"{Productos}/{publicado.Id}/imagenes/{oculto.Imagenes[0]}", Cancelacion);
+            .GetAsync($"{Productos}/{publicado.Id}/imagenes/{oculto.Imagenes[0]}{consulta}", Cancelacion);
 
         Assert.Equal(HttpStatusCode.NotFound, respuesta.StatusCode);
     }
@@ -112,8 +120,8 @@ public class TiendaTests(ApiConBase api)
 
     private static string Ruta(Producto producto) => $"{Productos}/{producto.Id}/imagenes/{producto.Imagenes[0]}";
 
-    private Task<HttpResponseMessage> VerImagenAsync(Producto producto) =>
-        api.CreateClient().GetAsync(Ruta(producto), Cancelacion);
+    private Task<HttpResponseMessage> VerImagenAsync(Producto producto, string consulta) =>
+        api.CreateClient().GetAsync(Ruta(producto) + consulta, Cancelacion);
 
     private static async Task<string> LeerSinTrazaAsync(HttpResponseMessage respuesta)
     {
@@ -160,7 +168,7 @@ public class TiendaTests(ApiConBase api)
         foreach (var imagen in producto.Imagenes)
         {
             await scope.ServiceProvider.GetRequiredService<IImagenStorage>()
-                .GuardarAsync(imagen, ImagenDePrueba.Crear(), Cancelacion);
+                .GuardarAsync(imagen, new(ImagenDePrueba.Crear(40), ImagenDePrueba.Crear(20)), Cancelacion);
         }
 
         var db = scope.ServiceProvider.GetRequiredService<CemacoDbContext>();

@@ -53,8 +53,8 @@ Los pasos y sus razones están en el [ADR 0005](adr/0005-imagenes-de-productos.m
 - El peso y las dimensiones se revisan antes de abrir el archivo.
 - El código nativo procesa una imagen a la vez, en un contenedor con tope de memoria y de procesos. La
   CI sube una imagen al sistema completo para comprobar que funciona.
-- Sin sesión solo se entregan las de productos publicados. Las demás responden igual que si no existieran,
-  aunque se conozca la dirección.
+- Sin sesión solo se entregan las de productos publicados, y lo mismo vale para sus miniaturas. Las demás
+  responden igual que si no existieran, aunque se conozca la dirección.
 - Si la base rechaza el cambio, el archivo se borra.
 
 ### Páginas

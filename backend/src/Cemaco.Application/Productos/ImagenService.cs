@@ -19,11 +19,11 @@ public sealed class ImagenService(
         var imagenId = Guid.NewGuid();
         // Primero la regla de seis imágenes: convertir es lo más costoso.
         producto.AgregarImagen(imagenId);
-        var contenido = await conversor.ConvertirAsync(original, cancelacion);
+        var imagen = await conversor.ConvertirAsync(original, cancelacion);
 
         try
         {
-            await storage.GuardarAsync(imagenId, contenido, cancelacion);
+            await storage.GuardarAsync(imagenId, imagen, cancelacion);
             // Sin cancelación: si se interrumpiera aquí, no se sabría si la base llegó a guardar.
             await productos.GuardarAsync(CancellationToken.None);
         }
@@ -72,16 +72,23 @@ public sealed class ImagenService(
         return ProductoDelPanel.De(producto);
     }
 
-    public async Task<Stream?> AbrirImagenAsync(Guid productoId, Guid imagenId, CancellationToken cancelacion) =>
-        await AbrirAsync(await productos.BuscarAsync(productoId, cancelacion), imagenId, cancelacion);
+    public async Task<Stream?> AbrirImagenAsync(
+        Guid productoId, Guid imagenId, bool miniatura, CancellationToken cancelacion) =>
+        await AbrirAsync(await productos.BuscarAsync(productoId, cancelacion), imagenId, miniatura, cancelacion);
 
     /// <summary>Para quien no tiene sesión: la de un producto sin publicar es como si no existiera.</summary>
-    public async Task<Stream?> AbrirImagenPublicadaAsync(Guid productoId, Guid imagenId, CancellationToken cancelacion)
+    public async Task<Stream?> AbrirImagenPublicadaAsync(
+        Guid productoId, Guid imagenId, bool miniatura, CancellationToken cancelacion)
     {
         var producto = await productos.BuscarAsync(productoId, cancelacion);
-        return producto?.EsVisibleEnTienda() == true ? await AbrirAsync(producto, imagenId, cancelacion) : null;
+        return producto?.EsVisibleEnTienda() == true
+            ? await AbrirAsync(producto, imagenId, miniatura, cancelacion)
+            : null;
     }
 
-    private async Task<Stream?> AbrirAsync(Producto? producto, Guid imagenId, CancellationToken cancelacion) =>
-        producto?.Imagenes.Contains(imagenId) == true ? await storage.AbrirAsync(imagenId, cancelacion) : null;
+    private async Task<Stream?> AbrirAsync(
+        Producto? producto, Guid imagenId, bool miniatura, CancellationToken cancelacion) =>
+        producto?.Imagenes.Contains(imagenId) == true
+            ? await storage.AbrirAsync(imagenId, miniatura, cancelacion)
+            : null;
 }

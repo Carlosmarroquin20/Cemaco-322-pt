@@ -39,8 +39,8 @@ internal static class ImagenEndpoints
         Responder(await imagenes.QuitarImagenAsync(id, version, imagenId, cancelacion));
 
     private static async Task<Results<FileStreamHttpResult, NotFound>> AbrirAsync(
-        Guid id, Guid imagenId, ImagenService imagenes, CancellationToken cancelacion) =>
-        await imagenes.AbrirImagenAsync(id, imagenId, cancelacion) is { } imagen
+        Guid id, Guid imagenId, ImagenService imagenes, CancellationToken cancelacion, bool miniatura = false) =>
+        await imagenes.AbrirImagenAsync(id, imagenId, miniatura, cancelacion) is { } imagen
             ? TypedResults.Stream(imagen, "image/webp")
             : TypedResults.NotFound();
 

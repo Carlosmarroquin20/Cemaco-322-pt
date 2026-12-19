@@ -20,6 +20,9 @@ Nunca se guarda el archivo recibido. Se abre y se crea una **imagen nueva**, que
 | 5. Conversión | WebP, de 1600 píxeles por lado como máximo | Pesa menos y pierde los metadatos, incluida la ubicación. Antes se endereza la foto, porque el giro también está en los metadatos. |
 | 6. Nombre | Al azar, generado por el servidor | No se puede deducir ni apuntar a otra carpeta. |
 
+- **Dos tamaños:** de cada foto se guarda también una miniatura de 480 píxeles, que se pide con
+  `?miniatura=true`. Es la que usan las listas: en las fotos de prueba pesó entre 4 y 8 veces menos. Sigue los
+  mismos permisos que la completa.
 - **Biblioteca:** SkiaSharp, con licencia MIT y código nativo para Alpine.
 - **Dónde se guardan:** en un volumen de Docker. Solo `ImagenStorage` sabe que es una carpeta; para
   usar un servicio en la nube se cambia esa clase.
@@ -43,6 +46,8 @@ root ni poder modificar sus archivos.
   crecerían mucho.
 - **Una tabla de imágenes:** permitiría guardar más datos de cada una. Hoy solo hace falta el orden, y una
   tabla obligaría a mantenerlo a mano.
+- **Que Next.js reduzca las fotos:** no ofrece forma de borrar a tiempo las copias que guarda, así que la
+  de un producto que se oculta seguiría disponible un rato más.
 - **Carpeta pública:** sería más rápido, pero cualquiera con la dirección vería productos sin publicar.
 
 ## Consecuencias

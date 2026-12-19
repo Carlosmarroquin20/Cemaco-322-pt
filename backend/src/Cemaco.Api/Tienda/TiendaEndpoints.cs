@@ -22,9 +22,14 @@ internal static class TiendaEndpoints
         TypedResults.Ok(await productos.ListarProductosDeTiendaAsync(pagina, cancelacion));
 
     private static async Task<Results<FileStreamHttpResult, NotFound>> AbrirImagenAsync(
-        Guid id, Guid imagenId, ImagenService imagenes, HttpResponse respuesta, CancellationToken cancelacion)
+        Guid id,
+        Guid imagenId,
+        ImagenService imagenes,
+        HttpResponse respuesta,
+        CancellationToken cancelacion,
+        bool miniatura = false)
     {
-        var imagen = await imagenes.AbrirImagenPublicadaAsync(id, imagenId, cancelacion);
+        var imagen = await imagenes.AbrirImagenPublicadaAsync(id, imagenId, miniatura, cancelacion);
         if (imagen is null)
         {
             return TypedResults.NotFound();

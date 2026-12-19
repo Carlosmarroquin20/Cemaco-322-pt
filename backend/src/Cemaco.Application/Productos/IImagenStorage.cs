@@ -2,10 +2,10 @@ namespace Cemaco.Application.Productos;
 
 public interface IImagenStorage
 {
-    Task GuardarAsync(Guid id, byte[] contenido, CancellationToken cancelacion);
+    Task GuardarAsync(Guid id, ImagenConvertida imagen, CancellationToken cancelacion);
 
     /// <summary>Devuelve null si no existe.</summary>
-    Task<Stream?> AbrirAsync(Guid id, CancellationToken cancelacion);
+    Task<Stream?> AbrirAsync(Guid id, bool miniatura, CancellationToken cancelacion);
 
     Task BorrarAsync(Guid id);
 }

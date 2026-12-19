@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using SkiaSharp;
 
 namespace Cemaco.Tests;
 
@@ -37,8 +38,22 @@ public class ImagenesDelPanelTests(ApiConBase api)
         Assert.Equal(["nosniff"], imagen.Headers.GetValues("X-Content-Type-Options"));
         Assert.Equal([a], sinLaPrincipal.Imagenes);
         Assert.Equal(HttpStatusCode.NotFound, (await cliente.GetAsync($"{ruta}/imagenes/{b}", Cancelacion)).StatusCode);
-        Assert.True(ExisteElArchivo(a));
-        Assert.False(ExisteElArchivo(b));
+        Assert.Equal(2, ContarArchivos(a));
+        Assert.Equal(0, ContarArchivos(b));
+    }
+
+    [Fact]
+    public async Task Entrega_la_miniatura_solo_si_se_pide()
+    {
+        var cliente = await EntrarAsync(api);
+        var ruta = await CrearProductoAsync(cliente);
+        var imagen = (await LeerAsync(await SubirAsync(cliente, ruta, archivo: ImagenDePrueba.Crear(900, 600)))).Imagenes[0];
+
+        var completa = await cliente.GetByteArrayAsync($"{ruta}/imagenes/{imagen}", Cancelacion);
+        var miniatura = await cliente.GetByteArrayAsync($"{ruta}/imagenes/{imagen}?miniatura=true", Cancelacion);
+
+        Assert.Equal(900, SKBitmap.DecodeBounds(completa).Width);
+        Assert.Equal(480, SKBitmap.DecodeBounds(miniatura).Width);
     }
 
     [Fact]
@@ -65,7 +80,7 @@ public class ImagenesDelPanelTests(ApiConBase api)
 
         Assert.Equal(HttpStatusCode.NotFound, ver.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, quitar.StatusCode);
-        Assert.True(ExisteElArchivo(imagen));
+        Assert.Equal(2, ContarArchivos(imagen));
     }
 
     [Fact]
@@ -110,7 +125,7 @@ public class ImagenesDelPanelTests(ApiConBase api)
         var respuesta = await SubirAsync(await EntrarAsync(apiConChoque), ruta);
 
         Assert.Equal(HttpStatusCode.Conflict, respuesta.StatusCode);
-        Assert.Equal(antes + 1, storage.ArchivosAlGuardar);
+        Assert.Equal(antes + 2, storage.ArchivosAlGuardar);
         Assert.Equal(antes, ContarArchivos());
     }
 
@@ -225,11 +240,14 @@ public class ImagenesDelPanelTests(ApiConBase api)
     }
 
     /// <summary>Si no se indica la versión, usa la actual.</summary>
-    private static async Task<HttpResponseMessage> SubirAsync(HttpClient cliente, string ruta, uint? version = null)
+    private static async Task<HttpResponseMessage> SubirAsync(
+        HttpClient cliente, string ruta, uint? version = null, byte[]? archivo = null)
     {
         version ??= (await BuscarAsync(cliente, ruta)).Version;
         return await cliente.EnviarConTokenAsync(
-            HttpMethod.Post, $"{ruta}/imagenes?version={version}", new ByteArrayContent(ImagenDePrueba.Crear()));
+            HttpMethod.Post,
+            $"{ruta}/imagenes?version={version}",
+            new ByteArrayContent(archivo ?? ImagenDePrueba.Crear()));
     }
 
     private static Task<HttpResponseMessage> QuitarAsync(HttpClient cliente, string ruta, Guid imagen, uint version) =>
@@ -250,9 +268,9 @@ public class ImagenesDelPanelTests(ApiConBase api)
         Assert.Equal(mensaje, (await respuesta.Content.ReadFromJsonAsync<ProblemDetails>(Cancelacion))!.Detail);
     }
 
-    private bool ExisteElArchivo(Guid imagen) => File.Exists(Path.Combine(api.CarpetaDeImagenes, $"{imagen:N}.webp"));
-
-    private int ContarArchivos() => Directory.GetFiles(api.CarpetaDeImagenes).Length;
+    /// <summary>De una imagen deben ser dos, la completa y la miniatura. Sin indicarla, cuenta todos.</summary>
+    private int ContarArchivos(Guid? imagen = null) =>
+        Directory.GetFiles(api.CarpetaDeImagenes, $"{imagen:N}*").Length;
 
     /// <summary>Guarda el archivo de verdad y, justo después, simula que alguien más editó el producto.</summary>
     private sealed class OtraPersonaEditaMientrasSeGuarda(ApiConBase api, Guid productoId) : IImagenStorage
@@ -261,9 +279,9 @@ public class ImagenesDelPanelTests(ApiConBase api)
 
         public int ArchivosAlGuardar { get; private set; }
 
-        public async Task GuardarAsync(Guid id, byte[] contenido, CancellationToken cancelacion)
+        public async Task GuardarAsync(Guid id, ImagenConvertida imagen, CancellationToken cancelacion)
         {
-            await _real.GuardarAsync(id, contenido, cancelacion);
+            await _real.GuardarAsync(id, imagen, cancelacion);
             ArchivosAlGuardar = Directory.GetFiles(api.CarpetaDeImagenes).Length;
 
             using var scope = api.Services.CreateScope();
@@ -272,7 +290,8 @@ public class ImagenesDelPanelTests(ApiConBase api)
                 .ExecuteUpdateAsync(cambio => cambio.SetProperty(producto => producto.Inventario, 99), cancelacion);
         }
 
-        public Task<Stream?> AbrirAsync(Guid id, CancellationToken cancelacion) => _real.AbrirAsync(id, cancelacion);
+        public Task<Stream?> AbrirAsync(Guid id, bool miniatura, CancellationToken cancelacion) =>
+            _real.AbrirAsync(id, miniatura, cancelacion);
 
         public Task BorrarAsync(Guid id) => _real.BorrarAsync(id);
     }

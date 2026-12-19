@@ -20,10 +20,10 @@ public class ConversorDeImagenesTests(ApiSinBase api) : IClassFixture<ApiSinBase
     [InlineData(SKEncodedImageFormat.Webp)]
     public async Task Convierte_los_tres_formatos_a_WebP(SKEncodedImageFormat formato)
     {
-        using var codec = await ConvertirAsync(ImagenDePrueba.Crear(formato: formato));
+        var imagen = await ConvertirAsync(ImagenDePrueba.Crear(formato: formato));
 
-        Assert.Equal(SKEncodedImageFormat.Webp, codec.EncodedFormat);
-        Assert.Equal((40, 20), (codec.Info.Width, codec.Info.Height));
+        Assert.Equal((SKEncodedImageFormat.Webp, 40, 20), Medir(imagen.Completa));
+        Assert.Equal((SKEncodedImageFormat.Webp, 40, 20), Medir(imagen.Miniatura));
     }
 
     [Theory]
@@ -62,17 +62,19 @@ public class ConversorDeImagenesTests(ApiSinBase api) : IClassFixture<ApiSinBase
     [Fact]
     public async Task Reduce_una_imagen_grande_sin_deformarla()
     {
-        using var codec = await ConvertirAsync(ImagenDePrueba.Crear(3200, 1200));
+        var imagen = await ConvertirAsync(ImagenDePrueba.Crear(3200, 1200));
 
-        Assert.Equal((1600, 600), (codec.Info.Width, codec.Info.Height));
+        Assert.Equal((SKEncodedImageFormat.Webp, 1600, 600), Medir(imagen.Completa));
+        Assert.Equal((SKEncodedImageFormat.Webp, 480, 180), Medir(imagen.Miniatura));
     }
 
     [Fact]
     public async Task No_desaparece_una_imagen_muy_alargada()
     {
-        using var codec = await ConvertirAsync(ImagenDePrueba.Crear(8000, 2));
+        var imagen = await ConvertirAsync(ImagenDePrueba.Crear(8000, 2));
 
-        Assert.Equal((1600, 1), (codec.Info.Width, codec.Info.Height));
+        Assert.Equal((SKEncodedImageFormat.Webp, 1600, 1), Medir(imagen.Completa));
+        Assert.Equal((SKEncodedImageFormat.Webp, 480, 1), Medir(imagen.Miniatura));
     }
 
     [Fact]
@@ -81,7 +83,8 @@ public class ConversorDeImagenesTests(ApiSinBase api) : IClassFixture<ApiSinBase
         const string Secreto = "GPS 14.6349,-90.5069 <script>alert(1)</script>";
         byte[] original = [.. ImagenDePrueba.CrearConMetadatos(1, Secreto), .. Encoding.ASCII.GetBytes(Secreto)];
 
-        var convertida = Encoding.Latin1.GetString(await ObtenerConversor().ConvertirAsync(original, Cancelacion));
+        var imagen = await ConvertirAsync(original);
+        var convertida = Encoding.Latin1.GetString([.. imagen.Completa, .. imagen.Miniatura]);
 
         Assert.DoesNotContain("GPS", convertida);
         Assert.DoesNotContain("script", convertida);
@@ -100,8 +103,8 @@ public class ConversorDeImagenesTests(ApiSinBase api) : IClassFixture<ApiSinBase
     [InlineData(8, "abajo")]
     public async Task Endereza_las_fotos_de_celular(ushort giro, string lado)
     {
-        var convertida = await ObtenerConversor().ConvertirAsync(ImagenDePrueba.CrearConMetadatos(giro, ""), Cancelacion);
-        using var imagen = SKBitmap.Decode(convertida);
+        var convertida = await ConvertirAsync(ImagenDePrueba.CrearConMetadatos(giro, ""));
+        using var imagen = SKBitmap.Decode(convertida.Completa);
         var (ancho, alto) = (imagen.Width, imagen.Height);
         var (x, y) = lado switch
         {
@@ -116,15 +119,18 @@ public class ConversorDeImagenesTests(ApiSinBase api) : IClassFixture<ApiSinBase
         Assert.True(imagen.GetPixel(ancho - 1 - x, alto - 1 - y).Blue > 200);
     }
 
-    private IConversorDeImagenes ObtenerConversor() => api.Services.GetRequiredService<IConversorDeImagenes>();
+    private Task<ImagenConvertida> ConvertirAsync(byte[] original) =>
+        api.Services.GetRequiredService<IConversorDeImagenes>().ConvertirAsync(original, Cancelacion);
 
-    private async Task<SKCodec> ConvertirAsync(byte[] original) =>
-        SKCodec.Create(new MemoryStream(
-            await ObtenerConversor().ConvertirAsync(original, Cancelacion)));
+    private static (SKEncodedImageFormat Formato, int Ancho, int Alto) Medir(byte[] imagen)
+    {
+        using var codec = SKCodec.Create(new MemoryStream(imagen));
+        return (codec.EncodedFormat, codec.Info.Width, codec.Info.Height);
+    }
 
     private async Task RechazaAsync(byte[] archivo, string mensaje) =>
         Assert.Equal(mensaje, (await Assert.ThrowsAsync<ValidationException>(
-            () => ObtenerConversor().ConvertirAsync(archivo, Cancelacion))).Message);
+            () => ConvertirAsync(archivo))).Message);
 
     /// <summary>Un PNG pequeño cuya cabecera declara otras dimensiones.</summary>
     private static byte[] CrearBomba(int ancho, int alto)

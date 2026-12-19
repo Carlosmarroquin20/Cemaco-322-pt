@@ -7,13 +7,15 @@ namespace Cemaco.Infrastructure.Productos;
 internal sealed class ConversorDeImagenes : IConversorDeImagenes
 {
     private const int PixelesMaximos = 25_000_000;
-    private const int LadoMaximo = 1600;
+    private const int LadoCompleta = 1600;
+    // El doble de lo que mide en la tarjeta, para que se vea nítida en pantallas de alta densidad.
+    private const int LadoMiniatura = 480;
     private const int Calidad = 80;
 
     // De una en una: abrir una imagen de 25 megapíxeles ocupa unos 100 MB.
     private readonly SemaphoreSlim _turno = new(1);
 
-    public async Task<byte[]> ConvertirAsync(byte[] original, CancellationToken cancelacion)
+    public async Task<ImagenConvertida> ConvertirAsync(byte[] original, CancellationToken cancelacion)
     {
         // SkiaSharp usa código nativo y reconoce muchos formatos. Aquí solo le llegan los tres aceptados.
         if (!TieneFirmaAceptada(original))
@@ -42,7 +44,7 @@ internal sealed class ConversorDeImagenes : IConversorDeImagenes
             || (archivo.Length > 12 && archivo.StartsWith("RIFF"u8) && archivo[8..].StartsWith("WEBP"u8));
     }
 
-    private static byte[] Convertir(byte[] original)
+    private static ImagenConvertida Convertir(byte[] original)
     {
         using var datos = SKData.CreateCopy(original);
         using var codec = SKCodec.Create(datos) ?? throw Danada();
@@ -63,17 +65,23 @@ internal sealed class ConversorDeImagenes : IConversorDeImagenes
             throw Danada();
         }
 
-        // Los celulares guardan la foto acostada y anotan el giro en los metadatos, que aquí se pierden.
-        var acostada = codec.EncodedOrigin >= SKEncodedOrigin.LeftTop;
-        var (anchoFinal, altoFinal) = acostada ? (alto, ancho) : (ancho, alto);
-        var escala = Math.Min(1f, (float)LadoMaximo / Math.Max(ancho, alto));
+        return new(
+            Dibujar(abierta, codec.EncodedOrigin, LadoCompleta),
+            Dibujar(abierta, codec.EncodedOrigin, LadoMiniatura));
+    }
 
-        using var lienzo = SKSurface.Create(new SKImageInfo(
-            Math.Max(1, (int)MathF.Round(anchoFinal * escala)),
-            Math.Max(1, (int)MathF.Round(altoFinal * escala)),
-            SKImageInfo.PlatformColorType, alfa, srgb));
+    private static byte[] Dibujar(SKBitmap abierta, SKEncodedOrigin origen, int ladoMaximo)
+    {
+        // Los celulares guardan la foto acostada y anotan el giro en los metadatos, que aquí se pierden.
+        var acostada = origen >= SKEncodedOrigin.LeftTop;
+        var (ancho, alto) = acostada ? (abierta.Height, abierta.Width) : (abierta.Width, abierta.Height);
+        var escala = Math.Min(1f, (float)ladoMaximo / Math.Max(ancho, alto));
+
+        using var lienzo = SKSurface.Create(abierta.Info.WithSize(
+            Math.Max(1, (int)MathF.Round(ancho * escala)),
+            Math.Max(1, (int)MathF.Round(alto * escala))));
         lienzo.Canvas.Scale(escala);
-        lienzo.Canvas.Concat(Enderezar(codec.EncodedOrigin, anchoFinal, altoFinal));
+        lienzo.Canvas.Concat(Enderezar(origen, ancho, alto));
         lienzo.Canvas.DrawBitmap(abierta, 0, 0, new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear));
 
         using var final = lienzo.Snapshot();
