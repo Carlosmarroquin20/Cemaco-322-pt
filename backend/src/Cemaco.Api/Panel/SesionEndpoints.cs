@@ -83,7 +83,7 @@ public sealed record Credenciales(
     [RegularExpression(@"\P{Cc}+", ErrorMessage = "El correo no es válido.")]
     string Correo,
     [Required(ErrorMessage = "Escribe la contraseña.")]
-    [MaxLength(128, ErrorMessage = "La contraseña es demasiado larga.")]
+    [MaxLength(Usuario.ContrasenaMaxima, ErrorMessage = "La contraseña es demasiado larga.")]
     string Contrasena);
 
 internal sealed record SesionActual(string Correo, string Rol);

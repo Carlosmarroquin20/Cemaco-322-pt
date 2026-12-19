@@ -203,7 +203,7 @@ public class SesionTests(ApiConBase api)
         var respuesta = await EntrarAsync(
             CrearCliente(api),
             correo == "largo" ? new string('a', 257) : correo,
-            contrasena == "largo" ? new string('a', 129) : contrasena);
+            contrasena == "largo" ? new string('a', Usuario.ContrasenaMaxima + 1) : contrasena);
         var cuerpo = await respuesta.Content.ReadFromJsonAsync<HttpValidationProblemDetails>(Cancelacion);
 
         Assert.Equal(HttpStatusCode.BadRequest, respuesta.StatusCode);

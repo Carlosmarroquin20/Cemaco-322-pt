@@ -12,8 +12,6 @@ internal sealed class CuentasIniciales(
     IPasswordHasher<Usuario> hasher,
     ILookupNormalizer normalizer)
 {
-    private const int LongitudMinima = 12;
-
     public void Crear(DbContext db)
     {
         CrearSiNoExiste(db, Rol.Administrador, options.Value.Administrador);
@@ -37,10 +35,11 @@ internal sealed class CuentasIniciales(
                 $"Falta la variable de entorno CuentasIniciales__{rol}__Correo o no es un correo válido.");
         }
 
-        if (cuenta.Contrasena.Length < LongitudMinima)
+        if (cuenta.Contrasena.Length is < Usuario.ContrasenaMinima or > Usuario.ContrasenaMaxima)
         {
             throw new InvalidOperationException(
-                $"Falta la variable de entorno CuentasIniciales__{rol}__Contrasena o tiene menos de {LongitudMinima} caracteres.");
+                $"Falta la variable de entorno CuentasIniciales__{rol}__Contrasena o no tiene entre " +
+                $"{Usuario.ContrasenaMinima} y {Usuario.ContrasenaMaxima} caracteres.");
         }
 
         var usuario = new Usuario

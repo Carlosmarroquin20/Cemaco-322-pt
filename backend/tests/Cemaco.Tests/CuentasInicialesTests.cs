@@ -44,13 +44,14 @@ public class CuentasInicialesTests(ApiConBase api)
     [InlineData("no-es-un-correo", "clave-solo-de-prueba", "CuentasIniciales__Administrador__Correo")]
     [InlineData("admin@prueba.test", "", "CuentasIniciales__Administrador__Contrasena")]
     [InlineData("admin@prueba.test", "11caracter.", "CuentasIniciales__Administrador__Contrasena")]
+    [InlineData("admin@prueba.test", "larga", "CuentasIniciales__Administrador__Contrasena")]
     public void Sin_un_administrador_valido_falla_y_dice_que_variable_corregir(
         string correo, string contrasena, string variable)
     {
         var error = Assert.Throws<InvalidOperationException>(() => api.Migrar("sin_administrador", new()
         {
             ["Administrador:Correo"] = correo,
-            ["Administrador:Contrasena"] = contrasena,
+            ["Administrador:Contrasena"] = contrasena == "larga" ? new string('a', 129) : contrasena,
         }));
 
         Assert.Contains(variable, error.Message);
