@@ -16,6 +16,17 @@ Medidas que ya están en el código y riesgos conocidos. De aquí saldrá `SECUR
 - Se guardan con PBKDF2-HMAC-SHA512, sal propia y 220 000 repeticiones, como recomienda OWASP.
 - La longitud mínima es de 12 caracteres.
 
+### Sesión del panel
+Las razones están en el [ADR 0004](adr/0004-sesion-del-panel.md).
+
+- Todo endpoint exige sesión, salvo los marcados como públicos. Una prueba fija cuáles son.
+- Cinco fallos bloquean la cuenta cinco minutos, aunque los intentos lleguen a la vez.
+- El rechazo tiene el mismo mensaje y tarda lo mismo si el correo no existe, la contraseña es
+  incorrecta o la cuenta está bloqueada.
+- Las cookies son `HttpOnly`, `Secure`, `SameSite=Strict` y llevan el prefijo `__Host-`.
+- Lo que modifica datos exige un token CSRF, también entrar y salir.
+- Salir invalida la sesión en el servidor: una copia de la cookie deja de servir.
+
 ### API
 - Los errores salen como ProblemDetails, sin trazas, SQL ni nombres internos.
 - No se envían las cabeceras `Server` ni `X-Powered-By`.
@@ -52,6 +63,9 @@ Medidas que ya están en el código y riesgos conocidos. De aquí saldrá `SECUR
 | El usuario de la API puede modificar la tabla que registra las migraciones | Recibe permisos sobre todas las tablas. Podría confundir una migración futura, pero no cambiar tablas. |
 | Las páginas no envían cabeceras contra su uso dentro de otro sitio (clickjacking) ni CSP | Hoy no hay sesión ni acciones que atacar. Se agregan en la fase 1, junto con el login. |
 | El cliente puede falsificar `X-Forwarded-For` | Ver [ADR 0003](adr/0003-mismo-dominio-y-cookies.md). El bloqueo por intentos fallidos no debe depender solo de la IP. |
+| Quien conozca el correo de un usuario puede mantener bloqueada su cuenta | Es el costo de bloquear por cuenta. No afecta a las sesiones ya abiertas y el bloqueo dura cinco minutos. |
+| Las llaves que firman las cookies están sin cifrar en la base | Quien lea la base podría fabricar una sesión. En producción se cifran con un certificado o con el gestor de llaves de la plataforma. |
+| Los bloqueos no generan ningún aviso | Se ven en la base, pero nadie se entera de un ataque en curso. En producción conviene una alerta. |
 | Las claves llegan a los contenedores como variables de entorno | Quien controle Docker puede leerlas. En producción se usará el gestor de secretos de la plataforma. |
 | La API y la base se comunican sin TLS | Ocurre dentro de una red privada de Docker. En la nube la conexión debe exigir TLS. |
 
