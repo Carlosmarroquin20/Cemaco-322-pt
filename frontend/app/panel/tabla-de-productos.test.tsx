@@ -23,7 +23,7 @@ test("muestra los datos, el precio en quetzales y la imagen principal", () => {
   expect(fila).toContain("Publicado");
   expect(fila).not.toContain("Stock bajo");
   expect(document.querySelector("img")?.getAttribute("src")).toBe(
-    "/api/panel/productos/7/imagenes/a",
+    "/api/panel/productos/7/imagenes/a?miniatura=true",
   );
 });
 

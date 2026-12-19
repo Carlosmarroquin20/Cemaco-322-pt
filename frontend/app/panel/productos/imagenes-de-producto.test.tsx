@@ -13,7 +13,9 @@ afterEach(() => {
 
 const pulsar = (nombre: string) => fireEvent.click(screen.getByRole("button", { name: nombre }));
 const leerImagenes = () =>
-  screen.getAllByRole("img").map((imagen) => imagen.getAttribute("src")?.split("/").pop());
+  screen
+    .getAllByRole("img")
+    .map((imagen) => imagen.getAttribute("src")?.match(/(\w+)\?miniatura=true$/)?.[1]);
 
 function elegir(bytes: number) {
   const archivo = new File([new Uint8Array(bytes)], "foto.jpg", { type: "image/jpeg" });
