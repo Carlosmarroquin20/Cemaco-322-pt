@@ -1,0 +1,2 @@
+# LF siempre: un script con CRLF no se ejecuta dentro de un contenedor Linux.
+* text=auto eol=lf
