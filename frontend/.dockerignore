@@ -1,0 +1,9 @@
+# Se ignora todo y se permite solo lo necesario: un secreto nuevo no entra por descuido.
+*
+!app
+!.npmrc
+!next.config.ts
+!package.json
+!package-lock.json
+!tsconfig.json
+**/*.test.tsx
