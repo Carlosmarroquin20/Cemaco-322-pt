@@ -79,6 +79,8 @@ internal static class SesionEndpoints
 public sealed record Credenciales(
     [Required(ErrorMessage = "Escribe el correo.")]
     [MaxLength(256, ErrorMessage = "El correo es demasiado largo.")]
+    // Sin caracteres de control: PostgreSQL falla si recibe el carácter nulo.
+    [RegularExpression(@"\P{Cc}+", ErrorMessage = "El correo no es válido.")]
     string Correo,
     [Required(ErrorMessage = "Escribe la contraseña.")]
     [MaxLength(128, ErrorMessage = "La contraseña es demasiado larga.")]

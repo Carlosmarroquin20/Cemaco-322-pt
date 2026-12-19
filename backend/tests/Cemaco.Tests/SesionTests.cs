@@ -195,6 +195,7 @@ public class SesionTests(ApiConBase api)
     [Theory]
     [InlineData("", "", "Escribe el correo.", "Escribe la contraseña.")]
     [InlineData(null, null, "Escribe el correo.", "Escribe la contraseña.")]
+    [InlineData("a\0@prueba.test", "", "El correo no es válido.", "Escribe la contraseña.")]
     [InlineData("largo", "largo", "El correo es demasiado largo.", "La contraseña es demasiado larga.")]
     public async Task Valida_las_credenciales_antes_de_usarlas(
         string? correo, string? contrasena, string errorDelCorreo, string errorDeLaContrasena)
