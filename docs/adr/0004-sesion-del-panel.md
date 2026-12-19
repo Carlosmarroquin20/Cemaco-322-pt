@@ -38,11 +38,11 @@ contraseña del administrador.
 
 ## Consecuencias
 
-- Cada petición con sesión hace una consulta a la base. A cambio, salir y cambiar un rol tienen efecto
-  inmediato.
+- Cada petición con sesión hace dos consultas pequeñas a la base. A cambio, salir y cambiar un rol
+  tienen efecto inmediato.
 - Salir en un equipo cierra también la sesión en los demás.
 - El turno de los intentos es por instancia de la API. Con varias instancias, el bloqueo seguiría
   funcionando, pero el conteo sería menos exacto.
 - Antes de modificar algo, el frontend pide un token en `/api/panel/csrf` y lo envía en la cabecera
   `RequestVerificationToken`.
-- Identity crea tres tablas que no se usan. Quitarlas exige más código que dejarlas.
+- Identity crea tres tablas que quedan vacías. Quitarlas exige más código que dejarlas.

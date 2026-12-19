@@ -14,7 +14,7 @@ Medidas que ya están en el código y riesgos conocidos. De aquí saldrá `SECUR
   válido el sistema no arranca.
 - Solo el contenedor de migraciones recibe esas contraseñas, y termina al crearlas.
 - Se guardan con PBKDF2-HMAC-SHA512, sal propia y 220 000 repeticiones, como recomienda OWASP.
-- La longitud mínima es de 12 caracteres.
+- La longitud va de 12 a 128 caracteres.
 
 ### Sesión del panel
 Las razones están en el [ADR 0004](adr/0004-sesion-del-panel.md).
@@ -37,6 +37,7 @@ Las razones están en el [ADR 0004](adr/0004-sesion-del-panel.md).
 
 ### API
 - Los errores salen como ProblemDetails, sin trazas, SQL ni nombres internos.
+- Rechaza cuerpos de más de 64 KB, para que nadie agote la memoria con peticiones enormes.
 - No se envían las cabeceras `Server` ni `X-Powered-By`.
 - `/api/health/ready` es público, pero solo responde si el sistema está listo.
 
@@ -69,8 +70,9 @@ Las razones están en el [ADR 0004](adr/0004-sesion-del-panel.md).
 | El usuario de migraciones es administrador de PostgreSQL | La imagen oficial lo crea así. Solo lo usa el contenedor de migraciones, que termina antes de que arranque la API. En producción conviene un usuario dueño únicamente de esta base. |
 | La imagen oficial de PostgreSQL tiene vulnerabilidades conocidas en `gosu` y `busybox` | No es nuestra y la CI no la revisa. `gosu` no se ejecuta, porque el contenedor ya arranca sin root, y la base no tiene salida a internet. Se corrige al actualizar la imagen. |
 | El usuario de la API puede modificar la tabla que registra las migraciones | Recibe permisos sobre todas las tablas. Podría confundir una migración futura, pero no cambiar tablas. |
-| El cliente puede falsificar `X-Forwarded-For` | Ver [ADR 0003](adr/0003-mismo-dominio-y-cookies.md). El bloqueo por intentos fallidos no debe depender solo de la IP. |
+| El cliente puede falsificar `X-Forwarded-For` | Ver [ADR 0003](adr/0003-mismo-dominio-y-cookies.md). Por eso el bloqueo es por cuenta y no por IP. |
 | Quien conozca el correo de un usuario puede mantener bloqueada su cuenta | Es el costo de bloquear por cuenta. No afecta a las sesiones ya abiertas y el bloqueo dura cinco minutos. |
+| Un ataque masivo al login puede demorar la entrada al panel | Los intentos se atienden de uno en uno. A cambio, la tienda sigue funcionando. En producción conviene un límite de peticiones antes de llegar a la API. |
 | Las llaves que firman las cookies están sin cifrar en la base | Quien lea la base podría fabricar una sesión. En producción se cifran con un certificado o con el gestor de llaves de la plataforma. |
 | Los bloqueos no generan ningún aviso | Se ven en la base, pero nadie se entera de un ataque en curso. En producción conviene una alerta. |
 | Las claves llegan a los contenedores como variables de entorno | Quien controle Docker puede leerlas. En producción se usará el gestor de secretos de la plataforma. |
