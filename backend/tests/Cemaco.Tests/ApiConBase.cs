@@ -16,6 +16,10 @@ public sealed class ColeccionConBase : ICollectionFixture<ApiConBase>;
 /// <summary>API completa con un PostgreSQL real, preparado igual que en compose.yaml.</summary>
 public sealed class ApiConBase : WebApplicationFactory<Program>, IAsyncLifetime
 {
+    public const string CorreoAdministrador = "admin@prueba.test";
+    public const string CorreoColaborador = "colaborador@prueba.test";
+    public const string Contrasena = "clave-solo-de-prueba";
+
     private const string ContrasenaApi = "api-solo-de-prueba";
 
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder(LeerImagenDeCompose())
@@ -30,12 +34,32 @@ public sealed class ApiConBase : WebApplicationFactory<Program>, IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         await _postgres.StartAsync();
+        Migrar("cemaco", new()
+        {
+            ["Administrador:Correo"] = CorreoAdministrador,
+            ["Administrador:Contrasena"] = Contrasena,
+            ["Colaborador:Correo"] = CorreoColaborador,
+            ["Colaborador:Contrasena"] = Contrasena,
+        });
+    }
 
-        // Lo mismo que hace el contenedor de migraciones antes de que arranque la API.
-        await using var migraciones = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
-            builder.UseSetting("Database:ConnectionString", _postgres.GetConnectionString()));
-        await using var scope = migraciones.Services.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<CemacoDbContext>().Database.MigrateAsync();
+    /// <summary>Hace lo mismo que el contenedor de migraciones. Si la base no existe, la crea.</summary>
+    public void Migrar(string baseDeDatos, Dictionary<string, string> cuentas) =>
+        UsarComoMigraciones(baseDeDatos, cuentas, db => db.Database.Migrate());
+
+    public void UsarComoMigraciones(
+        string baseDeDatos, Dictionary<string, string> cuentas, Action<CemacoDbContext> accion)
+    {
+        using var migraciones = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        {
+            builder.UseSetting("Database:ConnectionString", Conexion(baseDeDatos, "cemaco_migraciones", PostgreSqlBuilder.DefaultPassword));
+            foreach (var (nombre, valor) in cuentas)
+            {
+                builder.UseSetting($"CuentasIniciales:{nombre}", valor);
+            }
+        });
+        using var scope = migraciones.Services.CreateScope();
+        accion(scope.ServiceProvider.GetRequiredService<CemacoDbContext>());
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder) =>

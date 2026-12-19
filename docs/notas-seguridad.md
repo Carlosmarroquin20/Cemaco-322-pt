@@ -9,6 +9,13 @@ Medidas que ya están en el código y riesgos conocidos. De aquí saldrá `SECUR
 - Si falta una clave, Docker Compose se detiene y dice cuál. La API hace lo mismo con su conexión.
 - gitleaks revisa todo el historial en cada push.
 
+### Cuentas y contraseñas
+- No hay usuarios ni claves por defecto: las cuentas iniciales salen de `.env`, y sin un Administrador
+  válido el sistema no arranca.
+- Solo el contenedor de migraciones recibe esas contraseñas, y termina al crearlas.
+- Se guardan con PBKDF2-HMAC-SHA512, sal propia y 220 000 repeticiones, como recomienda OWASP.
+- La longitud mínima es de 12 caracteres.
+
 ### API
 - Los errores salen como ProblemDetails, sin trazas, SQL ni nombres internos.
 - No se envían las cabeceras `Server` ni `X-Powered-By`.

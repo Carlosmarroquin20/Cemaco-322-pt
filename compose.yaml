@@ -36,6 +36,11 @@ services:
       target: migraciones
     environment:
       Database__ConnectionString: Host=db;Database=cemaco;GSS Encryption Mode=Disable;Username=cemaco_migraciones;Password=${DB_MIGRACIONES_PASSWORD}
+      # Solo este contenedor recibe las contraseñas iniciales; la API no las necesita.
+      CuentasIniciales__Administrador__Correo: ${ADMIN_CORREO:?Falta en el archivo .env}
+      CuentasIniciales__Administrador__Contrasena: ${ADMIN_CONTRASENA:?Falta en el archivo .env}
+      CuentasIniciales__Colaborador__Correo: ${COLABORADOR_CORREO:-}
+      CuentasIniciales__Colaborador__Contrasena: ${COLABORADOR_CONTRASENA:-}
     tmpfs: [/tmp]
     networks: [datos]
     depends_on:

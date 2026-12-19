@@ -9,7 +9,8 @@ roles. El detalle está en [docs/alcance.md](docs/alcance.md).
 
 Solo necesitas Docker con Compose.
 
-1. Copia `.env.example` con el nombre `.env` y define las dos claves. El archivo explica cómo.
+1. Copia `.env.example` con el nombre `.env` y completa los valores. El archivo explica cada uno. Ahí
+   defines también el primer Administrador y, si quieres, un Colaborador.
 2. Levanta todo:
 
    ```
