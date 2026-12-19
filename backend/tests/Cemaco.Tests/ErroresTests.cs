@@ -38,6 +38,18 @@ public class ErroresTests(ApiSinBase api) : IClassFixture<ApiSinBase>
         Assert.DoesNotContain(nameof(InvalidOperationException), cuerpo);
     }
 
+    [Fact]
+    public async Task Las_respuestas_no_revelan_el_servidor()
+    {
+        // El servidor en memoria nunca envía esta cabecera; hace falta Kestrel de verdad.
+        using var apiConKestrel = new ApiSinBase();
+        apiConKestrel.UseKestrel(0);
+
+        var respuesta = await apiConKestrel.CreateClient().GetAsync("/api/health/live", TestContext.Current.CancellationToken);
+
+        Assert.False(respuesta.Headers.Contains("Server"));
+    }
+
     // Agrega un paso que falla al final del pipeline, para no tener un endpoint de prueba en la API.
     private sealed class FallaAlFinal : IStartupFilter
     {
