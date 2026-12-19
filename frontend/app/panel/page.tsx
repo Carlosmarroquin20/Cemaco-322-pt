@@ -1,18 +1,37 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { consultar } from "./consultar";
 import { Encabezado } from "./encabezado";
+import { Paginacion } from "./paginacion";
 import estilos from "./panel.module.css";
+import type { Pagina, Producto } from "./producto";
 import { exigirSesion } from "./sesion";
+import { TablaDeProductos } from "./tabla-de-productos";
 
-export const metadata: Metadata = { title: "Panel | Cemaco 322 PT" };
+export const metadata: Metadata = { title: "Productos | Cemaco 322 PT" };
 
-export default async function Page() {
-  const sesion = await exigirSesion();
+export default async function Page({ searchParams }: PageProps<"/panel">) {
+  const { pagina = "1" } = await searchParams;
+  const [sesion, productos] = await Promise.all([
+    exigirSesion(),
+    consultar<Pagina<Producto>>(`/productos?pagina=${encodeURIComponent(String(pagina))}`),
+  ]);
+
+  // Pasa al eliminar el único producto de la última página.
+  if (productos.numero > 1 && productos.numero > productos.paginas)
+    redirect(`/panel?pagina=${Math.max(1, productos.paginas)}`);
 
   return (
     <>
       <Encabezado sesion={sesion} />
       <main className={estilos.contenido}>
-        <h1>Productos</h1>
+        <h1>Productos ({productos.total})</h1>
+        {productos.total === 0 ? (
+          <p>Todavía no hay productos.</p>
+        ) : (
+          <TablaDeProductos productos={productos.elementos} />
+        )}
+        <Paginacion numero={productos.numero} paginas={productos.paginas} />
       </main>
     </>
   );

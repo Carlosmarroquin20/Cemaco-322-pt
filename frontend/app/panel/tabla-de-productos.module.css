@@ -1,0 +1,94 @@
+.marco {
+  overflow: hidden;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-tarjeta);
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabla th,
+.tabla td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--borde);
+  text-align: left;
+}
+
+.tabla tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.tabla th {
+  background: var(--fondo-suave);
+  font-size: 14px;
+}
+
+.tabla img {
+  display: block;
+  object-fit: contain;
+}
+
+.tabla strong {
+  overflow-wrap: anywhere;
+}
+
+.sku {
+  display: block;
+  color: var(--texto-suave);
+  font-size: 14px;
+}
+
+.sinImagen {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 1px dashed var(--borde);
+  color: var(--texto-suave);
+  font-size: 12px;
+  text-align: center;
+}
+
+.stockBajo {
+  padding: 2px 8px;
+  border-radius: var(--radio);
+  background: var(--naranja);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* En un celular cada producto es una tarjeta: así el aviso de stock bajo no queda fuera de la pantalla. */
+@media (max-width: 760px) {
+  .tabla thead {
+    display: none;
+  }
+
+  .tabla tr {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 4px 16px;
+    padding: 16px;
+  }
+
+  .tabla tr + tr {
+    border-top: 1px solid var(--borde);
+  }
+
+  .tabla td {
+    grid-column: 2;
+    padding: 0;
+    border: 0;
+  }
+
+  .tabla td:first-child {
+    grid-row: 1 / span 5;
+    grid-column: 1;
+  }
+
+  .tabla td[data-titulo]::before {
+    content: attr(data-titulo) ": ";
+  }
+}
