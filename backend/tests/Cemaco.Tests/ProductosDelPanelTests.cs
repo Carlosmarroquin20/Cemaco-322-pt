@@ -218,6 +218,13 @@ public class ProductosDelPanelTests(ApiConBase api)
     }
 
     [Theory]
+    [InlineData(0, 0)]
+    [InlineData(20, 1)]
+    [InlineData(21, 2)]
+    public void Cuenta_las_paginas_con_veinte_productos_en_cada_una(int total, int paginas) =>
+        Assert.Equal(paginas, new Pagina<ProductoDelPanel>([], 1, total).Paginas);
+
+    [Theory]
     [InlineData("0")]
     [InlineData("-1")]
     [InlineData("2147483647")]
