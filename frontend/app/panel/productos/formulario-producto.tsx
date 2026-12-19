@@ -9,11 +9,13 @@ import { type Errores, revisar } from "./revisar";
 
 type Props = {
   producto?: Producto;
+  /** Hay otro cambio en curso, como una imagen que se está subiendo. */
+  ocupado?: boolean;
   guardar: (datos: unknown) => Promise<Problema | undefined>;
 };
 
 /** Revisa y muestra los errores. Quien lo usa decide si guardar es crear o editar. */
-export function FormularioProducto({ producto, guardar }: Props) {
+export function FormularioProducto({ producto, ocupado = false, guardar }: Props) {
   const [errores, setErrores] = useState<Errores>({});
   const [mensaje, setMensaje] = useState<string>();
   const [estado, setEstado] = useState<"editando" | "guardando" | "guardado">("editando");
@@ -95,7 +97,7 @@ export function FormularioProducto({ producto, guardar }: Props) {
       </div>
       {mensaje && <p role="alert">{mensaje}</p>}
       <div className={estilos.acciones}>
-        <button type="submit" disabled={estado === "guardando"}>
+        <button type="submit" disabled={ocupado || estado === "guardando"}>
           {estado === "guardando" ? "Guardando..." : "Guardar"}
         </button>
         <p role="status">{estado === "guardado" && "Cambios guardados."}</p>

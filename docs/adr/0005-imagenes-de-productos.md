@@ -55,5 +55,5 @@ root ni poder modificar sus archivos.
 - Eliminar un producto conserva sus imágenes, igual que su registro.
 - Si la conexión con la base se pierde justo al confirmar, el producto podría quedar con una imagen que no
   existe. Se quita desde el panel.
-- Si el archivo pesa más de 5 MB, la API corta la conexión y Next.js responde 500 en vez de 413. El
-  formulario debe revisar el peso antes de enviarlo.
+- Si el archivo pesa más de 5 MB, la API corta la conexión y Next.js responde 500 en vez de 413. Por
+  eso la pantalla revisa el peso antes de enviarlo.

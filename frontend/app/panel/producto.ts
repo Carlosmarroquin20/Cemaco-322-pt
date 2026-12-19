@@ -12,3 +12,9 @@ export type Producto = {
 };
 
 export type Pagina<T> = { elementos: T[]; numero: number; total: number; paginas: number };
+
+export function describirPublicacion({ visibleEnTienda, inventarioBajo, imagenes }: Producto) {
+  if (visibleEnTienda) return "Publicado";
+  const motivos = [inventarioBajo && "stock bajo", imagenes.length === 0 && "sin imagen"];
+  return `No publicado: ${motivos.filter(Boolean).join(" y ")}`;
+}

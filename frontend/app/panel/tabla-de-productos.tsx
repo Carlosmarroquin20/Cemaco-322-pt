@@ -2,16 +2,10 @@ import Link from "next/link";
 import { formatearPrecio } from "../precio";
 import { BotonEliminar } from "./boton-eliminar";
 import { ImagenDeProducto } from "./imagen-de-producto";
-import type { Producto } from "./producto";
+import { describirPublicacion, type Producto } from "./producto";
 import estilos from "./tabla-de-productos.module.css";
 
 type Props = { productos: Producto[]; puedeEliminar: boolean };
-
-function describirPublicacion({ visibleEnTienda, inventarioBajo, imagenes }: Producto) {
-  if (visibleEnTienda) return "Publicado";
-  const motivos = [inventarioBajo && "stock bajo", imagenes.length === 0 && "sin imagen"];
-  return `No publicado: ${motivos.filter(Boolean).join(" y ")}`;
-}
 
 export function TablaDeProductos({ productos, puedeEliminar }: Props) {
   return (

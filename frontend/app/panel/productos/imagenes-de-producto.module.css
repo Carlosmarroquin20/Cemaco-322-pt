@@ -1,0 +1,28 @@
+.seccion {
+  max-width: 720px;
+  margin-top: 40px;
+}
+
+.seccion h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.lista li {
+  display: grid;
+  gap: 8px;
+  justify-items: stretch;
+}
+
+.lista img {
+  justify-self: center;
+  object-fit: contain;
+}

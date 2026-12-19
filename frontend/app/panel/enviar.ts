@@ -1,16 +1,19 @@
-/** Envía a la API una petición que modifica datos, con su token CSRF. */
-export async function enviar(
-  metodo: "POST" | "PUT" | "DELETE",
-  ruta: string,
-  cuerpo?: unknown,
-): Promise<Response> {
+export type Metodo = "POST" | "PUT" | "DELETE";
+
+/** Envía a la API una petición que modifica datos, con su token CSRF. Un archivo va tal cual; lo demás, como JSON. */
+export async function enviar(metodo: Metodo, ruta: string, cuerpo?: unknown): Promise<Response> {
   // El token deja de servir al entrar o salir; pedir uno cada vez evita usar uno viejo.
   const { token } = await (await fetch("/api/panel/csrf")).json();
 
+  const esArchivo = cuerpo instanceof Blob;
+
   return fetch(ruta, {
     method: metodo,
-    headers: { "Content-Type": "application/json", RequestVerificationToken: token },
-    body: JSON.stringify(cuerpo),
+    headers: {
+      "Content-Type": esArchivo ? "application/octet-stream" : "application/json",
+      RequestVerificationToken: token,
+    },
+    body: esArchivo ? cuerpo : JSON.stringify(cuerpo),
   });
 }
 
