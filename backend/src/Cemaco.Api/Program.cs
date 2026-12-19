@@ -19,8 +19,8 @@ builder.Services.AddValidation();
 // Los errores de validación nombran cada campo igual que el JSON: "precio" y no "Precio".
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.DictionaryKeyPolicy = JsonNamingPolicy.CamelCase);
-// En desarrollo, ASP.NET Core lanzaría una excepción y un cuerpo mal formado respondería 500 en vez de 400.
-builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
+// Así NegocioExceptionHandler puede decir qué campo no se pudo leer; si no, la respuesta sería un 400 sin explicación.
+builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
 builder.Services.AddInfrastructure();
 builder.Services.AddSesionDelPanel();
 

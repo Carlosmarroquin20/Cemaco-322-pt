@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json;
 using Cemaco.Domain;
 using Microsoft.AspNetCore.Diagnostics;
 
@@ -10,10 +11,13 @@ internal sealed class NegocioExceptionHandler : IExceptionHandler
     public async ValueTask<bool> TryHandleAsync(
         HttpContext context, Exception exception, CancellationToken cancellationToken)
     {
-        var respuesta = exception switch
+        IResult? respuesta = exception switch
         {
             ConflictoException => TypedResults.Problem(exception.Message, statusCode: StatusCodes.Status409Conflict),
             ValidationException => TypedResults.Problem(exception.Message, statusCode: StatusCodes.Status400BadRequest),
+            // El JSON trae un dato de otro tipo, como un precio vacío: la ruta "$.precio" dice cuál es.
+            BadHttpRequestException { InnerException: JsonException { Path: ['$', '.', .. var campo] } } =>
+                TypedResults.ValidationProblem(new Dictionary<string, string[]> { [campo] = ["El valor no es válido."] }),
             // Por ejemplo, 413 si el archivo pesa demasiado. Su mensaje es interno y está en inglés.
             BadHttpRequestException error => TypedResults.Problem(statusCode: error.StatusCode),
             _ => null,

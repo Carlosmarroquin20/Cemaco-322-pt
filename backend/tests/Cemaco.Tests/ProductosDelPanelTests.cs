@@ -179,16 +179,45 @@ public class ProductosDelPanelTests(ApiConBase api)
     [InlineData("null")]
     // Medio emoji: es JSON bien formado, pero no es un texto que se pueda guardar.
     [InlineData("""{"nombre":"\ud83c","descripcion":"A","precio":1,"sku":"A","inventario":1}""")]
-    [InlineData("""{"nombre":"A","descripcion":"A","precio":"gratis","sku":"A","inventario":1}""")]
-    [InlineData("""{"nombre":"A","descripcion":"A","precio":1,"sku":"A","inventario":1.5}""")]
     public async Task Un_cuerpo_que_no_es_un_producto_responde_400(string json)
     {
         var cliente = await EntrarComoAsync(ApiConBase.CorreoColaborador);
 
-        var respuesta = await cliente.EnviarConTokenAsync(
-            HttpMethod.Post, Productos, new StringContent(json, new MediaTypeHeaderValue("application/json")));
+        var respuesta = await cliente.EnviarConTokenAsync(HttpMethod.Post, Productos, CrearJson(json));
 
         Assert.Equal(HttpStatusCode.BadRequest, respuesta.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("precio", "\"\"")]
+    [InlineData("precio", "\"gratis\"")]
+    [InlineData("precio", "null")]
+    [InlineData("inventario", "1.5")]
+    [InlineData("inventario", "99999999999")]
+    [InlineData("nombre", "5")]
+    public async Task Dice_que_campo_no_se_pudo_leer(string campo, string valor)
+    {
+        var cliente = await EntrarComoAsync(ApiConBase.CorreoColaborador);
+        var campos = new Dictionary<string, string>
+        {
+            ["nombre"] = "\"A\"",
+            ["descripcion"] = "\"A\"",
+            ["precio"] = "1",
+            ["sku"] = "\"A\"",
+            ["inventario"] = "1",
+            [campo] = valor,
+        };
+        var json = $"{{{string.Join(',', campos.Select(par => $"\"{par.Key}\":{par.Value}"))}}}";
+
+        var respuesta = await cliente.EnviarConTokenAsync(HttpMethod.Post, Productos, CrearJson(json));
+        var texto = await respuesta.Content.ReadAsStringAsync(Cancelacion);
+        var cuerpo = await respuesta.Content.ReadFromJsonAsync<HttpValidationProblemDetails>(Cancelacion);
+
+        Assert.Equal(HttpStatusCode.BadRequest, respuesta.StatusCode);
+        Assert.Equal((campo, "El valor no es válido."), (Assert.Single(cuerpo!.Errors).Key, cuerpo.Errors[campo][0]));
+        // El mensaje original de .NET nombra clases internas.
+        Assert.DoesNotContain("System.", texto);
+        Assert.DoesNotContain(nameof(DatosDeProducto), texto);
     }
 
     [Fact]
@@ -240,6 +269,8 @@ public class ProductosDelPanelTests(ApiConBase api)
 
     private static DatosDeProducto CrearDatos() =>
         ProductoTests.Datos with { Sku = $"P-{Guid.NewGuid():N}"[..20].ToUpperInvariant() };
+
+    private static StringContent CrearJson(string json) => new(json, new MediaTypeHeaderValue("application/json"));
 
     private static string Ruta(ProductoDelPanel producto) => $"{Productos}/{producto.Id}?version={producto.Version}";
 
