@@ -5,6 +5,7 @@
 !next.config.ts
 !package.json
 !package-lock.json
+!proxy.ts
 !tsconfig.json
 **/*.test.ts
 **/*.test.tsx

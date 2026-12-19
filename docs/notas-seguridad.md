@@ -27,6 +27,14 @@ Las razones están en el [ADR 0004](adr/0004-sesion-del-panel.md).
 - Lo que modifica datos exige un token CSRF, también entrar y salir.
 - Salir invalida la sesión en el servidor: una copia de la cookie deja de servir.
 
+### Páginas
+- Cada página del panel consulta la sesión en el servidor antes de mostrarse. Si no hay, lleva al login.
+- Una política de seguridad de contenido (CSP) solo permite los scripts que llevan un código distinto
+  en cada petición. Por eso ninguna página se genera al compilar.
+- Ningún sitio puede mostrar estas páginas dentro de un marco (clickjacking).
+- La contraseña no termina en la URL aunque el formulario se envíe antes de que cargue JavaScript.
+- La CI comprueba en el sistema completo que la política se envía y que el panel lleva al login.
+
 ### API
 - Los errores salen como ProblemDetails, sin trazas, SQL ni nombres internos.
 - No se envían las cabeceras `Server` ni `X-Powered-By`.
@@ -61,7 +69,6 @@ Las razones están en el [ADR 0004](adr/0004-sesion-del-panel.md).
 | El usuario de migraciones es administrador de PostgreSQL | La imagen oficial lo crea así. Solo lo usa el contenedor de migraciones, que termina antes de que arranque la API. En producción conviene un usuario dueño únicamente de esta base. |
 | La imagen oficial de PostgreSQL tiene vulnerabilidades conocidas en `gosu` y `busybox` | No es nuestra y la CI no la revisa. `gosu` no se ejecuta, porque el contenedor ya arranca sin root, y la base no tiene salida a internet. Se corrige al actualizar la imagen. |
 | El usuario de la API puede modificar la tabla que registra las migraciones | Recibe permisos sobre todas las tablas. Podría confundir una migración futura, pero no cambiar tablas. |
-| Las páginas no envían cabeceras contra su uso dentro de otro sitio (clickjacking) ni CSP | Hoy no hay sesión ni acciones que atacar. Se agregan en la fase 1, junto con el login. |
 | El cliente puede falsificar `X-Forwarded-For` | Ver [ADR 0003](adr/0003-mismo-dominio-y-cookies.md). El bloqueo por intentos fallidos no debe depender solo de la IP. |
 | Quien conozca el correo de un usuario puede mantener bloqueada su cuenta | Es el costo de bloquear por cuenta. No afecta a las sesiones ya abiertas y el bloqueo dura cinco minutos. |
 | Las llaves que firman las cookies están sin cifrar en la base | Quien lea la base podría fabricar una sesión. En producción se cifran con un certificado o con el gestor de llaves de la plataforma. |
