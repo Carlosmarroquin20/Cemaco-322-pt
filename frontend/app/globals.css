@@ -82,6 +82,10 @@ button:disabled {
   outline-offset: 2px;
 }
 
+[aria-invalid="true"] {
+  border-color: var(--rojo);
+}
+
 [role="alert"] {
   color: var(--rojo);
   font-weight: 700;

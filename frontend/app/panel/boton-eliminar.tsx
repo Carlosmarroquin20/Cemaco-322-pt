@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import estilos from "./boton-eliminar.module.css";
-import { enviar, leerError } from "./enviar";
+import { enviar, leerProblema } from "./enviar";
 
 export function BotonEliminar({ id, nombre }: { id: string; nombre: string }) {
   const router = useRouter();
@@ -21,7 +21,7 @@ export function BotonEliminar({ id, nombre }: { id: string; nombre: string }) {
       // Al actualizarse la lista desaparece la fila, y con ella esta ventana.
       router.refresh();
     } else {
-      setError(await leerError(respuesta, "No se pudo eliminar. Intenta de nuevo."));
+      setError((await leerProblema(respuesta, "No se pudo eliminar. Intenta de nuevo.")).mensaje);
       setEliminando(false);
     }
   }

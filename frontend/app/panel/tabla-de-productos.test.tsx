@@ -1,24 +1,12 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import type { Producto } from "./producto";
+import { publicado } from "./producto-de-prueba";
 import { TablaDeProductos } from "./tabla-de-productos";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
 
 afterEach(cleanup);
-
-const publicado: Producto = {
-  id: "7",
-  nombre: "Sartén",
-  descripcion: "De 26 cm",
-  precio: 1159.9,
-  sku: "SAR-26",
-  inventario: 6,
-  inventarioBajo: false,
-  imagenes: ["a", "b"],
-  visibleEnTienda: true,
-  version: 1,
-};
 
 function mostrar(cambios: Partial<Producto> = {}, puedeEliminar = true) {
   render(

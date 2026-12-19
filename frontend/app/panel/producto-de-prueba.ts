@@ -1,0 +1,14 @@
+import type { Producto } from "./producto";
+
+export const publicado: Producto = {
+  id: "7",
+  nombre: "Sartén",
+  descripcion: "De 26 cm",
+  precio: 1159.9,
+  sku: "SAR-26",
+  inventario: 6,
+  inventarioBajo: false,
+  imagenes: ["a", "b"],
+  visibleEnTienda: true,
+  version: 1,
+};

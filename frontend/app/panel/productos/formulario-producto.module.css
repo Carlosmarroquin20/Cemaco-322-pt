@@ -1,0 +1,31 @@
+.formulario {
+  display: grid;
+  gap: 20px;
+  max-width: 720px;
+}
+
+.formulario p {
+  margin: 4px 0 0;
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+}
+
+.error {
+  color: var(--rojo);
+}
+
+/* Se ve como lo guarda la API. */
+.formulario [name="sku"] {
+  text-transform: uppercase;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+}
