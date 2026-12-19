@@ -10,6 +10,12 @@ public sealed class ProductoService(IProductoRepository productos)
         return new([.. pagina.Elementos.Select(ProductoDelPanel.De)], pagina.Numero, pagina.Total);
     }
 
+    public async Task<Pagina<ProductoDeTienda>> ListarProductosDeTiendaAsync(int numero, CancellationToken cancelacion)
+    {
+        var pagina = await productos.ListarVisiblesEnTiendaAsync(numero, cancelacion);
+        return new([.. pagina.Elementos.Select(ProductoDeTienda.De)], pagina.Numero, pagina.Total);
+    }
+
     public async Task<ProductoDelPanel?> BuscarProductoAsync(Guid id, CancellationToken cancelacion) =>
         await productos.BuscarAsync(id, cancelacion) is { } producto ? ProductoDelPanel.De(producto) : null;
 

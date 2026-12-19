@@ -6,6 +6,8 @@ public interface IProductoRepository
 {
     Task<Pagina<Producto>> ListarAsync(int numero, CancellationToken cancelacion);
 
+    Task<Pagina<Producto>> ListarVisiblesEnTiendaAsync(int numero, CancellationToken cancelacion);
+
     Task<Producto?> BuscarAsync(Guid id, CancellationToken cancelacion);
 
     void Agregar(Producto producto);

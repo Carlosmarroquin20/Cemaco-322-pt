@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Cemaco.Api;
 using Cemaco.Api.Panel;
+using Cemaco.Api.Tienda;
 using Cemaco.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -46,5 +47,6 @@ app.UseAuthorization();
 app.MapHealthChecks("/api/health/live", new() { Predicate = _ => false }).AllowAnonymous();
 app.MapHealthChecks("/api/health/ready").AllowAnonymous();
 app.MapPanel();
+app.MapTienda();
 
 app.Run();

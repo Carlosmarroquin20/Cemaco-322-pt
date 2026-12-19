@@ -34,6 +34,11 @@ Las razones están en el [ADR 0004](adr/0004-sesion-del-panel.md).
 - Si dos personas editan el mismo producto, la segunda recibe un aviso y no borra el cambio de la otra.
 - Eliminar conserva el registro en la base.
 
+### Tienda
+- Sin sesión solo se ve el nombre, el precio y la imagen principal de los productos publicados. No salen
+  el SKU, la versión ni el inventario.
+- La regla de publicación se aplica dentro de la consulta: los productos ocultos no salen de la base.
+
 ### Imágenes
 Los pasos y sus razones están en el [ADR 0005](adr/0005-imagenes-de-productos.md).
 

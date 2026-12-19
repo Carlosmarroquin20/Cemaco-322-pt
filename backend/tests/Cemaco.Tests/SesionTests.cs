@@ -58,7 +58,13 @@ public class SesionTests(ApiConBase api)
             .Order();
 
         Assert.Equal(
-            ["Health checks", "Health checks", "HTTP: GET /api/panel/csrf", "HTTP: POST /api/panel/sesion"],
+            [
+                "Health checks",
+                "Health checks",
+                "HTTP: GET /api/panel/csrf",
+                "HTTP: GET /api/productos/",
+                "HTTP: POST /api/panel/sesion",
+            ],
             publicos);
     }
 

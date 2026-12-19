@@ -8,18 +8,11 @@ namespace Cemaco.Infrastructure.Productos;
 
 internal sealed class ProductoRepository(CemacoDbContext db) : IProductoRepository
 {
-    public async Task<Pagina<Producto>> ListarAsync(int numero, CancellationToken cancelacion)
-    {
-        var elementos = await db.Productos.AsNoTracking()
-            // Orden del español: sin esto, "Ábaco" quedaría después de "Zapato".
-            .OrderBy(producto => EF.Functions.Collate(producto.Nombre, "es-x-icu"))
-            .ThenBy(producto => producto.Id)
-            .Skip((numero - 1) * Pagina<Producto>.Tamano)
-            .Take(Pagina<Producto>.Tamano)
-            .ToListAsync(cancelacion);
+    public Task<Pagina<Producto>> ListarAsync(int numero, CancellationToken cancelacion) =>
+        PaginarAsync(db.Productos, numero, cancelacion);
 
-        return new(elementos, numero, await db.Productos.CountAsync(cancelacion));
-    }
+    public Task<Pagina<Producto>> ListarVisiblesEnTiendaAsync(int numero, CancellationToken cancelacion) =>
+        PaginarAsync(db.Productos.Where(Producto.VisibleEnTienda), numero, cancelacion);
 
     public Task<Producto?> BuscarAsync(Guid id, CancellationToken cancelacion) =>
         db.Productos.SingleOrDefaultAsync(producto => producto.Id == id, cancelacion);
@@ -46,5 +39,19 @@ internal sealed class ProductoRepository(CemacoDbContext db) : IProductoReposito
         {
             throw new ConflictoException("Ya existe un producto con ese SKU.", error);
         }
+    }
+
+    private static async Task<Pagina<Producto>> PaginarAsync(
+        IQueryable<Producto> productos, int numero, CancellationToken cancelacion)
+    {
+        var elementos = await productos.AsNoTracking()
+            // Orden del español: sin esto, "Ábaco" quedaría después de "Zapato".
+            .OrderBy(producto => EF.Functions.Collate(producto.Nombre, "es-x-icu"))
+            .ThenBy(producto => producto.Id)
+            .Skip((numero - 1) * Pagina<Producto>.Tamano)
+            .Take(Pagina<Producto>.Tamano)
+            .ToListAsync(cancelacion);
+
+        return new(elementos, numero, await productos.CountAsync(cancelacion));
     }
 }
