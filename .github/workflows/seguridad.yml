@@ -55,6 +55,11 @@ jobs:
           export DB_API_PASSWORD="$(openssl rand -hex 24)"
           docker compose up --build --detach --wait
           curl --fail --silent --show-error http://127.0.0.1:3000/api/health/ready
+          # La API debe estar conectada como cemaco_api, y ese usuario no debe poder crear tablas.
+          docker compose exec -T db psql --username cemaco_migraciones --dbname cemaco --tuples-only --no-align \
+            --command "select distinct usename, has_schema_privilege(usename, 'public', 'CREATE')
+                       from pg_stat_activity where datname = 'cemaco' and pid <> pg_backend_pid()" \
+            | grep --line-regexp 'cemaco_api|f'
       - name: Buscar vulnerabilidades en las imágenes
         # Trivy recibe cada imagen como archivo: así no necesita controlar Docker.
         run: |
