@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { consultar } from "./consultar";
 import { Encabezado } from "./encabezado";
@@ -25,7 +26,12 @@ export default async function Page({ searchParams }: PageProps<"/panel">) {
     <>
       <Encabezado sesion={sesion} />
       <main className={estilos.contenido}>
-        <h1>Productos ({productos.total})</h1>
+        <div className={estilos.titulo}>
+          <h1>Productos ({productos.total})</h1>
+          <Link href="/panel/productos/nuevo" className="boton">
+            Nuevo producto
+          </Link>
+        </div>
         {productos.total === 0 ? (
           <p>Todavía no hay productos.</p>
         ) : (

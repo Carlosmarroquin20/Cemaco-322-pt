@@ -27,6 +27,13 @@ test("muestra los datos, el precio en quetzales y la imagen principal", () => {
   );
 });
 
+test("el nombre lleva a editar el producto", () => {
+  mostrar();
+
+  const enlace = screen.getByRole("link", { name: "Sartén" });
+  expect(enlace.getAttribute("href")).toBe("/panel/productos/7");
+});
+
 test("avisa del stock bajo", () => {
   const fila = mostrar({ inventario: 5, inventarioBajo: true, visibleEnTienda: false });
 

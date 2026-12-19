@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { formatearPrecio } from "../precio";
 import { BotonEliminar } from "./boton-eliminar";
 import { ImagenDeProducto } from "./imagen-de-producto";
@@ -42,7 +43,10 @@ export function TablaDeProductos({ productos, puedeEliminar }: Props) {
                 )}
               </td>
               <td>
-                <strong>{producto.nombre}</strong>
+                {/* Sin esto, el navegador pediría por adelantado la página de cada producto de la lista. */}
+                <Link href={`/panel/productos/${producto.id}`} prefetch={false}>
+                  {producto.nombre}
+                </Link>
                 <span className={estilos.sku}>{producto.sku}</span>
               </td>
               <td>{formatearPrecio(producto.precio)}</td>

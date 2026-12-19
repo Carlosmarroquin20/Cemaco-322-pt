@@ -30,7 +30,8 @@
   object-fit: contain;
 }
 
-.tabla strong {
+.tabla a {
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 

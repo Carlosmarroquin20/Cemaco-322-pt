@@ -55,7 +55,8 @@ textarea {
   font: inherit;
 }
 
-button {
+button,
+.boton {
   display: inline-block;
   padding: 10px 20px;
   border: 1px solid var(--azul);
@@ -64,10 +65,12 @@ button {
   background: var(--azul);
   font: inherit;
   font-weight: 700;
+  text-decoration: none;
   cursor: pointer;
 }
 
-button:hover {
+button:hover,
+.boton:hover {
   background: var(--azul-oscuro);
 }
 

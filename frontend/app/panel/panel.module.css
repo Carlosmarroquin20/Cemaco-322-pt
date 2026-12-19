@@ -3,3 +3,16 @@
   margin: 0 auto;
   padding: 32px 24px;
 }
+
+.titulo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.titulo h1 {
+  margin: 0;
+}
