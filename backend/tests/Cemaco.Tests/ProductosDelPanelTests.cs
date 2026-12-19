@@ -175,6 +175,8 @@ public class ProductosDelPanelTests(ApiConBase api)
     [InlineData("{")]
     [InlineData("{}")]
     [InlineData("null")]
+    // Medio emoji: es JSON bien formado, pero no es un texto que se pueda guardar.
+    [InlineData("""{"nombre":"\ud83c","descripcion":"A","precio":1,"sku":"A","inventario":1}""")]
     [InlineData("""{"nombre":"A","descripcion":"A","precio":"gratis","sku":"A","inventario":1}""")]
     [InlineData("""{"nombre":"A","descripcion":"A","precio":1,"sku":"A","inventario":1.5}""")]
     public async Task Un_cuerpo_que_no_es_un_producto_responde_400(string json)
