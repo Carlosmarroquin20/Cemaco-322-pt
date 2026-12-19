@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { BotonSalir } from "./boton-salir";
+import { Encabezado } from "./encabezado";
+import estilos from "./panel.module.css";
 import { exigirSesion } from "./sesion";
 
 export const metadata: Metadata = { title: "Panel | Cemaco 322 PT" };
@@ -8,12 +9,11 @@ export default async function Page() {
   const sesion = await exigirSesion();
 
   return (
-    <main>
-      <h1>Panel</h1>
-      <p>
-        {sesion.correo} ({sesion.rol})
-      </p>
-      <BotonSalir />
-    </main>
+    <>
+      <Encabezado sesion={sesion} />
+      <main className={estilos.contenido}>
+        <h1>Productos</h1>
+      </main>
+    </>
   );
 }

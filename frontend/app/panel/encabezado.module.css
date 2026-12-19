@@ -1,0 +1,37 @@
+.encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  align-items: center;
+  padding: 14px 24px;
+  color: var(--fondo);
+  background: var(--azul);
+}
+
+.encabezado p {
+  margin: 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.encabezado button {
+  padding: 6px 14px;
+  border-color: var(--fondo);
+  font-size: 14px;
+}
+
+.encabezado [role="alert"] {
+  color: var(--fondo);
+}
+
+.titulo {
+  margin-right: auto;
+  color: var(--fondo);
+  font-size: 20px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.titulo span {
+  color: var(--verde);
+}

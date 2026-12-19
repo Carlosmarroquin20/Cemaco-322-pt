@@ -1,0 +1,86 @@
+:root {
+  --azul: #101e8d;
+  --azul-oscuro: #03044e;
+  --verde: #94d500;
+  --naranja: #fb852f;
+  --rojo: #b3122d;
+  --texto: #000000;
+  --fondo: #ffffff;
+  --fondo-suave: #f2f6fc;
+  --borde-campo: #767676;
+  --radio: 5px;
+  --radio-tarjeta: 15px;
+  --sombra: 0 3px 6px rgb(0 0 0 / 16%);
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--texto);
+  background: var(--fondo);
+  line-height: 1.4;
+}
+
+h1 {
+  margin: 0 0 24px;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+a {
+  color: var(--azul);
+}
+
+label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 700;
+}
+
+input,
+textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--borde-campo);
+  border-radius: var(--radio);
+  font: inherit;
+}
+
+button {
+  display: inline-block;
+  padding: 10px 20px;
+  border: 1px solid var(--azul);
+  border-radius: var(--radio);
+  color: var(--fondo);
+  background: var(--azul);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--azul-oscuro);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Quien usa el teclado necesita ver dónde está. */
+:focus-visible {
+  outline: 3px solid var(--naranja);
+  outline-offset: 2px;
+}
+
+[role="alert"] {
+  color: var(--rojo);
+  font-weight: 700;
+}

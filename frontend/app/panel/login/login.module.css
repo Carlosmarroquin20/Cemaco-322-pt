@@ -1,0 +1,25 @@
+.pagina {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 16px;
+  background: var(--fondo-suave);
+}
+
+.tarjeta {
+  width: 100%;
+  max-width: 400px;
+  padding: 32px;
+  border-top: 6px solid var(--verde);
+  border-radius: var(--radio-tarjeta);
+  background: var(--fondo);
+  box-shadow: var(--sombra);
+}
+
+.tarjeta h1 {
+  color: var(--azul);
+}
+
+.tarjeta button {
+  width: 100%;
+}
