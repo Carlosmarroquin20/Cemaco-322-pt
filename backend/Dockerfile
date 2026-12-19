@@ -20,6 +20,8 @@ RUN mkdir /app/migraciones && Database__ConnectionString="Host=solo-para-compila
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0.16-alpine3.25@sha256:1a4be4c6917001c0b73a6274eaac9527babfc805d9b8bc9e2922a7b515daef8d AS runtime
 WORKDIR /app
+# Instala los parches de seguridad que Alpine publicó después de la imagen base.
+RUN apk upgrade --no-cache
 # Usuario sin privilegios que ya trae la imagen.
 USER $APP_UID
 

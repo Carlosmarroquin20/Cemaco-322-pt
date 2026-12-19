@@ -11,6 +11,9 @@ ARG API_URL
 RUN npm run build
 
 FROM base
+# Instala los parches de seguridad que Alpine publicó después de la imagen base. Quita npm y yarn:
+# aquí no se instalan paquetes y sus dependencias también tienen vulnerabilidades.
+RUN apk upgrade --no-cache && rm -r /usr/local/lib/node_modules /opt/yarn-*
 ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000
 COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static
