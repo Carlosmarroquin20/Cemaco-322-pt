@@ -1,25 +1,395 @@
 .pagina {
   display: grid;
-  place-items: center;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr;
   min-height: 100vh;
-  padding: 16px;
   background: var(--fondo-suave);
+}
+
+/* Panel izquierdo de identidad (en celular se compacta a franja superior) */
+.marca {
+  display: flex;
+  padding: 18px 16px;
+  color: var(--fondo);
+  background:
+    linear-gradient(rgb(255 255 255 / 4%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 4%) 1px, transparent 1px),
+    linear-gradient(155deg, var(--azul) 0%, #0b146b 55%, var(--azul-oscuro) 100%);
+  background-size:
+    48px 48px,
+    48px 48px,
+    100% 100%;
+}
+
+.interiorMarca {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.cabeceraMarca {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.logo {
+  padding: 4px 0 4px 40px;
+  color: var(--fondo);
+  background: url("../../icon.png") left center / 32px no-repeat;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  line-height: 1.1;
+}
+
+.insigniaPanel {
+  padding: 4px 12px;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 12%);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.contenidoMarca {
+  display: none;
+}
+
+.pieMarca {
+  margin: 0;
+  color: rgb(255 255 255 / 82%);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.zonaFormulario {
+  display: grid;
+  place-items: center;
+  padding: 24px 16px 36px;
 }
 
 .tarjeta {
   width: 100%;
-  max-width: 400px;
-  padding: 32px;
-  border-top: 6px solid var(--verde);
+  max-width: 440px;
+  padding: 28px 20px 24px;
+  border: 1px solid var(--borde);
+  border-top: 5px solid var(--verde);
   border-radius: var(--radio-tarjeta);
   background: var(--fondo);
   box-shadow: var(--sombra);
 }
 
-.tarjeta h1 {
-  color: var(--azul);
+.encabezadoTarjeta {
+  margin-bottom: 24px;
+  text-align: center;
 }
 
-.tarjeta button {
+.etiquetaAcceso {
+  display: inline-block;
+  margin: 0 0 12px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  color: var(--azul);
+  background: #f1f2ff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.encabezadoTarjeta h1 {
+  margin: 0 0 6px;
+  color: var(--texto);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.subtitulo {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 14px;
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+}
+
+.etiqueta {
+  margin-bottom: 6px;
+  color: var(--texto);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cajaEntrada {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.iconoEntrada {
+  position: absolute;
+  left: 12px;
+  color: var(--texto-suave);
+  pointer-events: none;
+}
+
+.entrada,
+.entradaConAccion {
   width: 100%;
+  min-height: 44px;
+  padding: 10px 14px 10px 40px;
+  border: 1px solid var(--borde-campo);
+  border-radius: var(--radio);
+  color: var(--texto);
+  background: var(--fondo);
+  font-size: 16px;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.entradaConAccion {
+  padding-right: 44px;
+}
+
+.entrada::placeholder,
+.entradaConAccion::placeholder {
+  color: var(--texto-suave);
+}
+
+.entrada:focus,
+.entradaConAccion:focus {
+  border-color: var(--azul);
+}
+
+.entrada[aria-invalid="true"],
+.entradaConAccion[aria-invalid="true"] {
+  border-color: var(--rojo);
+  background: #fff7f8;
+}
+
+.botonOjo {
+  position: absolute;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radio);
+  color: var(--texto-suave);
+  background: transparent;
+}
+
+.botonOjo:hover {
+  color: var(--azul);
+  background: #f1f2ff;
+}
+
+.errorCampo {
+  margin: 6px 0 0;
+  color: var(--rojo);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.alertaError {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border: 1px solid #f4c2ca;
+  border-radius: var(--radio);
+  color: var(--rojo);
+  background: #fff5f6;
+}
+
+.iconoAlerta {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.textoAlerta {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.botonEntrar {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 4px;
+  padding: 11px 24px;
+  border: 1px solid var(--azul);
+  border-radius: 999px;
+  color: var(--fondo);
+  background: var(--azul);
+  font-size: 15px;
+  font-weight: 700;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.botonEntrar:hover:not(:disabled) {
+  border-color: var(--azul-oscuro);
+  background: var(--azul-oscuro);
+}
+
+.pieTarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--borde);
+  text-align: center;
+}
+
+.avisoSeguridad {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 12px;
+}
+
+.iconoCandadoPie {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.enlaceTienda {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--azul);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.enlaceTienda:hover {
+  color: var(--azul-oscuro);
+  text-decoration: underline;
+}
+
+.iconoFlecha {
+  flex-shrink: 0;
+}
+
+@media (min-width: 480px) {
+  .tarjeta {
+    padding: 36px 36px 28px;
+  }
+}
+
+@media (min-width: 900px) {
+  .pagina {
+    grid-template-columns: minmax(400px, 46%) 1fr;
+    grid-template-rows: 1fr;
+  }
+
+  .marca {
+    padding: 44px 52px;
+  }
+
+  .interiorMarca {
+    justify-content: space-between;
+    max-width: 460px;
+    height: 100%;
+    margin-left: auto;
+  }
+
+  .contenidoMarca {
+    display: block;
+    max-width: 430px;
+  }
+
+  .titularMarca {
+    margin: 0 0 18px;
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.4px;
+  }
+
+  .lineaAcento {
+    display: block;
+    width: 44px;
+    height: 3px;
+    margin-bottom: 22px;
+    border-radius: 2px;
+    background: var(--verde);
+  }
+
+  .descripcionMarca {
+    margin: 0 0 28px;
+    color: rgb(255 255 255 / 86%);
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
+  .beneficios {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .beneficios li {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    color: rgb(255 255 255 / 92%);
+    font-size: 14px;
+  }
+
+  .iconoCheck {
+    color: var(--verde);
+    flex-shrink: 0;
+  }
+
+  .pieMarca {
+    color: rgb(255 255 255 / 72%);
+    font-size: 13px;
+  }
+
+  .zonaFormulario {
+    padding: 40px 32px;
+  }
+}
+
+/* En monitores anchos (27"+) acerca ambos lados al centro para que no queden muy separados. */
+@media (min-width: 1500px) {
+  .pagina {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .marca {
+    padding: 48px 72px 48px 40px;
+  }
+
+  .zonaFormulario {
+    justify-items: start;
+    padding: 48px 40px 48px 72px;
+  }
 }
