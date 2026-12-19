@@ -1,0 +1,53 @@
+using System.ComponentModel.DataAnnotations;
+using System.Linq.Expressions;
+
+namespace Cemaco.Domain;
+
+public sealed class Producto
+{
+    /// <summary>Con esta cantidad o menos, el producto no se muestra en la tienda.</summary>
+    public const int InventarioOculto = 5;
+
+    public Producto(DatosDeProducto datos) => Actualizar(datos);
+
+    // Lo usa EF Core al leer de la base.
+    private Producto()
+    {
+    }
+
+    /// <summary>Es una expresión para que EF Core aplique la misma regla dentro de la consulta.</summary>
+    public static Expression<Func<Producto, bool>> VisibleEnTienda { get; } =
+        producto => producto.Inventario > InventarioOculto;
+
+    public Guid Id { get; private init; } = Guid.CreateVersion7();
+
+    public string Nombre { get; private set; } = "";
+
+    public string Descripcion { get; private set; } = "";
+
+    public decimal Precio { get; private set; }
+
+    public string Sku { get; private set; } = "";
+
+    public int Inventario { get; private set; }
+
+    public bool Eliminado { get; private set; }
+
+    /// <summary>Cambia cada vez que se guarda. Sirve para detectar que otra persona lo editó.</summary>
+    public uint Version { get; private set; }
+
+    public void Actualizar(DatosDeProducto datos)
+    {
+        Validator.ValidateObject(datos, new ValidationContext(datos), validateAllProperties: true);
+
+        Nombre = datos.Nombre.Trim();
+        Descripcion = datos.Descripcion.Trim();
+        Precio = datos.Precio;
+        // En mayúsculas, para que "abc-1" y "ABC-1" no sean dos productos distintos.
+        Sku = datos.Sku.ToUpperInvariant();
+        Inventario = datos.Inventario;
+    }
+
+    /// <summary>El registro se conserva para no dañar los pedidos anteriores.</summary>
+    public void Eliminar() => Eliminado = true;
+}
