@@ -28,9 +28,9 @@ public class SesionTests(ApiConBase api)
     [InlineData(ApiConBase.CorreoColaborador, "Colaborador")]
     public async Task Con_credenciales_correctas_entra_con_su_rol(string correo, string rol)
     {
-        var cliente = CrearCliente(api);
+        var cliente = api.CrearClienteDelPanel();
 
-        var entrada = await EntrarAsync(cliente, correo, ApiConBase.Contrasena);
+        var entrada = await cliente.EntrarAsync(correo, ApiConBase.Contrasena);
         var sesion = await cliente.GetFromJsonAsync<Dictionary<string, string>>(Sesion, Cancelacion);
 
         Assert.Equal(HttpStatusCode.NoContent, entrada.StatusCode);
@@ -42,7 +42,7 @@ public class SesionTests(ApiConBase api)
     [InlineData("/api/no-existe")]
     public async Task Sin_sesion_responde_401_como_ProblemDetails_y_no_redirige(string ruta)
     {
-        var respuesta = await CrearCliente(api).GetAsync(ruta, Cancelacion);
+        var respuesta = await api.CrearClienteDelPanel().GetAsync(ruta, Cancelacion);
 
         Assert.Equal(HttpStatusCode.Unauthorized, respuesta.StatusCode);
         Assert.Equal("application/problem+json", respuesta.Content.Headers.ContentType?.MediaType);
@@ -66,13 +66,13 @@ public class SesionTests(ApiConBase api)
     public async Task El_rechazo_es_igual_si_el_correo_no_existe_la_contrasena_falla_o_la_cuenta_esta_bloqueada()
     {
         var bloqueada = await CrearUsuarioAsync(usuario => usuario.LockoutEnd = DateTimeOffset.UtcNow.AddMinutes(5));
-        var cliente = CrearCliente(api);
+        var cliente = api.CrearClienteDelPanel();
 
         var rechazos = new[]
         {
-            await LeerRechazoAsync(await EntrarAsync(cliente, "nadie@prueba.test", ApiConBase.Contrasena)),
-            await LeerRechazoAsync(await EntrarAsync(cliente, await CrearUsuarioAsync(), ContrasenaIncorrecta)),
-            await LeerRechazoAsync(await EntrarAsync(cliente, bloqueada, ApiConBase.Contrasena)),
+            await LeerRechazoAsync(await cliente.EntrarAsync("nadie@prueba.test", ApiConBase.Contrasena)),
+            await LeerRechazoAsync(await cliente.EntrarAsync(await CrearUsuarioAsync(), ContrasenaIncorrecta)),
+            await LeerRechazoAsync(await cliente.EntrarAsync(bloqueada, ApiConBase.Contrasena)),
         };
 
         Assert.Equal(HttpStatusCode.Unauthorized, rechazos[0].Codigo);
@@ -86,11 +86,11 @@ public class SesionTests(ApiConBase api)
         var hasher = new HasherQueCuenta();
         using var apiConHasher = api.WithWebHostBuilder(builder => builder
             .ConfigureTestServices(services => services.AddSingleton<IPasswordHasher<Usuario>>(hasher)));
-        var cliente = CrearCliente(apiConHasher);
+        var cliente = apiConHasher.CrearClienteDelPanel();
 
-        await EntrarAsync(cliente, "nadie@prueba.test", ContrasenaIncorrecta);
-        await EntrarAsync(cliente, bloqueada, ContrasenaIncorrecta);
-        await EntrarAsync(cliente, ApiConBase.CorreoColaborador, ContrasenaIncorrecta);
+        await cliente.EntrarAsync("nadie@prueba.test", ContrasenaIncorrecta);
+        await cliente.EntrarAsync(bloqueada, ContrasenaIncorrecta);
+        await cliente.EntrarAsync(ApiConBase.CorreoColaborador, ContrasenaIncorrecta);
 
         Assert.Equal(3, hasher.Llamadas);
     }
@@ -101,15 +101,15 @@ public class SesionTests(ApiConBase api)
         var correo = await CrearUsuarioAsync();
 
         await Task.WhenAll(Enumerable.Range(0, 5)
-            .Select(_ => EntrarAsync(CrearCliente(api), correo, ContrasenaIncorrecta)));
-        var bloqueada = await EntrarAsync(CrearCliente(api), correo, ApiConBase.Contrasena);
+            .Select(_ => api.CrearClienteDelPanel().EntrarAsync(correo, ContrasenaIncorrecta)));
+        var bloqueada = await api.CrearClienteDelPanel().EntrarAsync(correo, ApiConBase.Contrasena);
 
         using var scope = api.Services.CreateScope();
         var usuarios = scope.ServiceProvider.GetRequiredService<CemacoDbContext>().Users;
         var fin = await usuarios.Where(u => u.Email == correo).Select(u => u.LockoutEnd).SingleAsync(Cancelacion);
         await usuarios.Where(u => u.Email == correo).ExecuteUpdateAsync(
             cambio => cambio.SetProperty(u => u.LockoutEnd, DateTimeOffset.UtcNow.AddSeconds(-1)), Cancelacion);
-        var despues = await EntrarAsync(CrearCliente(api), correo, ApiConBase.Contrasena);
+        var despues = await api.CrearClienteDelPanel().EntrarAsync(correo, ApiConBase.Contrasena);
 
         Assert.Equal(HttpStatusCode.Unauthorized, bloqueada.StatusCode);
         Assert.InRange(fin!.Value, DateTimeOffset.UtcNow.AddMinutes(4), DateTimeOffset.UtcNow.AddMinutes(5));
@@ -119,11 +119,11 @@ public class SesionTests(ApiConBase api)
     [Fact]
     public async Task Sin_token_CSRF_no_se_puede_entrar_ni_salir()
     {
-        var cliente = CrearCliente(api);
+        var cliente = api.CrearClienteDelPanel();
 
         var entrada = await cliente.PostAsJsonAsync(
             Sesion, new { Correo = ApiConBase.CorreoColaborador, ApiConBase.Contrasena }, Cancelacion);
-        await EntrarAsync(cliente, ApiConBase.CorreoColaborador, ApiConBase.Contrasena);
+        await cliente.EntrarAsync(ApiConBase.CorreoColaborador, ApiConBase.Contrasena);
         var salida = await cliente.DeleteAsync(Sesion, Cancelacion);
 
         Assert.Equal(HttpStatusCode.BadRequest, entrada.StatusCode);
@@ -134,11 +134,11 @@ public class SesionTests(ApiConBase api)
     [Fact]
     public async Task Al_salir_deja_de_servir_tambien_una_copia_de_la_cookie()
     {
-        var cliente = CrearCliente(api);
-        var entrada = await EntrarAsync(cliente, ApiConBase.CorreoColaborador, ApiConBase.Contrasena);
+        var cliente = api.CrearClienteDelPanel();
+        var entrada = await cliente.EntrarAsync(ApiConBase.CorreoColaborador, ApiConBase.Contrasena);
         var antes = await LeerSesionConCookieAsync(api, LeerCookie(entrada));
 
-        var salida = await EnviarAsync(cliente, HttpMethod.Delete);
+        var salida = await cliente.EnviarConTokenAsync(HttpMethod.Delete, Sesion);
 
         Assert.Equal(HttpStatusCode.OK, antes);
         Assert.Equal(HttpStatusCode.NoContent, salida.StatusCode);
@@ -149,7 +149,7 @@ public class SesionTests(ApiConBase api)
     [Fact]
     public async Task La_sesion_sobrevive_a_un_reinicio_de_la_API()
     {
-        var entrada = await EntrarAsync(CrearCliente(api), ApiConBase.CorreoColaborador, ApiConBase.Contrasena);
+        var entrada = await api.CrearClienteDelPanel().EntrarAsync(ApiConBase.CorreoColaborador, ApiConBase.Contrasena);
 
         using var apiReiniciada = api.WithWebHostBuilder(_ => { });
         using var scope = api.Services.CreateScope();
@@ -166,8 +166,8 @@ public class SesionTests(ApiConBase api)
         var reloj = new RelojDePrueba();
         using var apiConReloj = api.WithWebHostBuilder(builder => builder
             .ConfigureTestServices(services => services.AddSingleton<TimeProvider>(reloj)));
-        var cliente = CrearCliente(apiConReloj);
-        await EntrarAsync(cliente, ApiConBase.CorreoColaborador, ApiConBase.Contrasena);
+        var cliente = apiConReloj.CrearClienteDelPanel();
+        await cliente.EntrarAsync(ApiConBase.CorreoColaborador, ApiConBase.Contrasena);
 
         reloj.Adelanto = TimeSpan.FromHours(7.9);
         var antes = await cliente.GetAsync(Sesion, Cancelacion);
@@ -184,7 +184,7 @@ public class SesionTests(ApiConBase api)
         // Next.js habla con la API por HTTP dentro de la red de Docker.
         var cliente = api.CreateClient(new() { BaseAddress = new Uri("http://localhost"), HandleCookies = false });
         var csrf = await cliente.GetAsync("/api/panel/csrf", Cancelacion);
-        var entrada = await EntrarAsync(CrearCliente(api), ApiConBase.CorreoColaborador, ApiConBase.Contrasena);
+        var entrada = await api.CrearClienteDelPanel().EntrarAsync(ApiConBase.CorreoColaborador, ApiConBase.Contrasena);
 
         var cookies = csrf.Headers.GetValues("Set-Cookie").Concat(entrada.Headers.GetValues("Set-Cookie")).ToList();
 
@@ -200,33 +200,13 @@ public class SesionTests(ApiConBase api)
     public async Task Valida_las_credenciales_antes_de_usarlas(
         string? correo, string? contrasena, string errorDelCorreo, string errorDeLaContrasena)
     {
-        var respuesta = await EntrarAsync(
-            CrearCliente(api),
+        var respuesta = await api.CrearClienteDelPanel().EntrarAsync(
             correo == "largo" ? new string('a', 257) : correo,
             contrasena == "largo" ? new string('a', Usuario.ContrasenaMaxima + 1) : contrasena);
         var cuerpo = await respuesta.Content.ReadFromJsonAsync<HttpValidationProblemDetails>(Cancelacion);
 
         Assert.Equal(HttpStatusCode.BadRequest, respuesta.StatusCode);
         Assert.Equal([errorDelCorreo, errorDeLaContrasena], cuerpo!.Errors.Values.SelectMany(errores => errores));
-    }
-
-    // Con HTTPS, porque el cliente de pruebas no devuelve las cookies Secure por HTTP.
-    private static HttpClient CrearCliente(WebApplicationFactory<Program> fabrica) =>
-        fabrica.CreateClient(new() { BaseAddress = new Uri("https://localhost"), AllowAutoRedirect = false });
-
-    private static Task<HttpResponseMessage> EntrarAsync(HttpClient cliente, string? correo, string? contrasena) =>
-        EnviarAsync(cliente, HttpMethod.Post, new { correo, contrasena });
-
-    private static async Task<HttpResponseMessage> EnviarAsync(HttpClient cliente, HttpMethod metodo, object? cuerpo = null)
-    {
-        var csrf = await cliente.GetFromJsonAsync<Dictionary<string, string>>("/api/panel/csrf", Cancelacion);
-        var peticion = new HttpRequestMessage(metodo, Sesion)
-        {
-            Content = cuerpo is null ? null : JsonContent.Create(cuerpo),
-            Headers = { { "RequestVerificationToken", csrf!["token"] } },
-        };
-
-        return await cliente.SendAsync(peticion, Cancelacion);
     }
 
     private static async Task<(HttpStatusCode Codigo, string? Detalle)> LeerRechazoAsync(HttpResponseMessage respuesta)
