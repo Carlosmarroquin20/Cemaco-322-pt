@@ -1,13 +1,12 @@
 using System.Net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Cemaco.Tests;
 
-public class ErroresTests(WebApplicationFactory<Program> api) : IClassFixture<WebApplicationFactory<Program>>
+public class ErroresTests(ApiSinBase api) : IClassFixture<ApiSinBase>
 {
     private const string DetalleInterno = "detalle interno que no debe salir";
 

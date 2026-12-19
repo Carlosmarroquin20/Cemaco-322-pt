@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <ItemGroup>
+    <!-- Solo lo usan las herramientas de EF Core; no llega a la aplicación publicada. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../Cemaco.Infrastructure/Cemaco.Infrastructure.csproj" />
   </ItemGroup>
 </Project>
