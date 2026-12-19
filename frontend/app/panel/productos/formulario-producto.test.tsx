@@ -160,6 +160,17 @@ test("muestra el precio con dos decimales", () => {
   expect(screen.getByLabelText("Precio en quetzales")).toHaveProperty("value", "1159.90");
 });
 
+// Con el cursor en el campo, girar la rueda cambiaría el número en vez de mover la página.
+test.each(["Precio en quetzales", "Inventario"])("la rueda del ratón no cambia %s", (etiqueta) => {
+  render(<EditarProducto inicial={publicado} />);
+  const campo = screen.getByLabelText(etiqueta);
+  campo.focus();
+
+  fireEvent.wheel(campo);
+
+  expect(document.activeElement).not.toBe(campo);
+});
+
 // Firefox conserva lo escrito al recargar: se guardarían datos viejos con la versión nueva.
 test("al recargar no conserva lo escrito", () => {
   const { container } = render(<EditarProducto inicial={publicado} />);
