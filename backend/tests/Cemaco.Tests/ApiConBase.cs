@@ -31,6 +31,8 @@ public sealed class ApiConBase : WebApplicationFactory<Program>, IAsyncLifetime
             DirectoryPath.Of("/docker-entrypoint-initdb.d/"))
         .Build();
 
+    public string CarpetaDeImagenes { get; } = Directory.CreateTempSubdirectory("cemaco-").FullName;
+
     public async ValueTask InitializeAsync()
     {
         await _postgres.StartAsync();
@@ -53,6 +55,7 @@ public sealed class ApiConBase : WebApplicationFactory<Program>, IAsyncLifetime
         using var migraciones = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             builder.UseSetting("Database:ConnectionString", Conexion(baseDeDatos, "cemaco_migraciones", PostgreSqlBuilder.DefaultPassword));
+            builder.UseSetting("Imagenes:Carpeta", CarpetaDeImagenes);
             foreach (var (nombre, valor) in cuentas)
             {
                 builder.UseSetting($"CuentasIniciales:{nombre}", valor);
@@ -62,13 +65,15 @@ public sealed class ApiConBase : WebApplicationFactory<Program>, IAsyncLifetime
         accion(scope.ServiceProvider.GetRequiredService<CemacoDbContext>());
     }
 
-    protected override void ConfigureWebHost(IWebHostBuilder builder) =>
-        builder.UseSetting("Database:ConnectionString", Conexion("cemaco", "cemaco_api", ContrasenaApi));
+    protected override void ConfigureWebHost(IWebHostBuilder builder) => builder
+        .UseSetting("Database:ConnectionString", Conexion("cemaco", "cemaco_api", ContrasenaApi))
+        .UseSetting("Imagenes:Carpeta", CarpetaDeImagenes);
 
     public override async ValueTask DisposeAsync()
     {
         await base.DisposeAsync();
         await _postgres.DisposeAsync();
+        Directory.Delete(CarpetaDeImagenes, recursive: true);
     }
 
     private string Conexion(string baseDeDatos, string usuario, string contrasena) =>

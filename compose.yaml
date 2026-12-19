@@ -54,7 +54,13 @@ services:
       target: api
     environment:
       Database__ConnectionString: Host=db;Database=cemaco;GSS Encryption Mode=Disable;Username=cemaco_api;Password=${DB_API_PASSWORD}
+      Imagenes__Carpeta: /imagenes
+    # Lo único que la API puede escribir, además de /tmp.
+    volumes: ["imagenes:/imagenes"]
     tmpfs: [/tmp]
+    # Procesa archivos de terceros con código nativo: si algo sale mal, no agota el equipo.
+    mem_limit: 512m
+    pids_limit: 200
     networks: [datos, web]
     depends_on:
       migraciones:
@@ -91,3 +97,4 @@ networks:
 
 volumes:
   datos:
+  imagenes:

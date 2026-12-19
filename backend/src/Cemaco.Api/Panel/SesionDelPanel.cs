@@ -46,6 +46,7 @@ internal static class SesionDelPanel
 
         panel.MapSesion();
         panel.MapProductos();
+        panel.MapImagenes();
     }
 
     // ASP.NET Core solo rechaza por su cuenta los formularios sin token, no las peticiones JSON.

@@ -34,6 +34,17 @@ Las razones están en el [ADR 0004](adr/0004-sesion-del-panel.md).
 - Si dos personas editan el mismo producto, la segunda recibe un aviso y no borra el cambio de la otra.
 - Eliminar conserva el registro en la base.
 
+### Imágenes
+Los pasos y sus razones están en el [ADR 0005](adr/0005-imagenes-de-productos.md).
+
+- Nunca se guarda el archivo recibido, sino una imagen nueva. Se pierde cualquier código escondido y la
+  ubicación de la foto.
+- Solo JPG, PNG y WebP, según el contenido y no según el nombre. SVG se rechaza.
+- El peso y las dimensiones se revisan antes de abrir el archivo.
+- El código nativo procesa una imagen a la vez, en un contenedor con tope de memoria y de procesos.
+- Las imágenes solo se entregan con sesión. Sin ella, conocer la dirección no sirve.
+- Si la base rechaza el cambio, el archivo se borra.
+
 ### Páginas
 - Cada página del panel consulta la sesión en el servidor antes de mostrarse. Si no hay, lleva al login.
 - Una política de seguridad de contenido (CSP) solo permite los scripts que llevan un código distinto
@@ -44,7 +55,8 @@ Las razones están en el [ADR 0004](adr/0004-sesion-del-panel.md).
 
 ### API
 - Los errores salen como ProblemDetails, sin trazas, SQL ni nombres internos.
-- Rechaza cuerpos de más de 64 KB, para que nadie agote la memoria con peticiones enormes.
+- Rechaza cuerpos de más de 64 KB, para que nadie agote la memoria con peticiones enormes. Solo la subida
+  de imágenes acepta más: 5 MB, y exige sesión.
 - No se envían las cabeceras `Server` ni `X-Powered-By`.
 - Toda respuesta lleva `X-Content-Type-Options: nosniff`.
 - `/api/health/ready` es público, pero solo responde si el sistema está listo.
@@ -82,6 +94,8 @@ Las razones están en el [ADR 0004](adr/0004-sesion-del-panel.md).
 | Quien conozca el correo de un usuario puede mantener bloqueada su cuenta | Es el costo de bloquear por cuenta. No afecta a las sesiones ya abiertas y el bloqueo dura cinco minutos. |
 | Un ataque masivo al login puede demorar la entrada al panel | Los intentos se atienden de uno en uno. A cambio, la tienda sigue funcionando. En producción conviene un límite de peticiones antes de llegar a la API. |
 | Las llaves que firman las cookies están sin cifrar en la base | Quien lea la base podría fabricar una sesión. En producción se cifran con un certificado o con el gestor de llaves de la plataforma. |
+| Una imagen que aproveche una falla de SkiaSharp podría ejecutar código en la API | Es código nativo. Solo puede subir archivos quien tiene cuenta, el contenedor no tiene root ni puede modificar sus archivos, y Trivy avisa si se publica una vulnerabilidad. |
+| Puede quedar un archivo sin producto | Solo si la API se apaga justo entre guardar el archivo y guardar la base. Ocupa espacio, pero nadie puede verlo. |
 | Los bloqueos no generan ningún aviso | Se ven en la base, pero nadie se entera de un ataque en curso. En producción conviene una alerta. |
 | Las claves llegan a los contenedores como variables de entorno | Quien controle Docker puede leerlas. En producción se usará el gestor de secretos de la plataforma. |
 | La API y la base se comunican sin TLS | Ocurre dentro de una red privada de Docker. En la nube la conexión debe exigir TLS. |

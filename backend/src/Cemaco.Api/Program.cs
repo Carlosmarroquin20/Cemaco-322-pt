@@ -13,7 +13,7 @@ builder.WebHost.ConfigureKestrel(options =>
 });
 
 builder.Services.AddProblemDetails();
-builder.Services.AddExceptionHandler<ConflictoExceptionHandler>();
+builder.Services.AddExceptionHandler<NegocioExceptionHandler>();
 builder.Services.AddValidation();
 // Los errores de validación nombran cada campo igual que el JSON: "precio" y no "Precio".
 builder.Services.ConfigureHttpJsonOptions(options =>

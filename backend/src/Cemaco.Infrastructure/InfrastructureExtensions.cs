@@ -42,7 +42,13 @@ public static class InfrastructureExtensions
         services.AddScoped<IProductoRepository, ProductoRepository>();
         services.AddScoped<ProductoService>();
 
+        services.AddOptions<ImagenesOptions>()
+            .BindConfiguration("Imagenes")
+            .Validate(options => Directory.Exists(options.Carpeta), "Imagenes__Carpeta debe indicar una carpeta que exista.")
+            .ValidateOnStart();
+        services.AddSingleton<IImagenStorage, ImagenStorage>();
         services.AddSingleton<IConversorDeImagenes, ConversorDeImagenes>();
+        services.AddScoped<ImagenService>();
 
         return services;
     }

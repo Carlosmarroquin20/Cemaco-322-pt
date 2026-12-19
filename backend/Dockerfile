@@ -14,6 +14,7 @@ COPY src src
 ARG TARGETARCH
 RUN dotnet publish src/Cemaco.Api --configuration Release --no-restore \
     --arch $TARGETARCH --no-self-contained --output /app/api
+RUN mkdir /app/imagenes
 
 # La API exige la cadena de conexión para crear el contexto, pero aquí no se conecta a nada.
 RUN mkdir /app/migraciones && Database__ConnectionString="Host=solo-para-compilar" \
@@ -36,5 +37,7 @@ ENTRYPOINT ["./efbundle"]
 
 FROM runtime AS api
 COPY --from=build /app/api .
+# Vacía y con su dueño: Docker copia ese permiso al volumen la primera vez.
+COPY --from=build --chown=$APP_UID /app/imagenes /imagenes
 EXPOSE 8080
 ENTRYPOINT ["dotnet", "Cemaco.Api.dll"]

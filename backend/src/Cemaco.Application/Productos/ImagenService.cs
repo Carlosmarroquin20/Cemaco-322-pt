@@ -1,0 +1,73 @@
+namespace Cemaco.Application.Productos;
+
+public sealed class ImagenService(
+    IProductoRepository productos, IConversorDeImagenes conversor, IImagenStorage storage)
+{
+    public async Task<ProductoDelPanel?> AgregarImagenAsync(
+        Guid productoId, byte[] original, CancellationToken cancelacion)
+    {
+        var producto = await productos.BuscarAsync(productoId, cancelacion);
+        if (producto is null)
+        {
+            return null;
+        }
+
+        // Al azar y no por fecha, como el id del producto: así no se puede deducir.
+        var imagenId = Guid.NewGuid();
+        // Primero la regla de seis imágenes: convertir es lo más costoso.
+        producto.AgregarImagen(imagenId);
+        var contenido = await conversor.ConvertirAsync(original, cancelacion);
+
+        try
+        {
+            await storage.GuardarAsync(imagenId, contenido, cancelacion);
+            // Sin cancelación: si se interrumpiera aquí, no se sabría si la base llegó a guardar.
+            await productos.GuardarAsync(CancellationToken.None);
+        }
+        catch
+        {
+            await storage.BorrarAsync(imagenId);
+            throw;
+        }
+
+        return ProductoDelPanel.De(producto);
+    }
+
+    public async Task<ProductoDelPanel?> OrdenarImagenesAsync(
+        Guid productoId, uint version, IReadOnlyCollection<Guid> orden, CancellationToken cancelacion)
+    {
+        var producto = await productos.BuscarAsync(productoId, cancelacion);
+        if (producto is null)
+        {
+            return null;
+        }
+
+        producto.ExigirVersion(version);
+        producto.OrdenarImagenes(orden);
+        await productos.GuardarAsync(cancelacion);
+        return ProductoDelPanel.De(producto);
+    }
+
+    public async Task<ProductoDelPanel?> QuitarImagenAsync(
+        Guid productoId, Guid imagenId, CancellationToken cancelacion)
+    {
+        var producto = await productos.BuscarAsync(productoId, cancelacion);
+        if (producto is null || !producto.QuitarImagen(imagenId))
+        {
+            return null;
+        }
+
+        // Primero la base: al revés, un fallo dejaría el producto con una imagen que no existe.
+        await productos.GuardarAsync(cancelacion);
+        await storage.BorrarAsync(imagenId);
+        return ProductoDelPanel.De(producto);
+    }
+
+    public async Task<Stream?> AbrirImagenAsync(Guid productoId, Guid imagenId, CancellationToken cancelacion)
+    {
+        var producto = await productos.BuscarAsync(productoId, cancelacion);
+        return producto is not null && producto.Imagenes.Contains(imagenId)
+            ? await storage.AbrirAsync(imagenId, cancelacion)
+            : null;
+    }
+}
