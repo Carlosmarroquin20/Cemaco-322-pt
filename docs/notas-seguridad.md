@@ -62,6 +62,8 @@ Los pasos y sus razones están en el [ADR 0005](adr/0005-imagenes-de-productos.m
 - Una política de seguridad de contenido (CSP) solo permite los scripts que llevan un código distinto
   en cada petición. Por eso ninguna página se genera al compilar.
 - Ningún sitio puede mostrar estas páginas dentro de un marco (clickjacking).
+- Lo que escribe una persona se muestra siempre como texto, nunca como HTML.
+- Las páginas del panel no se guardan en cachés, para que no queden a la vista después de salir.
 - La contraseña no termina en la URL aunque el formulario se envíe antes de que cargue JavaScript.
 - La CI comprueba en el sistema completo que la política se envía y que el panel lleva al login.
 

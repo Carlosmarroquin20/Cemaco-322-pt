@@ -3,8 +3,8 @@
 Prueba técnica: tienda en línea con una vista pública de productos y un panel de administración con
 roles. El detalle está en [docs/alcance.md](docs/alcance.md).
 
-**Estado:** fase 2, API de productos e imágenes. Las pantallas llegan en las fases 3 y 4; por ahora solo
-se puede entrar al panel.
+**Estado:** fase 3, panel de administración completo. La tienda llega en la fase 4; por ahora la página de
+inicio solo dice si la API responde.
 
 ## Cómo levantarlo
 
@@ -19,7 +19,8 @@ Solo necesitas Docker con Compose.
    ```
 
 3. Abre <http://localhost:3000>. Debe decir `API: disponible`.
-4. Entra en <http://localhost:3000/panel> con la cuenta de Administrador que definiste.
+4. Entra en <http://localhost:3000/panel> con la cuenta de Administrador que definiste. La base empieza
+   vacía: crea un producto y agrégale una imagen.
 
 Para detenerlo, `docker compose down`. Con `--volumes` también se borran los datos, y hace falta si
 cambias las claves después de la primera vez.
@@ -41,7 +42,8 @@ Navegador ──► Next.js ──► /api/* ──► API .NET ──► Postgr
 El navegador solo habla con Next.js. El porqué está en el
 [ADR 0003](docs/adr/0003-mismo-dominio-y-cookies.md), y cómo funciona la sesión, en el
 [ADR 0004](docs/adr/0004-sesion-del-panel.md). Las imágenes tienen su propio control, explicado en el
-[ADR 0005](docs/adr/0005-imagenes-de-productos.md).
+[ADR 0005](docs/adr/0005-imagenes-de-productos.md), y las decisiones del panel están en el
+[ADR 0006](docs/adr/0006-pantallas-del-panel.md).
 
 ## Pruebas
 
