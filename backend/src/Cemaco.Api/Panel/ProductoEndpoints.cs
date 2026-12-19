@@ -16,6 +16,8 @@ internal static class ProductoEndpoints
         productos.MapGet("/{id:guid}", BuscarAsync);
         productos.MapPost("/", CrearAsync);
         productos.MapPut("/{id:guid}", ActualizarAsync);
+        productos.MapDelete("/{id:guid}", EliminarAsync)
+            .RequireAuthorization(politica => politica.RequireRole(nameof(Rol.Administrador)));
     }
 
     private static async Task<Ok<Pagina<ProductoDelPanel>>> ListarAsync(
@@ -41,5 +43,11 @@ internal static class ProductoEndpoints
         Guid id, uint version, DatosDeProducto datos, ProductoService productos, CancellationToken cancelacion) =>
         await productos.ActualizarProductoAsync(id, version, datos, cancelacion) is { } producto
             ? TypedResults.Ok(producto)
+            : TypedResults.NotFound();
+
+    private static async Task<Results<NoContent, NotFound>> EliminarAsync(
+        Guid id, ProductoService productos, CancellationToken cancelacion) =>
+        await productos.EliminarProductoAsync(id, cancelacion)
+            ? TypedResults.NoContent()
             : TypedResults.NotFound();
 }

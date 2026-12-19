@@ -37,6 +37,41 @@ public class ProductosDelPanelTests(ApiConBase api)
     }
 
     [Fact]
+    public async Task Solo_el_administrador_elimina()
+    {
+        var colaborador = await EntrarComoAsync(ApiConBase.CorreoColaborador);
+        var administrador = await EntrarComoAsync(ApiConBase.CorreoAdministrador);
+        var ruta = $"{Productos}/{(await CrearAsync(colaborador, CrearDatos())).Id}";
+
+        var delColaborador = await colaborador.EnviarConTokenAsync(HttpMethod.Delete, ruta);
+        var sigueAhi = await colaborador.GetAsync(ruta, Cancelacion);
+        var delAdministrador = await administrador.EnviarConTokenAsync(HttpMethod.Delete, ruta);
+
+        Assert.Equal(HttpStatusCode.Forbidden, delColaborador.StatusCode);
+        Assert.Equal("application/problem+json", delColaborador.Content.Headers.ContentType?.MediaType);
+        Assert.Equal(HttpStatusCode.OK, sigueAhi.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, delAdministrador.StatusCode);
+    }
+
+    [Fact]
+    public async Task Un_producto_eliminado_ya_no_se_consulta_edita_ni_elimina()
+    {
+        var cliente = await EntrarComoAsync(ApiConBase.CorreoAdministrador);
+        var datos = CrearDatos();
+        var producto = await CrearAsync(cliente, datos);
+        await cliente.EnviarConTokenAsync(HttpMethod.Delete, $"{Productos}/{producto.Id}");
+
+        var respuestas = new[]
+        {
+            await cliente.GetAsync($"{Productos}/{producto.Id}", Cancelacion),
+            await cliente.EnviarConTokenAsync(HttpMethod.Put, Ruta(producto), datos),
+            await cliente.EnviarConTokenAsync(HttpMethod.Delete, $"{Productos}/{producto.Id}"),
+        };
+
+        Assert.All(respuestas, respuesta => Assert.Equal(HttpStatusCode.NotFound, respuesta.StatusCode));
+    }
+
+    [Fact]
     public async Task Sin_token_CSRF_no_se_modifica_nada()
     {
         var cliente = await EntrarComoAsync(ApiConBase.CorreoAdministrador);
@@ -46,6 +81,7 @@ public class ProductosDelPanelTests(ApiConBase api)
         {
             await cliente.PostAsJsonAsync(Productos, CrearDatos(), Cancelacion),
             await cliente.PutAsJsonAsync(Ruta(producto), CrearDatos(), Cancelacion),
+            await cliente.DeleteAsync($"{Productos}/{producto.Id}", Cancelacion),
         };
 
         Assert.All(respuestas, respuesta => Assert.Equal(HttpStatusCode.BadRequest, respuesta.StatusCode));

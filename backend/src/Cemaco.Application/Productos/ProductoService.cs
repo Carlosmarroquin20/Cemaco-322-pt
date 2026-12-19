@@ -40,4 +40,17 @@ public sealed class ProductoService(IProductoRepository productos)
         await productos.GuardarAsync(cancelacion);
         return ProductoDelPanel.De(producto);
     }
+
+    public async Task<bool> EliminarProductoAsync(Guid id, CancellationToken cancelacion)
+    {
+        var producto = await productos.BuscarAsync(id, cancelacion);
+        if (producto is null)
+        {
+            return false;
+        }
+
+        producto.Eliminar();
+        await productos.GuardarAsync(cancelacion);
+        return true;
+    }
 }

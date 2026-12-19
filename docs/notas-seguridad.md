@@ -28,9 +28,11 @@ Las razones están en el [ADR 0004](adr/0004-sesion-del-panel.md).
 - Salir invalida la sesión en el servidor: una copia de la cookie deja de servir.
 
 ### Productos del panel
+- Solo el Administrador elimina. El Colaborador recibe 403 aunque llame a la API directamente.
 - Cada campo se valida dos veces: en la API y en el propio producto. PostgreSQL rechaza además un
   precio de cero, un inventario negativo y un SKU repetido.
 - Si dos personas editan el mismo producto, la segunda recibe un aviso y no borra el cambio de la otra.
+- Eliminar conserva el registro en la base.
 
 ### Páginas
 - Cada página del panel consulta la sesión en el servidor antes de mostrarse. Si no hay, lleva al login.
