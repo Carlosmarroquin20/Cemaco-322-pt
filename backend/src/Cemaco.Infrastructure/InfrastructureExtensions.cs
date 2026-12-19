@@ -16,6 +16,8 @@ public static class InfrastructureExtensions
         services.AddDbContext<CemacoDbContext>((provider, options) =>
             options.UseNpgsql(provider.GetRequiredService<IOptions<DatabaseOptions>>().Value.ConnectionString));
 
+        services.AddHealthChecks().AddDbContextCheck<CemacoDbContext>();
+
         return services;
     }
 }
