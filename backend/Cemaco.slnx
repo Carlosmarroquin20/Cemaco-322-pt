@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Cemaco.Api/Cemaco.Api.csproj" />
+    <Project Path="src/Cemaco.Application/Cemaco.Application.csproj" />
+    <Project Path="src/Cemaco.Domain/Cemaco.Domain.csproj" />
+    <Project Path="src/Cemaco.Infrastructure/Cemaco.Infrastructure.csproj" />
+  </Folder>
+</Solution>

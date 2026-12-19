@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net10.0": {
+      "cemaco.application": {
+        "type": "Project",
+        "dependencies": {
+          "Cemaco.Domain": "[1.0.0, )"
+        }
+      },
+      "cemaco.domain": {
+        "type": "Project"
+      }
+    }
+  }
+}
