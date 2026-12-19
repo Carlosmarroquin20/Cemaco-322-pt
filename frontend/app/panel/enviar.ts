@@ -29,6 +29,9 @@ export async function leerProblema(respuesta: Response | null, general: string):
       campos: {},
     };
 
+  if (respuesta?.status === 404)
+    return { mensaje: "Ya no existe. Puede que otra persona lo haya eliminado.", campos: {} };
+
   const problema = await respuesta?.json().catch(() => null);
   const campos: Record<string, string> = {};
   for (const [campo, errores] of Object.entries<string[]>(problema?.errors ?? {}))

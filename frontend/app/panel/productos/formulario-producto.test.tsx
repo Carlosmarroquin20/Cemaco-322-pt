@@ -131,6 +131,7 @@ test("muestra cada error de la API junto a su campo sin perder lo escrito", asyn
 test.each([
   [409, { detail: "Otra persona modificó este producto." }, "Otra persona modificó este producto."],
   [401, {}, "Tu sesión terminó"],
+  [404, {}, "Ya no existe"],
   [500, {}, "No se pudo guardar"],
 ])("si la API responde %i explica qué pasó y permite reintentar", async (status, cuerpo, texto) => {
   responder(Response.json(cuerpo, { status }));
