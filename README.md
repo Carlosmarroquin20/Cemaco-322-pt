@@ -40,7 +40,7 @@ El navegador solo habla con Next.js. El porqué está en el
 
 ## Pruebas
 
-Requieren el SDK de .NET 10 y Node 24.
+Requieren el SDK de .NET 10, Node 24 y Docker, porque el backend se prueba con un PostgreSQL real.
 
 | Dónde | Comandos |
 |---|---|

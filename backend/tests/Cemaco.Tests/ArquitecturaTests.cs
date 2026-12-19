@@ -27,18 +27,7 @@ public class ArquitecturaTests
     }
 
     private static IEnumerable<string> LeerReferencias(string proyecto, string tipo) =>
-        XDocument.Load(Path.Combine(RaizDelBackend(), "src", proyecto, $"{proyecto}.csproj"))
+        XDocument.Load(Path.Combine(Repositorio.Raiz, "backend", "src", proyecto, $"{proyecto}.csproj"))
             .Descendants(tipo)
             .Select(referencia => referencia.Attribute("Include")!.Value);
-
-    private static string RaizDelBackend()
-    {
-        var carpeta = new DirectoryInfo(AppContext.BaseDirectory);
-        while (!File.Exists(Path.Combine(carpeta.FullName, "Cemaco.slnx")))
-        {
-            carpeta = carpeta.Parent ?? throw new DirectoryNotFoundException("No se encontró Cemaco.slnx.");
-        }
-
-        return carpeta.FullName;
-    }
 }

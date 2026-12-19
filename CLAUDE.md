@@ -14,7 +14,7 @@ docker compose up --build              # sistema completo en http://localhost:30
 
 cd backend
 dotnet build
-dotnet test
+dotnet test                            # necesita Docker: usa un PostgreSQL real
 dotnet format --verify-no-changes      # sin la opción, corrige el formato
 dotnet tool restore                    # una vez, para usar dotnet ef
 
