@@ -1,7 +1,10 @@
 import { formatearPrecio } from "../precio";
+import { BotonEliminar } from "./boton-eliminar";
 import { ImagenDeProducto } from "./imagen-de-producto";
 import type { Producto } from "./producto";
 import estilos from "./tabla-de-productos.module.css";
+
+type Props = { productos: Producto[]; puedeEliminar: boolean };
 
 function describirPublicacion({ visibleEnTienda, inventarioBajo, imagenes }: Producto) {
   if (visibleEnTienda) return "Publicado";
@@ -9,7 +12,7 @@ function describirPublicacion({ visibleEnTienda, inventarioBajo, imagenes }: Pro
   return `No publicado: ${motivos.filter(Boolean).join(" y ")}`;
 }
 
-export function TablaDeProductos({ productos }: { productos: Producto[] }) {
+export function TablaDeProductos({ productos, puedeEliminar }: Props) {
   return (
     <div className={estilos.marco}>
       <table className={estilos.tabla}>
@@ -20,6 +23,7 @@ export function TablaDeProductos({ productos }: { productos: Producto[] }) {
             <th scope="col">Precio</th>
             <th scope="col">Inventario</th>
             <th scope="col">Tienda</th>
+            {puedeEliminar && <th scope="col">Acciones</th>}
           </tr>
         </thead>
         <tbody>
@@ -47,6 +51,11 @@ export function TablaDeProductos({ productos }: { productos: Producto[] }) {
                 {producto.inventarioBajo && <span className={estilos.stockBajo}>Stock bajo</span>}
               </td>
               <td>{describirPublicacion(producto)}</td>
+              {puedeEliminar && (
+                <td>
+                  <BotonEliminar id={producto.id} nombre={producto.nombre} />
+                </td>
+              )}
             </tr>
           ))}
         </tbody>

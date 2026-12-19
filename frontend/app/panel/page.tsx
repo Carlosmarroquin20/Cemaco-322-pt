@@ -29,7 +29,10 @@ export default async function Page({ searchParams }: PageProps<"/panel">) {
         {productos.total === 0 ? (
           <p>Todavía no hay productos.</p>
         ) : (
-          <TablaDeProductos productos={productos.elementos} />
+          <TablaDeProductos
+            productos={productos.elementos}
+            puedeEliminar={sesion.rol === "Administrador"}
+          />
         )}
         <Paginacion numero={productos.numero} paginas={productos.paginas} />
       </main>

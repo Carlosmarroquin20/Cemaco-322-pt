@@ -1,7 +1,9 @@
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import type { Producto } from "./producto";
 import { TablaDeProductos } from "./tabla-de-productos";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
 
 afterEach(cleanup);
 
@@ -18,8 +20,10 @@ const publicado: Producto = {
   version: 1,
 };
 
-function mostrar(cambios: Partial<Producto> = {}) {
-  render(<TablaDeProductos productos={[{ ...publicado, ...cambios }]} />);
+function mostrar(cambios: Partial<Producto> = {}, puedeEliminar = true) {
+  render(
+    <TablaDeProductos productos={[{ ...publicado, ...cambios }]} puedeEliminar={puedeEliminar} />,
+  );
   return screen.getAllByRole("row")[1]?.textContent;
 }
 
@@ -46,4 +50,10 @@ test("dice todo lo que falta para publicar", () => {
   const fila = mostrar({ inventarioBajo: true, imagenes: [], visibleEnTienda: false });
 
   expect(fila).toContain("No publicado: stock bajo y sin imagen");
+});
+
+test("solo ofrece eliminar a quien puede hacerlo", () => {
+  mostrar({}, false);
+
+  expect(screen.queryByRole("button", { name: "Eliminar Sartén" })).toBeNull();
 });
