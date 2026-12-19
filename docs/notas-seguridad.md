@@ -41,7 +41,8 @@ Los pasos y sus razones están en el [ADR 0005](adr/0005-imagenes-de-productos.m
   ubicación de la foto.
 - Solo JPG, PNG y WebP, según el contenido y no según el nombre. SVG se rechaza.
 - El peso y las dimensiones se revisan antes de abrir el archivo.
-- El código nativo procesa una imagen a la vez, en un contenedor con tope de memoria y de procesos.
+- El código nativo procesa una imagen a la vez, en un contenedor con tope de memoria y de procesos. La
+  CI sube una imagen al sistema completo para comprobar que funciona.
 - Las imágenes solo se entregan con sesión. Sin ella, conocer la dirección no sirve.
 - Si la base rechaza el cambio, el archivo se borra.
 

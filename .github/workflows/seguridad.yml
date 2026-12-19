@@ -66,6 +66,20 @@ jobs:
             --command "select distinct usename, has_schema_privilege(usename, 'public', 'CREATE')
                        from pg_stat_activity where datname = 'cemaco' and pid <> pg_backend_pid()" \
             | grep --line-regexp 'cemaco_api|f'
+          # Las pruebas corren en Ubuntu. Aquí se comprueba que el código nativo de las imágenes sirve en Alpine.
+          panel=http://127.0.0.1:3000/api/panel
+          enviar() {
+            token="$(curl --fail --silent --cookie cookies --cookie-jar cookies "$panel/csrf" | jq --raw-output .token)"
+            curl --fail --silent --show-error --cookie cookies --cookie-jar cookies \
+              --header "RequestVerificationToken: $token" "$@"
+          }
+          touch cookies
+          enviar --json "{\"correo\":\"$ADMIN_CORREO\",\"contrasena\":\"$ADMIN_CONTRASENA\"}" "$panel/sesion"
+          id="$(enviar --json '{"nombre":"Prueba","descripcion":"Prueba","precio":1,"sku":"CI-1","inventario":6}' \
+            "$panel/productos" | jq --raw-output .id)"
+          base64 --decode > punto.png \
+            <<< 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+          enviar --data-binary @punto.png "$panel/productos/$id/imagenes" | jq --exit-status .visibleEnTienda
       - name: Buscar vulnerabilidades en las imágenes
         # Trivy recibe cada imagen como archivo: así no necesita controlar Docker.
         run: |
