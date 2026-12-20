@@ -6,9 +6,11 @@ type Props = {
   valor?: string | number;
   error?: string;
   tipo?: "texto" | "parrafo" | "numero";
+  /** Si se indican, se elige una de ellas en vez de escribir: el valor que se envía y el texto que se lee. */
+  opciones?: Record<string, string>;
 };
 
-export function Campo({ nombre, etiqueta, valor, error, tipo = "texto" }: Props) {
+export function Campo({ nombre, etiqueta, valor, error, tipo = "texto", opciones }: Props) {
   const atributos = {
     id: nombre,
     name: nombre,
@@ -21,7 +23,17 @@ export function Campo({ nombre, etiqueta, valor, error, tipo = "texto" }: Props)
   return (
     <div>
       <label htmlFor={nombre}>{etiqueta}</label>
-      {tipo === "texto" && <input {...atributos} />}
+      {opciones && (
+        <select {...atributos}>
+          <option value="">Elige una</option>
+          {Object.entries(opciones).map(([clave, texto]) => (
+            <option key={clave} value={clave}>
+              {texto}
+            </option>
+          ))}
+        </select>
+      )}
+      {!opciones && tipo === "texto" && <input {...atributos} />}
       {tipo === "parrafo" && <textarea {...atributos} rows={6} />}
       {tipo === "numero" && (
         // Sin soltar el campo, girar la rueda para mover la página cambiaría el número sin avisar.

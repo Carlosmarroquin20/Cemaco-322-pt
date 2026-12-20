@@ -23,6 +23,8 @@ internal sealed class ProductoConfiguration : IEntityTypeConfiguration<Producto>
         producto.Property(p => p.Descripcion).HasMaxLength(DatosDeProducto.DescripcionMaxima);
         producto.Property(p => p.Precio).HasPrecision(8, 2);
         producto.Property(p => p.Sku).HasMaxLength(DatosDeProducto.SkuMaximo);
+        // Como texto: un número cambiaría de significado si se reordena el enum.
+        producto.Property(p => p.Categoria).HasConversion<string>().HasMaxLength(20);
         // Hay que declararla: EF Core ignora las propiedades que no se pueden asignar.
         producto.PrimitiveCollection(p => p.Imagenes);
         producto.Property(p => p.Version).IsRowVersion();

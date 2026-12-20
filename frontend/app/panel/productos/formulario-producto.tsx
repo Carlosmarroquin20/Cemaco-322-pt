@@ -1,6 +1,7 @@
 "use client";
 
 import { type FormEvent, useState } from "react";
+import { CATEGORIAS } from "../../categorias";
 import type { Problema } from "../enviar";
 import type { Producto } from "../producto";
 import { Campo } from "./campo";
@@ -21,7 +22,10 @@ export function FormularioProducto({ producto, ocupado = false, guardar }: Props
   const [estado, setEstado] = useState<"editando" | "guardando" | "guardado">("editando");
 
   function revisarCampo(evento: FormEvent<HTMLFormElement>) {
-    const { name, value } = evento.target as HTMLInputElement | HTMLTextAreaElement;
+    const { name, value } = evento.target as
+      | HTMLInputElement
+      | HTMLTextAreaElement
+      | HTMLSelectElement;
     setErrores(({ [name]: _, ...otros }) => ({ ...otros, ...revisar({ [name]: value }) }));
     setMensaje(undefined);
     setEstado((actual) => (actual === "guardado" ? "editando" : actual));
@@ -77,6 +81,13 @@ export function FormularioProducto({ producto, ocupado = false, guardar }: Props
         valor={producto?.descripcion}
         error={errores.descripcion}
         tipo="parrafo"
+      />
+      <Campo
+        nombre="categoria"
+        etiqueta="Categoría"
+        valor={producto?.categoria}
+        error={errores.categoria}
+        opciones={CATEGORIAS}
       />
       <div className={estilos.fila}>
         <Campo

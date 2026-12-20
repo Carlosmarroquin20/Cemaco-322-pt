@@ -5,6 +5,7 @@
     "precio": 249.9,
     "sku": "OLLA-001",
     "inventario": 18,
+    "categoria": "OllasYSartenes",
     "imagen": "olla-001.webp"
   },
   {
@@ -13,6 +14,7 @@
     "precio": 139.5,
     "sku": "SARTEN-001",
     "inventario": 26,
+    "categoria": "OllasYSartenes",
     "imagen": "sarten-001.webp"
   },
   {
@@ -21,6 +23,7 @@
     "precio": 689,
     "sku": "BATERIA-001",
     "inventario": 12,
+    "categoria": "OllasYSartenes",
     "imagen": "bateria-001.webp"
   },
   {
@@ -29,6 +32,7 @@
     "precio": 295,
     "sku": "CUCHILLOS-001",
     "inventario": 15,
+    "categoria": "Utensilios",
     "imagen": "cuchillos-001.webp"
   },
   {
@@ -37,6 +41,7 @@
     "precio": 89.9,
     "sku": "TABLA-001",
     "inventario": 34,
+    "categoria": "Utensilios",
     "imagen": "tabla-001.webp"
   },
   {
@@ -45,6 +50,7 @@
     "precio": 379,
     "sku": "LICUADORA-001",
     "inventario": 14,
+    "categoria": "Electrodomesticos",
     "imagen": "licuadora-001.webp"
   },
   {
@@ -53,6 +59,7 @@
     "precio": 315,
     "sku": "CAFETERA-001",
     "inventario": 10,
+    "categoria": "Electrodomesticos",
     "imagen": "cafetera-001.webp"
   },
   {
@@ -61,6 +68,7 @@
     "precio": 429,
     "sku": "VAJILLA-001",
     "inventario": 20,
+    "categoria": "MesaYVajilla",
     "imagen": "vajilla-001.webp"
   },
   {
@@ -69,6 +77,7 @@
     "precio": 119,
     "sku": "VASOS-001",
     "inventario": 38,
+    "categoria": "MesaYVajilla",
     "imagen": "vasos-001.webp"
   },
   {
@@ -77,6 +86,7 @@
     "precio": 94.5,
     "sku": "UTENSILIOS-001",
     "inventario": 28,
+    "categoria": "Utensilios",
     "imagen": "utensilios-001.webp"
   },
   {
@@ -85,6 +95,7 @@
     "precio": 229,
     "sku": "TOSTADORA-001",
     "inventario": 5,
+    "categoria": "Electrodomesticos",
     "imagen": "tostadora-001.webp"
   },
   {
@@ -92,6 +103,7 @@
     "descripcion": "Juego de cubiertos de acero inoxidable con tenedores, cuchillos y cucharas de acabado pulido. Resistente para el uso cotidiano en el comedor.",
     "precio": 165,
     "sku": "CUBIERTOS-001",
-    "inventario": 22
+    "inventario": 22,
+    "categoria": "MesaYVajilla"
   }
 ]

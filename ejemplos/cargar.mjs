@@ -93,7 +93,7 @@ async function iniciarSesion() {
 }
 
 async function crearProducto(producto) {
-  const { nombre, descripcion, precio, sku, inventario } = producto;
+  const { nombre, descripcion, precio, sku, inventario, categoria } = producto;
   const token = await obtenerTokenCsrf();
 
   return pedir("/api/panel/productos", {
@@ -102,7 +102,7 @@ async function crearProducto(producto) {
       "Content-Type": "application/json",
       RequestVerificationToken: token,
     },
-    body: JSON.stringify({ nombre, descripcion, precio, sku, inventario }),
+    body: JSON.stringify({ nombre, descripcion, precio, sku, inventario, categoria }),
   });
 }
 

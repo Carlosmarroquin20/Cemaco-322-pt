@@ -47,11 +47,13 @@ label {
 }
 
 input,
+select,
 textarea {
   width: 100%;
   padding: 10px 12px;
   border: 1px solid var(--borde-campo);
   border-radius: var(--radio);
+  background: var(--fondo);
   font: inherit;
 }
 

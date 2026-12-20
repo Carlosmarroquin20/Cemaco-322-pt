@@ -5,6 +5,7 @@ import { revisar } from "./revisar";
 test.each([
   ["nombre", "a".repeat(150), "a".repeat(151)],
   ["descripcion", "a".repeat(2000), "a".repeat(2001)],
+  ["categoria", "Utensilios", ""],
   ["precio", "0.01", "0"],
   ["precio", "999999.99", "1000000"],
   ["precio", "159.99", "159.999"],

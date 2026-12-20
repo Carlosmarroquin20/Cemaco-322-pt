@@ -25,7 +25,7 @@ public class ProductosDelPanelTests(ApiConBase api)
         var creacion = await cliente.EnviarConTokenAsync(HttpMethod.Post, Productos, datos);
         var creado = await LeerAsync(creacion);
         var actualizacion = await cliente.EnviarConTokenAsync(
-            HttpMethod.Put, Ruta(creado), datos with { Nombre = "Sartén grande", Inventario = 5 });
+            HttpMethod.Put, Ruta(creado), datos with { Nombre = "Sartén grande", Inventario = 5, Categoria = Categoria.Utensilios });
         var actualizado = await LeerAsync(actualizacion);
 
         Assert.Equal(HttpStatusCode.Created, creacion.StatusCode);
@@ -33,6 +33,7 @@ public class ProductosDelPanelTests(ApiConBase api)
         Assert.Equal(12, creado.Inventario);
         Assert.Equal(HttpStatusCode.OK, actualizacion.StatusCode);
         Assert.Equal(("Sartén grande", 5), (actualizado.Nombre, actualizado.Inventario));
+        Assert.Equal((Categoria.OllasYSartenes, Categoria.Utensilios), (creado.Categoria, actualizado.Categoria));
         Assert.False(creado.InventarioBajo);
         Assert.True(actualizado.InventarioBajo);
         Assert.Equivalent(
@@ -147,7 +148,7 @@ public class ProductosDelPanelTests(ApiConBase api)
     {
         var cliente = await EntrarComoAsync(ApiConBase.CorreoColaborador);
         var producto = await CrearAsync(cliente, CrearDatos());
-        var malos = new { nombre = " ", descripcion = (string?)null, precio = 0, sku = "con espacio", inventario = -1 };
+        var malos = new { nombre = " ", descripcion = (string?)null, precio = 0, sku = "con espacio", inventario = -1, categoria = 99 };
 
         foreach (var (metodo, ruta) in new[] { (HttpMethod.Post, Productos), (HttpMethod.Put, Ruta(producto)) })
         {
@@ -156,7 +157,7 @@ public class ProductosDelPanelTests(ApiConBase api)
 
             Assert.Equal(HttpStatusCode.BadRequest, respuesta.StatusCode);
             Assert.Equal(
-                ["descripcion", "inventario", "nombre", "precio", "sku"],
+                ["categoria", "descripcion", "inventario", "nombre", "precio", "sku"],
                 cuerpo!.Errors.Keys.Order(StringComparer.Ordinal));
         }
     }
@@ -178,7 +179,7 @@ public class ProductosDelPanelTests(ApiConBase api)
     [InlineData("{}")]
     [InlineData("null")]
     // Medio emoji: es JSON bien formado, pero no es un texto que se pueda guardar.
-    [InlineData("""{"nombre":"\ud83c","descripcion":"A","precio":1,"sku":"A","inventario":1}""")]
+    [InlineData("""{"nombre":"\ud83c","descripcion":"A","precio":1,"sku":"A","inventario":1,"categoria":"Utensilios"}""")]
     public async Task Un_cuerpo_que_no_es_un_producto_responde_400(string json)
     {
         var cliente = await EntrarComoAsync(ApiConBase.CorreoColaborador);
@@ -195,6 +196,8 @@ public class ProductosDelPanelTests(ApiConBase api)
     [InlineData("inventario", "1.5")]
     [InlineData("inventario", "99999999999")]
     [InlineData("nombre", "5")]
+    [InlineData("categoria", "\"\"")]
+    [InlineData("categoria", "\"Jardin\"")]
     public async Task Dice_que_campo_no_se_pudo_leer(string campo, string valor)
     {
         var cliente = await EntrarComoAsync(ApiConBase.CorreoColaborador);
@@ -205,6 +208,7 @@ public class ProductosDelPanelTests(ApiConBase api)
             ["precio"] = "1",
             ["sku"] = "\"A\"",
             ["inventario"] = "1",
+            ["categoria"] = "\"Utensilios\"",
             [campo] = valor,
         };
         var json = $"{{{string.Join(',', campos.Select(par => $"\"{par.Key}\":{par.Value}"))}}}";

@@ -8,6 +8,7 @@ export const publicado: Producto = {
   sku: "SAR-26",
   inventario: 6,
   inventarioBajo: false,
+  categoria: "OllasYSartenes",
   imagenes: ["a", "b"],
   visibleEnTienda: true,
   version: 1,

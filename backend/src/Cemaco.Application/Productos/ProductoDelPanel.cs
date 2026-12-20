@@ -11,6 +11,7 @@ public sealed record ProductoDelPanel(
     string Sku,
     int Inventario,
     bool InventarioBajo,
+    Categoria Categoria,
     IReadOnlyList<Guid> Imagenes,
     bool VisibleEnTienda,
     uint Version)
@@ -23,6 +24,7 @@ public sealed record ProductoDelPanel(
         producto.Sku,
         producto.Inventario,
         producto.TieneInventarioBajo(),
+        producto.Categoria,
         producto.Imagenes,
         producto.EsVisibleEnTienda(),
         producto.Version);

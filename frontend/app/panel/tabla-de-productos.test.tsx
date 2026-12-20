@@ -18,7 +18,7 @@ function mostrar(cambios: Partial<Producto> = {}, puedeEliminar = true) {
 test("muestra los datos, el precio en quetzales y la imagen principal", () => {
   const fila = mostrar();
 
-  expect(fila).toContain("SAR-26");
+  expect(fila).toContain("SAR-26 · Ollas y sartenes");
   expect(fila).toMatch(/Q\s?1,159\.90/);
   expect(fila).toContain("Publicado");
   expect(fila).not.toContain("Stock bajo");

@@ -24,6 +24,7 @@ test("crea el producto y lleva a su página", async () => {
 
   escribir("Nombre", "Sartén");
   escribir("Descripción", "De 26 cm");
+  escribir("Categoría", "OllasYSartenes");
   escribir("Precio en quetzales", "159.99");
   escribir("Inventario", "12");
   escribir("SKU", "SAR-26");
@@ -37,7 +38,14 @@ test("crea el producto y lleva a su página", async () => {
     [
       "POST",
       "/api/panel/productos",
-      { nombre: "Sartén", descripcion: "De 26 cm", precio: 159.99, inventario: 12, sku: "SAR-26" },
+      {
+        nombre: "Sartén",
+        descripcion: "De 26 cm",
+        categoria: "OllasYSartenes",
+        precio: 159.99,
+        inventario: 12,
+        sku: "SAR-26",
+      },
     ],
   ]);
 });
@@ -66,6 +74,7 @@ test("al editar envía la versión más reciente en cada guardado", async () => 
 test.each([
   ["Nombre", "   ", "Escribe el nombre."],
   ["Descripción", "", "Escribe la descripción."],
+  ["Categoría", "", "Elige la categoría."],
   ["Precio en quetzales", "-5", "El precio debe estar entre Q0.01 y Q999,999.99."],
   ["Precio en quetzales", "1.999", "El precio acepta hasta dos decimales."],
   ["Inventario", "-1", "El inventario debe estar entre 0 y 1,000,000."],
@@ -102,7 +111,7 @@ test("si falta algo lo dice todo junto y no envía nada", () => {
 
   expect(screen.getByText("Escribe el nombre.")).toBeDefined();
   expect(screen.getByText("Escribe el SKU.")).toBeDefined();
-  expect(container.querySelectorAll('[aria-invalid="true"]')).toHaveLength(5);
+  expect(container.querySelectorAll('[aria-invalid="true"]')).toHaveLength(6);
   expect(document.activeElement).toBe(screen.getByLabelText("Nombre"));
   expect(leerPeticiones()).toEqual([]);
   // Si no, el navegador mostraría sus avisos, en su idioma, en lugar de estos.
