@@ -38,6 +38,12 @@ Las razones están en el [ADR 0004](adr/0004-sesion-del-panel.md).
   de la otra.
 - Eliminar conserva el registro en la base.
 
+### Categorías
+- Solo el Administrador las elimina, y la base impide borrar una que tenga productos aunque dos peticiones
+  lleguen a la vez.
+- Los nombres repetidos los rechaza la base, sin distinguir mayúsculas ni tildes.
+- Su lista es pública, pero solo lleva el id y el nombre.
+
 ### Tienda
 - Sin sesión solo se ve el nombre, el precio y la imagen principal de los productos publicados. No salen
   el SKU, la versión ni el inventario.

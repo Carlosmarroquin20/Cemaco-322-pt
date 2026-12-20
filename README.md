@@ -68,8 +68,9 @@ El navegador solo habla con Next.js. El porqué está en el
 [ADR 0003](docs/adr/0003-mismo-dominio-y-cookies.md), y cómo funciona la sesión, en el
 [ADR 0004](docs/adr/0004-sesion-del-panel.md). Las imágenes tienen su propio control, explicado en el
 [ADR 0005](docs/adr/0005-imagenes-de-productos.md). Las decisiones del panel están en el
-[ADR 0006](docs/adr/0006-pantallas-del-panel.md), y las de la tienda, en el
-[ADR 0007](docs/adr/0007-tienda.md).
+[ADR 0006](docs/adr/0006-pantallas-del-panel.md), las de la tienda, en el
+[ADR 0007](docs/adr/0007-tienda.md), y las de las categorías, en el
+[ADR 0008](docs/adr/0008-categorias.md).
 
 ## Pruebas
 
