@@ -6,9 +6,10 @@ public sealed class ProductoService(IProductoRepository productos)
 {
     private const int SimilaresMaximos = 5;
 
-    public async Task<Pagina<ProductoDelPanel>> ListarProductosAsync(int numero, CancellationToken cancelacion)
+    public async Task<Pagina<ProductoDelPanel>> ListarProductosAsync(
+        int numero, string busqueda, CancellationToken cancelacion)
     {
-        var pagina = await productos.ListarAsync(numero, cancelacion);
+        var pagina = await productos.ListarAsync(numero, busqueda.Trim(), cancelacion);
         return new([.. pagina.Elementos.Select(ProductoDelPanel.De)], pagina.Numero, pagina.Total);
     }
 

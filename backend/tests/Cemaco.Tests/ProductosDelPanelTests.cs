@@ -251,6 +251,52 @@ public class ProductosDelPanelTests(ApiConBase api)
     }
 
     [Theory]
+    [InlineData("CAFETERA buscame")]
+    [InlineData("búscame eléc")]
+    [InlineData("BÚSCAME")]
+    [InlineData(" k-bus ")]
+    public async Task Busca_por_parte_del_nombre_o_del_SKU_sin_distinguir_mayusculas_ni_tildes(string texto)
+    {
+        var cliente = await EntrarComoAsync(ApiConBase.CorreoColaborador);
+        var datos = CrearDatos() with { Nombre = "Cafetera búscame electrica", Sku = $"K-BUS-{Guid.NewGuid():N}"[..20] };
+        var cafetera = await CrearAsync(cliente, datos);
+        var otro = await CrearAsync(cliente, CrearDatos());
+
+        var encontrados = await ListarAsync(cliente, 1, texto);
+
+        Assert.Contains(cafetera.Id, encontrados.Elementos.Select(producto => producto.Id));
+        Assert.DoesNotContain(otro.Id, encontrados.Elementos.Select(producto => producto.Id));
+        Assert.Equal(encontrados.Elementos.Count, encontrados.Total);
+    }
+
+    [Theory]
+    [InlineData("%")]
+    [InlineData("_")]
+    [InlineData("\\")]
+    [InlineData("' OR 1=1 --")]
+    public async Task Busca_los_simbolos_tal_como_se_escriben(string texto)
+    {
+        var cliente = await EntrarComoAsync(ApiConBase.CorreoColaborador);
+        await CrearAsync(cliente, CrearDatos());
+
+        Assert.Empty((await ListarAsync(cliente, 1, texto)).Elementos);
+    }
+
+    [Theory]
+    [InlineData("%00")]
+    [InlineData("%0A")]
+    public async Task Una_busqueda_con_caracteres_de_control_responde_400(string texto)
+    {
+        var cliente = await EntrarComoAsync(ApiConBase.CorreoColaborador);
+
+        var conControl = await cliente.GetAsync($"{Productos}?buscar={texto}", Cancelacion);
+        var muyLarga = await cliente.GetAsync($"{Productos}?buscar={new string('a', 151)}", Cancelacion);
+
+        Assert.Equal(HttpStatusCode.BadRequest, conControl.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, muyLarga.StatusCode);
+    }
+
+    [Theory]
     [InlineData(0, 0)]
     [InlineData(20, 1)]
     [InlineData(21, 2)]
@@ -287,8 +333,9 @@ public class ProductosDelPanelTests(ApiConBase api)
         return (await respuesta.Content.ReadFromJsonAsync<ProductoDelPanel>(Cancelacion))!;
     }
 
-    private static async Task<Pagina<ProductoDelPanel>> ListarAsync(HttpClient cliente, int pagina) =>
-        (await cliente.GetFromJsonAsync<Pagina<ProductoDelPanel>>($"{Productos}?pagina={pagina}", Cancelacion))!;
+    private static async Task<Pagina<ProductoDelPanel>> ListarAsync(HttpClient cliente, int pagina, string buscar = "") =>
+        (await cliente.GetFromJsonAsync<Pagina<ProductoDelPanel>>(
+            $"{Productos}?pagina={pagina}&buscar={Uri.EscapeDataString(buscar)}", Cancelacion))!;
 
     private static async Task EsConflictoAsync(HttpResponseMessage respuesta, string mensaje)
     {

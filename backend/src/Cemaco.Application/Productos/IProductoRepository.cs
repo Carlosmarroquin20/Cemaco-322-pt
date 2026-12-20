@@ -4,7 +4,8 @@ namespace Cemaco.Application.Productos;
 
 public interface IProductoRepository
 {
-    Task<Pagina<Producto>> ListarAsync(int numero, CancellationToken cancelacion);
+    /// <summary>Busca parte del nombre o del SKU, sin distinguir mayúsculas ni tildes. Vacía, trae todos.</summary>
+    Task<Pagina<Producto>> ListarAsync(int numero, string busqueda, CancellationToken cancelacion);
 
     Task<Pagina<Producto>> ListarVisiblesEnTiendaAsync(
         int numero, Categoria? categoria, CancellationToken cancelacion);

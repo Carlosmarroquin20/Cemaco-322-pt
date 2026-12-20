@@ -23,8 +23,11 @@ internal static class ProductoEndpoints
     private static async Task<Ok<Pagina<ProductoDelPanel>>> ListarAsync(
         ProductoService productos,
         CancellationToken cancelacion,
-        [Range(1, 10_000, ErrorMessage = "La página no es válida.")] int pagina = 1) =>
-        TypedResults.Ok(await productos.ListarProductosAsync(pagina, cancelacion));
+        [Range(1, 10_000, ErrorMessage = "La página no es válida.")] int pagina = 1,
+        [MaxLength(DatosDeProducto.NombreMaximo, ErrorMessage = "La búsqueda acepta hasta {1} caracteres.")]
+        [RegularExpression(@"\P{Cc}+", ErrorMessage = "La búsqueda tiene caracteres no válidos.")]
+        string buscar = "") =>
+        TypedResults.Ok(await productos.ListarProductosAsync(pagina, buscar, cancelacion));
 
     private static async Task<Results<Ok<ProductoDelPanel>, NotFound>> BuscarAsync(
         Guid id, ProductoService productos, CancellationToken cancelacion) =>

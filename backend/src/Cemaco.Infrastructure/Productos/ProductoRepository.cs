@@ -8,8 +8,18 @@ namespace Cemaco.Infrastructure.Productos;
 
 internal sealed class ProductoRepository(CemacoDbContext db) : IProductoRepository
 {
-    public Task<Pagina<Producto>> ListarAsync(int numero, CancellationToken cancelacion) =>
-        PaginarAsync(db.Productos, numero, cancelacion);
+    public Task<Pagina<Producto>> ListarAsync(int numero, string busqueda, CancellationToken cancelacion)
+    {
+        IQueryable<Producto> encontrados = db.Productos;
+        if (busqueda.Length > 0)
+        {
+            encontrados = encontrados.Where(producto =>
+                EF.Functions.Unaccent(producto.Nombre).ToLower().Contains(EF.Functions.Unaccent(busqueda).ToLower())
+                || producto.Sku.Contains(busqueda.ToUpper()));
+        }
+
+        return PaginarAsync(encontrados, numero, cancelacion);
+    }
 
     public Task<Pagina<Producto>> ListarVisiblesEnTiendaAsync(
         int numero, Categoria? categoria, CancellationToken cancelacion)

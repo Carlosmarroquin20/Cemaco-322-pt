@@ -18,6 +18,9 @@ public sealed class CemacoDbContext(DbContextOptions<CemacoDbContext> options)
     {
         base.OnModelCreating(builder);
 
+        // Quita las tildes al buscar: "sarten" encuentra "Sartén".
+        builder.HasPostgresExtension("unaccent");
+
         builder.Entity<Usuario>(usuario =>
         {
             usuario.ToTable("Usuarios");
