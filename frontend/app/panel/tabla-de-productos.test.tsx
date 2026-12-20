@@ -27,11 +27,10 @@ test("muestra los datos, el precio en quetzales y la imagen principal", () => {
   );
 });
 
-test("el nombre lleva a editar el producto", () => {
+test.each(["Sartén", "Editar Sartén"])("«%s» lleva a editar el producto", (name) => {
   mostrar();
 
-  const enlace = screen.getByRole("link", { name: "Sartén" });
-  expect(enlace.getAttribute("href")).toBe("/panel/productos/7");
+  expect(screen.getByRole("link", { name }).getAttribute("href")).toBe("/panel/productos/7");
 });
 
 test("avisa del stock bajo", () => {
@@ -47,8 +46,9 @@ test("dice todo lo que falta para publicar", () => {
   expect(fila).toContain("No publicado: stock bajo y sin imagen");
 });
 
-test("solo ofrece eliminar a quien puede hacerlo", () => {
+test("solo ofrece eliminar a quien puede hacerlo, pero todos pueden editar", () => {
   mostrar({}, false);
 
+  expect(screen.getByRole("link", { name: "Editar Sartén" })).toBeDefined();
   expect(screen.queryByRole("button", { name: "Eliminar Sartén" })).toBeNull();
 });

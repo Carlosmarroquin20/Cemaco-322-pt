@@ -19,7 +19,7 @@ export function TablaDeProductos({ productos, puedeEliminar }: Props) {
             <th scope="col">Precio</th>
             <th scope="col">Inventario</th>
             <th scope="col">Tienda</th>
-            {puedeEliminar && <th scope="col">Acciones</th>}
+            <th scope="col">Acciones</th>
           </tr>
         </thead>
         <tbody>
@@ -52,11 +52,19 @@ export function TablaDeProductos({ productos, puedeEliminar }: Props) {
                 {producto.inventarioBajo && <span className={estilos.stockBajo}>Stock bajo</span>}
               </td>
               <td>{describirPublicacion(producto)}</td>
-              {puedeEliminar && (
-                <td>
-                  <BotonEliminar id={producto.id} nombre={producto.nombre} />
-                </td>
-              )}
+              <td>
+                <div className={estilos.acciones}>
+                  <Link
+                    href={`/panel/productos/${producto.id}`}
+                    prefetch={false}
+                    aria-label={`Editar ${producto.nombre}`}
+                    className={estilos.editar}
+                  >
+                    Editar
+                  </Link>
+                  {puedeEliminar && <BotonEliminar id={producto.id} nombre={producto.nombre} />}
+                </div>
+              </td>
             </tr>
           ))}
         </tbody>

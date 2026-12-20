@@ -41,6 +41,23 @@
   font-size: 14px;
 }
 
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.acciones .editar {
+  padding: 10px 20px;
+  border: 1px solid var(--azul);
+  border-radius: var(--radio);
+  text-decoration: none;
+}
+
+.acciones .editar:hover {
+  background: var(--fondo-suave);
+}
+
 .sinImagen {
   display: grid;
   place-items: center;
@@ -62,7 +79,7 @@
 }
 
 /* En un celular cada producto es una tarjeta: así el aviso de stock bajo no queda fuera de la pantalla. */
-@media (max-width: 760px) {
+@media (max-width: 820px) {
   .tabla thead {
     display: none;
   }
