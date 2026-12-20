@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import type { Producto } from "./producto";
-import { publicado } from "./producto-de-prueba";
+import { categorias, publicado } from "./producto-de-prueba";
 import { TablaDeProductos } from "./tabla-de-productos";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
@@ -10,7 +10,11 @@ afterEach(cleanup);
 
 function mostrar(cambios: Partial<Producto> = {}, puedeEliminar = true) {
   render(
-    <TablaDeProductos productos={[{ ...publicado, ...cambios }]} puedeEliminar={puedeEliminar} />,
+    <TablaDeProductos
+      productos={[{ ...publicado, ...cambios }]}
+      categorias={categorias}
+      puedeEliminar={puedeEliminar}
+    />,
   );
   return screen.getAllByRole("row")[1]?.textContent;
 }

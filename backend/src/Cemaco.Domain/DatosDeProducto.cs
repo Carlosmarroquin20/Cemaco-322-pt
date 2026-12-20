@@ -36,8 +36,7 @@ public sealed record DatosDeProducto : IValidatableObject
     [Range(0, 1_000_000, ErrorMessage = "El inventario debe estar entre 0 y 1,000,000.")]
     public required int Inventario { get; init; }
 
-    [EnumDataType(typeof(Categoria), ErrorMessage = "La categoría no es válida.")]
-    public required Categoria Categoria { get; init; }
+    public required Guid CategoriaId { get; init; }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {

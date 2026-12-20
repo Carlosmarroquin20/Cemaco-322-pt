@@ -14,7 +14,7 @@ const olla = {
   nombre: "Olla",
   descripcion: "De 5 litros.\nCon tapadera.",
   precio: 1159.9,
-  categoria: "OllasYSartenes",
+  categoria: { id: "ollas", nombre: "Ollas y sartenes" },
   imagenes: ["a", "b"],
   similares: [{ id: "8", nombre: "Sartén", precio: 90, imagen: "c" }],
 };
@@ -50,7 +50,7 @@ test("muestra los datos del producto y sus similares", async () => {
   expect(screen.getByText(/Q\s?1,159\.90/)).toBeDefined();
   expect(screen.getByText(/De 5 litros/).textContent).toBe(olla.descripcion);
   expect(screen.getByRole("link", { name: "Ollas y sartenes" }).getAttribute("href")).toBe(
-    "/productos?categoria=OllasYSartenes",
+    "/productos?categoria=ollas",
   );
   const similares = within(screen.getByRole("region", { name: "Productos similares" }));
   expect(similares.getByRole("link", { name: /^Sartén/ }).getAttribute("href")).toBe(

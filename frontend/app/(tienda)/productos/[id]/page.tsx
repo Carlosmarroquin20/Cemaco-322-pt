@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { CATEGORIAS } from "../../../categorias";
 import { formatearPrecio } from "../../../precio";
 import { buscarProducto } from "../../consultar-productos";
 import { SITIO_CEMACO } from "../../enlaces-de-cemaco";
@@ -31,7 +30,7 @@ export default async function Page({ params }: Props) {
         pasos={[
           { texto: "Inicio", destino: "/" },
           { texto: "Productos", destino: "/productos" },
-          { texto: CATEGORIAS[categoria], destino: `/productos?categoria=${categoria}` },
+          { texto: categoria.nombre, destino: `/productos?categoria=${categoria.id}` },
         ]}
         actual={nombre}
       />
@@ -99,7 +98,7 @@ export default async function Page({ params }: Props) {
           </div>
           <div className={estilos.filaDetalle}>
             <p className={estilos.etiquetaDetalle}>Categoría</p>
-            <p className={estilos.valorDetalle}>{CATEGORIAS[categoria]}</p>
+            <p className={estilos.valorDetalle}>{categoria.nombre}</p>
           </div>
         </div>
       </section>

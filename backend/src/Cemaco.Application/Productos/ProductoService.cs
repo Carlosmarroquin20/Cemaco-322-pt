@@ -1,8 +1,9 @@
+using Cemaco.Application.Categorias;
 using Cemaco.Domain;
 
 namespace Cemaco.Application.Productos;
 
-public sealed class ProductoService(IProductoRepository productos)
+public sealed class ProductoService(IProductoRepository productos, ICategoriaRepository categorias)
 {
     private const int SimilaresMaximos = 5;
 
@@ -17,9 +18,9 @@ public sealed class ProductoService(IProductoRepository productos)
         productos.ResumirAsync(cancelacion);
 
     public async Task<Pagina<ProductoDeTienda>> ListarProductosDeTiendaAsync(
-        int numero, Categoria? categoria, CancellationToken cancelacion)
+        int numero, Guid? categoriaId, CancellationToken cancelacion)
     {
-        var pagina = await productos.ListarVisiblesEnTiendaAsync(numero, categoria, cancelacion);
+        var pagina = await productos.ListarVisiblesEnTiendaAsync(numero, categoriaId, cancelacion);
         return new([.. pagina.Elementos.Select(ProductoDeTienda.De)], pagina.Numero, pagina.Total);
     }
 
@@ -32,8 +33,12 @@ public sealed class ProductoService(IProductoRepository productos)
             return null;
         }
 
+        var categoria = await categorias.BuscarAsync(producto.CategoriaId, cancelacion);
         return DetalleDeTienda.De(
-            producto, await productos.ListarSimilaresAsync(producto, SimilaresMaximos, cancelacion));
+            producto,
+            // La base no permite eliminar una categoría que tenga productos.
+            categoria!,
+            await productos.ListarSimilaresAsync(producto, SimilaresMaximos, cancelacion));
     }
 
     public async Task<ProductoDelPanel?> BuscarProductoAsync(Guid id, CancellationToken cancelacion) =>

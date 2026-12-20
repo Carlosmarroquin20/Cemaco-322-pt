@@ -92,8 +92,18 @@ async function iniciarSesion() {
   }
 }
 
-async function crearProducto(producto) {
-  const { nombre, descripcion, precio, sku, inventario, categoria } = producto;
+async function leerCategorias() {
+  const respuesta = await pedir("/api/panel/categorias");
+  if (!respuesta.ok) {
+    throw new Error(`No se pudieron leer las categorías: ${await leerErrorApi(respuesta)}`);
+  }
+  return new Map((await respuesta.json()).map(({ id, nombre }) => [nombre, id]));
+}
+
+async function crearProducto(producto, categorias) {
+  const { nombre, descripcion, precio, sku, inventario } = producto;
+  const categoriaId = categorias.get(producto.categoria);
+  if (!categoriaId) throw new Error(`Falta crear la categoría «${producto.categoria}» en el panel.`);
   const token = await obtenerTokenCsrf();
 
   return pedir("/api/panel/productos", {
@@ -102,7 +112,7 @@ async function crearProducto(producto) {
       "Content-Type": "application/json",
       RequestVerificationToken: token,
     },
-    body: JSON.stringify({ nombre, descripcion, precio, sku, inventario, categoria }),
+    body: JSON.stringify({ nombre, descripcion, precio, sku, inventario, categoriaId }),
   });
 }
 
@@ -123,12 +133,13 @@ async function subirImagen(id, version, archivoImagen) {
 async function ejecutar() {
   const productos = JSON.parse(await readFile(rutaProductos, "utf8"));
   await iniciarSesion();
+  const categorias = await leerCategorias();
 
   let creados = 0;
   let existentes = 0;
 
   for (const producto of productos) {
-    const respuestaProducto = await crearProducto(producto);
+    const respuestaProducto = await crearProducto(producto, categorias);
 
     if (respuestaProducto.status === 409) {
       console.log(`Ya existía: ${producto.sku} (${producto.nombre}), se omite.`);

@@ -1,11 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import type { Categoria } from "../../categorias";
 import { enviar, leerProblema } from "../enviar";
 import type { Producto } from "../producto";
 import { FormularioProducto } from "./formulario-producto";
 
-export function CrearProducto() {
+export function CrearProducto({ categorias }: { categorias: Categoria[] }) {
   const router = useRouter();
 
   async function crear(datos: unknown) {
@@ -19,5 +20,5 @@ export function CrearProducto() {
     router.refresh();
   }
 
-  return <FormularioProducto guardar={crear} />;
+  return <FormularioProducto categorias={categorias} guardar={crear} />;
 }

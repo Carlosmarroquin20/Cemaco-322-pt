@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { type FormEvent, useState } from "react";
-import { CATEGORIAS } from "../../categorias";
+import { type Categoria, nombresPorId } from "../../categorias";
 import type { Problema } from "../enviar";
 import { IconoAlerta } from "../iconos-panel";
 import type { Producto } from "../producto";
@@ -11,6 +11,7 @@ import estilos from "./formulario-producto.module.css";
 import { type Errores, revisar } from "./revisar";
 
 type Props = {
+  categorias: Categoria[];
   producto?: Producto;
   /** Hay otro cambio en curso, como una imagen que se está subiendo. */
   ocupado?: boolean;
@@ -18,7 +19,7 @@ type Props = {
 };
 
 /** Revisa y muestra los errores. Quien lo usa decide si guardar es crear o editar. */
-export function FormularioProducto({ producto, ocupado = false, guardar }: Props) {
+export function FormularioProducto({ categorias, producto, ocupado = false, guardar }: Props) {
   const [errores, setErrores] = useState<Errores>({});
   const [mensaje, setMensaje] = useState<string>();
   const [estado, setEstado] = useState<"editando" | "guardando" | "guardado">("editando");
@@ -108,11 +109,11 @@ export function FormularioProducto({ producto, ocupado = false, guardar }: Props
             ejemplo="Describe materiales, medidas o usos principales del producto"
           />
           <Campo
-            nombre="categoria"
+            nombre="categoriaId"
             etiqueta="Categoría"
-            valor={producto?.categoria}
-            error={errores.categoria}
-            opciones={CATEGORIAS}
+            valor={producto?.categoriaId}
+            error={errores.categoriaId}
+            opciones={nombresPorId(categorias)}
           />
         </div>
       </section>

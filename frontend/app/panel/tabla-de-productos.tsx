@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CATEGORIAS } from "../categorias";
+import { type Categoria, nombresPorId } from "../categorias";
 import { formatearPrecio } from "../precio";
 import { BotonEliminar } from "./boton-eliminar";
 import { IconoLapiz, IconoSinImagen } from "./iconos-panel";
@@ -7,9 +7,11 @@ import { ImagenDeProducto } from "./imagen-de-producto";
 import { describirPublicacion, type Producto } from "./producto";
 import estilos from "./tabla-de-productos.module.css";
 
-type Props = { productos: Producto[]; puedeEliminar: boolean };
+type Props = { productos: Producto[]; categorias: Categoria[]; puedeEliminar: boolean };
 
-export function TablaDeProductos({ productos, puedeEliminar }: Props) {
+export function TablaDeProductos({ productos, categorias, puedeEliminar }: Props) {
+  const nombres = nombresPorId(categorias);
+
   return (
     <div className={estilos.marco}>
       <table className={estilos.tabla}>
@@ -60,7 +62,7 @@ export function TablaDeProductos({ productos, puedeEliminar }: Props) {
                     {producto.nombre}
                   </Link>
                   <span className={estilos.sku}>
-                    {producto.sku} · {CATEGORIAS[producto.categoria]}
+                    {producto.sku} · {nombres[producto.categoriaId]}
                   </span>
                 </td>
                 <td className={estilos.precio}>{formatearPrecio(producto.precio)}</td>

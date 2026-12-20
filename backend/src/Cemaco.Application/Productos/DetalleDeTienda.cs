@@ -1,3 +1,4 @@
+using Cemaco.Application.Categorias;
 using Cemaco.Domain;
 
 namespace Cemaco.Application.Productos;
@@ -8,16 +9,16 @@ public sealed record DetalleDeTienda(
     string Nombre,
     string Descripcion,
     decimal Precio,
-    Categoria Categoria,
+    OpcionDeCategoria Categoria,
     IReadOnlyList<Guid> Imagenes,
     IReadOnlyList<ProductoDeTienda> Similares)
 {
-    public static DetalleDeTienda De(Producto producto, IEnumerable<Producto> similares) => new(
+    public static DetalleDeTienda De(Producto producto, Categoria categoria, IEnumerable<Producto> similares) => new(
         producto.Id,
         producto.Nombre,
         producto.Descripcion,
         producto.Precio,
-        producto.Categoria,
+        OpcionDeCategoria.De(categoria),
         producto.Imagenes,
         [.. similares.Select(ProductoDeTienda.De)]);
 }

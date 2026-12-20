@@ -17,6 +17,7 @@ namespace Cemaco.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
+                .HasAnnotation("Npgsql:CollationDefinition:sin_mayusculas_ni_tildes", "es-u-ks-level1,es-u-ks-level1,icu,False")
                 .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
@@ -25,15 +26,33 @@ namespace Cemaco.Infrastructure.Migrations
 
             modelBuilder.HasSequence("NumerosDeSku");
 
+            modelBuilder.Entity("Cemaco.Domain.Categoria", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .UseCollation("sin_mayusculas_ni_tildes");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Nombre")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Categorias_Nombre");
+
+                    b.ToTable("Categorias", (string)null);
+                });
+
             modelBuilder.Entity("Cemaco.Domain.Producto", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
-                    b.Property<string>("Categoria")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
+                    b.Property<Guid>("CategoriaId")
+                        .HasColumnType("uuid");
 
                     b.Property<string>("Descripcion")
                         .IsRequired()
@@ -71,6 +90,8 @@ namespace Cemaco.Infrastructure.Migrations
                         .HasColumnName("xmin");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CategoriaId");
 
                     b.HasIndex("Sku")
                         .IsUnique()
@@ -238,6 +259,16 @@ namespace Cemaco.Infrastructure.Migrations
                     b.HasKey("UserId", "LoginProvider", "Name");
 
                     b.ToTable("AspNetUserTokens", (string)null);
+                });
+
+            modelBuilder.Entity("Cemaco.Domain.Producto", b =>
+                {
+                    b.HasOne("Cemaco.Domain.Categoria", null)
+                        .WithMany()
+                        .HasForeignKey("CategoriaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_Productos_Categorias_CategoriaId");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>

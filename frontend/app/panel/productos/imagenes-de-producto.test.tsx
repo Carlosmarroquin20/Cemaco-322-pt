@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { responder } from "../api-de-prueba";
-import { publicado } from "../producto-de-prueba";
+import { categorias, publicado } from "../producto-de-prueba";
 import { EditarProducto } from "./editar-producto";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
@@ -26,7 +26,7 @@ function elegir(bytes: number) {
 test("sube el archivo tal cual, lo muestra y dice si el producto quedó publicado", async () => {
   const sinImagen = { ...publicado, imagenes: [], visibleEnTienda: false };
   const leerPeticiones = responder(Response.json({ ...publicado, imagenes: ["a"], version: 2 }));
-  render(<EditarProducto inicial={sinImagen} />);
+  render(<EditarProducto inicial={sinImagen} categorias={categorias} />);
   expect(screen.getByText("En la tienda: No publicado: sin imagen")).toBeDefined();
 
   const archivo = elegir(5 * 1024 * 1024);
@@ -40,7 +40,7 @@ test("sube el archivo tal cual, lo muestra y dice si el producto quedó publicad
 
 test("no envía una imagen de más de 5 MB", () => {
   const leerPeticiones = responder();
-  render(<EditarProducto inicial={publicado} />);
+  render(<EditarProducto inicial={publicado} categorias={categorias} />);
 
   elegir(5 * 1024 * 1024 + 1);
 
@@ -53,7 +53,12 @@ test("mueve una imagen y no ofrece salirse de la lista", async () => {
     Response.json({ ...publicado, imagenes: ["b", "a", "c"], version: 2 }),
     Response.json({ ...publicado, imagenes: ["b", "c", "a"], version: 3 }),
   );
-  render(<EditarProducto inicial={{ ...publicado, imagenes: ["a", "b", "c"] }} />);
+  render(
+    <EditarProducto
+      inicial={{ ...publicado, imagenes: ["a", "b", "c"] }}
+      categorias={categorias}
+    />,
+  );
   const primero = screen.getByRole("button", { name: "Mover antes la imagen 1" });
   const ultimo = screen.getByRole("button", { name: "Mover después la imagen 3" });
   expect([primero, ultimo].map((boton) => (boton as HTMLButtonElement).disabled)).toEqual([
@@ -76,7 +81,7 @@ test("pregunta antes de quitar una imagen", async () => {
   const leerPeticiones = responder(Response.json({ ...publicado, imagenes: ["a"], version: 2 }));
   const preguntar = vi.fn().mockReturnValueOnce(false).mockReturnValueOnce(true);
   vi.stubGlobal("confirm", preguntar);
-  render(<EditarProducto inicial={publicado} />);
+  render(<EditarProducto inicial={publicado} categorias={categorias} />);
 
   pulsar("Quitar la imagen 2");
   pulsar("Quitar la imagen 2");
@@ -92,7 +97,7 @@ test("muestra el motivo si la API rechaza la imagen", async () => {
   responder(
     Response.json({ detail: "Solo se aceptan imágenes JPG, PNG o WebP." }, { status: 400 }),
   );
-  render(<EditarProducto inicial={publicado} />);
+  render(<EditarProducto inicial={publicado} categorias={categorias} />);
 
   elegir(10);
 
@@ -108,7 +113,7 @@ test("subir una imagen no borra lo escrito, y después se guarda con la versión
     terminar = resolver;
   });
   const leerPeticiones = responder(subida, Response.json({ ...publicado, version: 3 }));
-  render(<EditarProducto inicial={publicado} />);
+  render(<EditarProducto inicial={publicado} categorias={categorias} />);
   const guardar = screen.getByRole("button", { name: "Guardar" });
   fireEvent.input(screen.getByLabelText("Nombre"), { target: { value: "Sartén grande" } });
 
@@ -128,7 +133,7 @@ test("subir una imagen no borra lo escrito, y después se guarda con la versión
 });
 
 test("marca solo la primera imagen como principal y muestra el contador", () => {
-  render(<EditarProducto inicial={publicado} />);
+  render(<EditarProducto inicial={publicado} categorias={categorias} />);
 
   expect(screen.getAllByText("Principal")).toHaveLength(1);
   expect(screen.getByText("2 / 6")).toBeDefined();

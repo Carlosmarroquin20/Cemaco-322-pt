@@ -58,11 +58,11 @@ public class TiendaTests(ApiConBase api)
     [Fact]
     public async Task Filtra_por_categoria()
     {
-        var vajilla = await CrearProductoAsync(categoria: Categoria.MesaYVajilla);
-        var oculta = await CrearProductoAsync(inventario: 5, categoria: Categoria.MesaYVajilla);
-        var olla = await CrearProductoAsync(categoria: Categoria.OllasYSartenes);
+        var vajilla = await CrearProductoAsync(categoria: CategoriasIniciales.MesaYVajilla);
+        var oculta = await CrearProductoAsync(inventario: 5, categoria: CategoriasIniciales.MesaYVajilla);
+        var olla = await CrearProductoAsync(categoria: CategoriasIniciales.OllasYSartenes);
 
-        var listados = (await ListarTodoAsync("&categoria=MesaYVajilla")).Select(producto => producto.Id).ToList();
+        var listados = (await ListarTodoAsync($"&categoria={CategoriasIniciales.MesaYVajilla}")).Select(producto => producto.Id).ToList();
 
         Assert.Contains(vajilla.Id, listados);
         Assert.DoesNotContain(oculta.Id, listados);
@@ -72,7 +72,7 @@ public class TiendaTests(ApiConBase api)
     [Theory]
     [InlineData("Jardin")]
     [InlineData("99")]
-    public async Task Una_categoria_que_no_existe_responde_400(string categoria)
+    public async Task Una_categoria_mal_escrita_responde_400(string categoria)
     {
         var respuesta = await api.CreateClient().GetAsync($"{Productos}?categoria={categoria}", Cancelacion);
 
@@ -90,7 +90,9 @@ public class TiendaTests(ApiConBase api)
             ["id", "nombre", "descripcion", "precio", "categoria", "imagenes", "similares"],
             detalle.EnumerateObject().Select(campo => campo.Name));
         Assert.Equal(producto.Descripcion, detalle.GetProperty("descripcion").GetString());
-        Assert.Equal("OllasYSartenes", detalle.GetProperty("categoria").GetString());
+        Assert.Equal(
+            $$"""{"id":"{{CategoriasIniciales.OllasYSartenes}}","nombre":"Ollas y sartenes"}""",
+            detalle.GetProperty("categoria").GetRawText());
         Assert.Equal(producto.Imagenes, detalle.GetProperty("imagenes").EnumerateArray().Select(id => id.GetGuid()));
     }
 
@@ -115,15 +117,15 @@ public class TiendaTests(ApiConBase api)
     public async Task Los_similares_son_los_cinco_de_la_misma_categoria_con_precio_mas_cercano()
     {
         // Es la única prueba que publica electrodomésticos, así que nada más aparece entre los similares.
-        const Categoria Electrodomesticos = Categoria.Electrodomesticos;
-        var producto = await CrearProductoAsync(categoria: Electrodomesticos, precio: 500);
-        await CrearProductoAsync(inventario: 5, categoria: Electrodomesticos, precio: 500);
-        await CrearProductoAsync(conImagen: false, categoria: Electrodomesticos, precio: 500);
-        await CrearProductoAsync(eliminado: true, categoria: Electrodomesticos, precio: 500);
-        await CrearProductoAsync(categoria: Categoria.Utensilios, precio: 500);
+        var electrodomesticos = CategoriasIniciales.Electrodomesticos;
+        var producto = await CrearProductoAsync(categoria: electrodomesticos, precio: 500);
+        await CrearProductoAsync(inventario: 5, categoria: electrodomesticos, precio: 500);
+        await CrearProductoAsync(conImagen: false, categoria: electrodomesticos, precio: 500);
+        await CrearProductoAsync(eliminado: true, categoria: electrodomesticos, precio: 500);
+        await CrearProductoAsync(categoria: CategoriasIniciales.Utensilios, precio: 500);
         foreach (var precio in (decimal[])[100, 540, 490, 530, 480, 501])
         {
-            await CrearProductoAsync(categoria: Electrodomesticos, precio: precio);
+            await CrearProductoAsync(categoria: electrodomesticos, precio: precio);
         }
 
         var detalle = await api.CreateClient()
@@ -227,14 +229,14 @@ public class TiendaTests(ApiConBase api)
         int inventario = 6,
         bool conImagen = true,
         bool eliminado = false,
-        Categoria categoria = Categoria.OllasYSartenes,
+        Guid? categoria = null,
         decimal precio = 159.99m)
     {
         var producto = new Producto(ProductoTests.Datos with
         {
             Sku = $"T-{Guid.NewGuid():N}"[..20],
             Inventario = inventario,
-            Categoria = categoria,
+            CategoriaId = categoria ?? CategoriasIniciales.OllasYSartenes,
             Precio = precio,
         });
         if (conImagen)

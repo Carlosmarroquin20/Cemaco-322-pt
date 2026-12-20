@@ -13,7 +13,7 @@ public interface IProductoRepository
     Task<ResumenDeProductos> ResumirAsync(CancellationToken cancelacion);
 
     Task<Pagina<Producto>> ListarVisiblesEnTiendaAsync(
-        int numero, Categoria? categoria, CancellationToken cancelacion);
+        int numero, Guid? categoriaId, CancellationToken cancelacion);
 
     /// <summary>Los otros productos visibles de su categoría, primero los de precio más cercano.</summary>
     Task<IReadOnlyList<Producto>> ListarSimilaresAsync(Producto producto, int cantidad, CancellationToken cancelacion);
@@ -27,6 +27,6 @@ public interface IProductoRepository
 
     void Agregar(Producto producto);
 
-    /// <exception cref="ConflictoException">El SKU ya existe u otra persona modificó el producto.</exception>
+    /// <exception cref="ConflictoException">El SKU ya existe, la categoría no, u otra persona modificó el producto.</exception>
     Task GuardarAsync(CancellationToken cancelacion);
 }

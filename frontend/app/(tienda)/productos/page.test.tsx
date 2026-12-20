@@ -16,7 +16,14 @@ afterEach(() => {
 });
 
 function responder(cuerpo: object, status = 200) {
-  const fetch = vi.fn().mockResolvedValue(Response.json(cuerpo, { status }));
+  const fetch = vi.fn(async (ruta: string, _opciones?: RequestInit) =>
+    ruta.endsWith("/api/categorias")
+      ? Response.json([
+          { id: "ollas", nombre: "Ollas y sartenes" },
+          { id: "jardin", nombre: "Jardín" },
+        ])
+      : Response.json(cuerpo, { status }),
+  );
   vi.stubGlobal("fetch", fetch);
   return fetch;
 }
@@ -47,9 +54,10 @@ test("consulta la API sin enviar cookies y sin que la dirección altere la consu
 
   await abrir({ pagina: "1&total=9" });
 
-  expect(fetch).toHaveBeenCalledExactlyOnceWith("http://api/api/productos?pagina=1%26total%3D9", {
-    cache: "no-store",
-  });
+  expect(fetch.mock.calls).toEqual([
+    ["http://api/api/categorias", { cache: "no-store" }],
+    ["http://api/api/productos?pagina=1%26total%3D9", { cache: "no-store" }],
+  ]);
 });
 
 test("cada producto lleva a su página", async () => {
@@ -69,24 +77,27 @@ test("filtra por categoría, marca cuál es y no la pierde al cambiar de página
   const producto = { id: "7", nombre: "Olla", precio: 90, imagen: "a" };
   const fetch = responder({ elementos: [producto], numero: 1, total: 30, paginas: 2 });
 
-  render(await abrir({ categoria: "OllasYSartenes" }));
+  render(await abrir({ categoria: "ollas" }));
 
-  expect(fetch.mock.calls[0]?.[0]).toBe(
-    "http://api/api/productos?pagina=1&categoria=OllasYSartenes",
-  );
+  expect(fetch.mock.calls[1]?.[0]).toBe("http://api/api/productos?pagina=1&categoria=ollas");
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Ollas y sartenes");
   const filtro = within(screen.getByRole("navigation", { name: "Categorías" }));
+  expect(filtro.getAllByRole("link").map((enlace) => enlace.textContent)).toEqual([
+    "Todas",
+    "Ollas y sartenes",
+    "Jardín",
+  ]);
   expect(filtro.getByRole("link", { current: "page" }).textContent).toBe("Ollas y sartenes");
   expect(screen.getByRole("link", { name: "Siguiente" }).getAttribute("href")).toBe(
-    "?categoria=OllasYSartenes&pagina=2",
+    "?categoria=ollas&pagina=2",
   );
 });
 
-test.each(["Jardin", "", "1", "toString"])("la categoría «%s» no existe", async (categoria) => {
+test.each(["otra", "", "toString"])("la categoría «%s» no existe", async (categoria) => {
   const fetch = responder(vacia);
 
   await expect(abrir({ categoria })).rejects.toThrow("no existe");
-  expect(fetch).not.toHaveBeenCalled();
+  expect(fetch).toHaveBeenCalledOnce();
 });
 
 test("sin productos lo dice en vez de quedar en blanco", async () => {

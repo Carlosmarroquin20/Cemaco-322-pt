@@ -8,7 +8,7 @@ const reglas: Record<string, (valor: string) => string | false> = {
   descripcion: (valor) =>
     (!valor.trim() && "Escribe la descripción.") ||
     (valor.length > 2000 && "La descripción acepta hasta 2000 caracteres."),
-  categoria: (valor) => !valor && "Elige la categoría.",
+  categoriaId: (valor) => !valor && "Elige la categoría.",
   // Si lo escrito no es un número, el navegador entrega un texto vacío.
   precio: (valor) =>
     (!valor && "Escribe el precio con números, por ejemplo 159.99.") ||

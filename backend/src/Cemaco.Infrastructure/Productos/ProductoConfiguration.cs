@@ -7,6 +7,7 @@ namespace Cemaco.Infrastructure.Productos;
 internal sealed class ProductoConfiguration : IEntityTypeConfiguration<Producto>
 {
     public const string IndiceDeSku = "IX_Productos_Sku";
+    public const string LlaveDeCategoria = "FK_Productos_Categorias_CategoriaId";
 
     public void Configure(EntityTypeBuilder<Producto> producto)
     {
@@ -23,8 +24,9 @@ internal sealed class ProductoConfiguration : IEntityTypeConfiguration<Producto>
         producto.Property(p => p.Descripcion).HasMaxLength(DatosDeProducto.DescripcionMaxima);
         producto.Property(p => p.Precio).HasPrecision(8, 2);
         producto.Property(p => p.Sku).HasMaxLength(DatosDeProducto.SkuMaximo);
-        // Como texto: un número cambiaría de significado si se reordena el enum.
-        producto.Property(p => p.Categoria).HasConversion<string>().HasMaxLength(20);
+        producto.HasOne<Categoria>().WithMany().HasForeignKey(p => p.CategoriaId)
+            .HasConstraintName(LlaveDeCategoria)
+            .OnDelete(DeleteBehavior.Restrict);
         // Hay que declararla: EF Core ignora las propiedades que no se pueden asignar.
         producto.PrimitiveCollection(p => p.Imagenes);
         producto.Property(p => p.Version).IsRowVersion();

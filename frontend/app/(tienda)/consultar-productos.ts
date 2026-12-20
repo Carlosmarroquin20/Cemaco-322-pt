@@ -18,18 +18,25 @@ export type DetalleDeTienda = {
 /** No envía cookies: la tienda es igual para todos, también para quien tiene sesión en el panel. */
 const consultar = (ruta: string) =>
   // Sin no-store, Next.js intentaría llamar a la API al compilar, cuando todavía no existe.
-  fetch(`${process.env.API_URL}/api/productos${ruta}`, { cache: "no-store" });
+  fetch(`${process.env.API_URL}/api${ruta}`, { cache: "no-store" });
 
 export async function listarProductos(
   pagina: string,
-  categoria?: Categoria,
+  categoria?: string,
 ): Promise<Pagina<ProductoDeTienda>> {
   const consulta = new URLSearchParams({ pagina, ...(categoria && { categoria }) });
-  const respuesta = await consultar(`?${consulta}`);
+  const respuesta = await consultar(`/productos?${consulta}`);
 
   // Una dirección mal escrita, por ejemplo ?pagina=abc.
   if (respuesta.status === 400) notFound();
   if (!respuesta.ok) throw new Error(`La API respondió ${respuesta.status} al listar productos.`);
+
+  return respuesta.json();
+}
+
+export async function listarCategorias(): Promise<Categoria[]> {
+  const respuesta = await consultar("/categorias");
+  if (!respuesta.ok) throw new Error(`La API respondió ${respuesta.status} al listar categorías.`);
 
   return respuesta.json();
 }
@@ -40,7 +47,7 @@ const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 export const buscarProducto = cache(async (id: string): Promise<DetalleDeTienda> => {
   // Otro texto formaría una dirección distinta de la API.
   if (!UUID.test(id)) notFound();
-  const respuesta = await consultar(`/${id}`);
+  const respuesta = await consultar(`/productos/${id}`);
 
   if (respuesta.status === 404) notFound();
   if (!respuesta.ok) throw new Error(`La API respondió ${respuesta.status} al buscar un producto.`);

@@ -1,5 +1,3 @@
-import type { Categoria } from "../categorias";
-
 export type Producto = {
   id: string;
   nombre: string;
@@ -8,7 +6,7 @@ export type Producto = {
   sku: string;
   inventario: number;
   inventarioBajo: boolean;
-  categoria: Categoria;
+  categoriaId: string;
   imagenes: string[];
   visibleEnTienda: boolean;
   version: number;

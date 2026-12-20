@@ -1,4 +1,6 @@
+using Cemaco.Application.Categorias;
 using Cemaco.Application.Productos;
+using Cemaco.Infrastructure.Categorias;
 using Cemaco.Infrastructure.Productos;
 using Cemaco.Infrastructure.Usuarios;
 using Microsoft.AspNetCore.DataProtection;
@@ -41,6 +43,8 @@ public static class InfrastructureExtensions
 
         services.AddScoped<IProductoRepository, ProductoRepository>();
         services.AddScoped<ProductoService>();
+        services.AddScoped<ICategoriaRepository, CategoriaRepository>();
+        services.AddScoped<CategoriaService>();
 
         services.AddOptions<ImagenesOptions>()
             .BindConfiguration("Imagenes")

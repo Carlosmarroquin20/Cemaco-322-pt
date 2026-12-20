@@ -13,7 +13,7 @@ public class ProductoTests
         Precio = 159.99m,
         Sku = "SAR-26",
         Inventario = 12,
-        Categoria = Categoria.OllasYSartenes,
+        CategoriaId = CategoriasIniciales.OllasYSartenes,
     };
 
     [Fact]
@@ -25,7 +25,7 @@ public class ProductoTests
         Assert.Equal("SAR-26", producto.Sku);
         Assert.Equal(159.99m, producto.Precio);
         Assert.Equal(12, producto.Inventario);
-        Assert.Equal(Categoria.OllasYSartenes, producto.Categoria);
+        Assert.Equal(CategoriasIniciales.OllasYSartenes, producto.CategoriaId);
     }
 
     [Theory]
@@ -63,10 +63,6 @@ public class ProductoTests
     [InlineData("Sartén\0", "La descripción tiene caracteres no válidos.")]
     public void Rechaza_una_descripcion_invalida(string descripcion, string mensaje) =>
         Rechaza(Datos with { Descripcion = descripcion }, mensaje);
-
-    [Fact]
-    public void Rechaza_una_categoria_que_no_existe() =>
-        Rechaza(Datos with { Categoria = (Categoria)99 }, "La categoría no es válida.");
 
     [Fact]
     public void Rechaza_textos_demasiado_largos()

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { Categoria } from "../../../categorias";
 import { consultar } from "../../consultar";
 import { Encabezado } from "../../encabezado";
 import { IconoFlechaIzquierda } from "../../iconos-panel";
@@ -12,9 +13,10 @@ export const metadata: Metadata = { title: "Editar producto | Cemaco 322 PT" };
 
 export default async function Page({ params }: PageProps<"/panel/productos/[id]">) {
   const { id } = await params;
-  const [sesion, producto] = await Promise.all([
+  const [sesion, producto, categorias] = await Promise.all([
     exigirSesion(),
     consultar<Producto>(`/productos/${encodeURIComponent(id)}`),
+    consultar<Categoria[]>("/categorias"),
   ]);
 
   return (
@@ -38,7 +40,7 @@ export default async function Page({ params }: PageProps<"/panel/productos/[id]"
           </Link>
         </div>
 
-        <EditarProducto inicial={producto} />
+        <EditarProducto inicial={producto} categorias={categorias} />
       </main>
     </div>
   );

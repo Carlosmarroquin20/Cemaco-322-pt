@@ -2,7 +2,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import Page from "./page";
 import type { ResumenDeProductos } from "./producto";
-import { publicado } from "./producto-de-prueba";
+import { categorias, publicado } from "./producto-de-prueba";
 
 const consultar = vi.hoisted(() => vi.fn());
 vi.mock("./consultar", () => ({ consultar }));
@@ -24,6 +24,7 @@ function responder(productos: object, resumen: ResumenDeProductos = resumenPorDe
   consultar.mockImplementation(async (ruta: string) => {
     if (ruta === "/sesion") return { correo: "admin@prueba.test", rol: "Administrador" };
     if (ruta === "/productos/resumen") return resumen;
+    if (ruta === "/categorias") return categorias;
     return productos;
   });
 }

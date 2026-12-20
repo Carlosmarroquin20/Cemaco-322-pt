@@ -22,6 +22,14 @@ public sealed class ApiConBase : WebApplicationFactory<Program>, IAsyncLifetime
 
     private const string ContrasenaApi = "api-solo-de-prueba";
 
+    public static Dictionary<string, string> Cuentas => new()
+    {
+        ["Administrador:Correo"] = CorreoAdministrador,
+        ["Administrador:Contrasena"] = Contrasena,
+        ["Colaborador:Correo"] = CorreoColaborador,
+        ["Colaborador:Contrasena"] = Contrasena,
+    };
+
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder(LeerImagenDeCompose())
         .WithDatabase("cemaco")
         .WithUsername("cemaco_migraciones")
@@ -36,13 +44,7 @@ public sealed class ApiConBase : WebApplicationFactory<Program>, IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         await _postgres.StartAsync();
-        Migrar("cemaco", new()
-        {
-            ["Administrador:Correo"] = CorreoAdministrador,
-            ["Administrador:Contrasena"] = Contrasena,
-            ["Colaborador:Correo"] = CorreoColaborador,
-            ["Colaborador:Contrasena"] = Contrasena,
-        });
+        Migrar("cemaco", Cuentas);
     }
 
     /// <summary>Hace lo mismo que el contenedor de migraciones. Si la base no existe, la crea.</summary>

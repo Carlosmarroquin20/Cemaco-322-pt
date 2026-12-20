@@ -1,4 +1,5 @@
 using Cemaco.Domain;
+using Cemaco.Infrastructure.Categorias;
 using Cemaco.Infrastructure.Productos;
 using Cemaco.Infrastructure.Usuarios;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
@@ -12,6 +13,8 @@ public sealed class CemacoDbContext(DbContextOptions<CemacoDbContext> options)
 {
     public DbSet<Producto> Productos => Set<Producto>();
 
+    public DbSet<Categoria> Categorias => Set<Categoria>();
+
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     protected override void OnModelCreating(ModelBuilder builder)
@@ -21,6 +24,8 @@ public sealed class CemacoDbContext(DbContextOptions<CemacoDbContext> options)
         // Quita las tildes al buscar: "sarten" encuentra "Sartén".
         builder.HasPostgresExtension("unaccent");
         builder.HasSequence("NumerosDeSku");
+        builder.HasCollation(
+            CategoriaConfiguration.SinMayusculasNiTildes, locale: "es-u-ks-level1", provider: "icu", deterministic: false);
 
         builder.Entity<Usuario>(usuario =>
         {
@@ -29,6 +34,7 @@ public sealed class CemacoDbContext(DbContextOptions<CemacoDbContext> options)
             usuario.Property(u => u.Rol).HasConversion<string>().HasMaxLength(20);
         });
 
+        builder.ApplyConfiguration(new CategoriaConfiguration());
         builder.ApplyConfiguration(new ProductoConfiguration());
     }
 }

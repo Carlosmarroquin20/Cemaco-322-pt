@@ -1,11 +1,5 @@
-// Las claves son las de la API (Categoria.cs). Aquí solo se decide cómo se leen.
-export const CATEGORIAS = {
-  OllasYSartenes: "Ollas y sartenes",
-  Electrodomesticos: "Electrodomésticos",
-  MesaYVajilla: "Mesa y vajilla",
-  Utensilios: "Utensilios",
-} as const;
+export type Categoria = { id: string; nombre: string };
 
-export type Categoria = keyof typeof CATEGORIAS;
-
-export const esCategoria = (texto: string): texto is Categoria => Object.hasOwn(CATEGORIAS, texto);
+/** El nombre de cada categoría a partir de su id, que es lo que guarda un producto. */
+export const nombresPorId = (categorias: Categoria[]): Record<string, string> =>
+  Object.fromEntries(categorias.map(({ id, nombre }) => [id, nombre]));

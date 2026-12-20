@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import type { Categoria } from "../categorias";
 import { type Pagina, Paginacion } from "../paginacion";
 import { Buscador } from "./buscador";
 import { consultar } from "./consultar";
@@ -31,10 +32,11 @@ export default async function Page({ searchParams }: PageProps<"/panel">) {
   const armarConsulta = (numero: string) =>
     new URLSearchParams({ ...consultaActiva, pagina: numero });
 
-  const [sesion, productos, resumen] = await Promise.all([
+  const [sesion, productos, resumen, categorias] = await Promise.all([
     exigirSesion(),
     consultar<Pagina<Producto>>(`/productos?${armarConsulta(String(pagina))}`),
     consultar<ResumenDeProductos>("/productos/resumen"),
+    consultar<Categoria[]>("/categorias"),
   ]);
 
   // Pasa al eliminar el único producto de la última página.
@@ -136,6 +138,7 @@ export default async function Page({ searchParams }: PageProps<"/panel">) {
           ) : (
             <TablaDeProductos
               productos={productos.elementos}
+              categorias={categorias}
               puedeEliminar={sesion.rol === "Administrador"}
             />
           )}

@@ -44,7 +44,7 @@ public sealed class Producto
 
     public int Inventario { get; private set; }
 
-    public Categoria Categoria { get; private set; }
+    public Guid CategoriaId { get; private set; }
 
     /// <summary>En el orden en que se muestran. La primera es la principal.</summary>
     public IReadOnlyList<Guid> Imagenes => _imagenes;
@@ -69,7 +69,7 @@ public sealed class Producto
         // En mayúsculas, para que "abc-1" y "ABC-1" no sean dos productos distintos.
         Sku = sku.ToUpperInvariant();
         Inventario = datos.Inventario;
-        Categoria = datos.Categoria;
+        CategoriaId = datos.CategoriaId;
     }
 
     /// <param name="version">La que la persona tenía en pantalla al empezar a editar.</param>

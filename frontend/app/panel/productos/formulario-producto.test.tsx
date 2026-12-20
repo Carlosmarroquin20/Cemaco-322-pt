@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { responder } from "../api-de-prueba";
-import { publicado } from "../producto-de-prueba";
+import { categorias, publicado } from "../producto-de-prueba";
 import { CrearProducto } from "./crear-producto";
 import { EditarProducto } from "./editar-producto";
 
@@ -20,11 +20,11 @@ const guardar = () => fireEvent.click(screen.getByRole("button", { name: "Guarda
 
 test("crea el producto y lleva a su página", async () => {
   const leerPeticiones = responder(Response.json(publicado, { status: 201 }));
-  render(<CrearProducto />);
+  render(<CrearProducto categorias={categorias} />);
 
   escribir("Nombre", "Sartén");
   escribir("Descripción", "De 26 cm");
-  escribir("Categoría", "OllasYSartenes");
+  escribir("Categoría", "ollas");
   escribir("Precio en quetzales", "159.99");
   escribir("Inventario", "12");
   escribir("SKU", "SAR-26");
@@ -41,7 +41,7 @@ test("crea el producto y lleva a su página", async () => {
       {
         nombre: "Sartén",
         descripcion: "De 26 cm",
-        categoria: "OllasYSartenes",
+        categoriaId: "ollas",
         precio: 159.99,
         inventario: 12,
         sku: "SAR-26",
@@ -55,7 +55,7 @@ test("al editar envía la versión más reciente en cada guardado", async () => 
     Response.json({ ...publicado, version: 2 }),
     Response.json({ ...publicado, version: 3 }),
   );
-  render(<EditarProducto inicial={publicado} />);
+  render(<EditarProducto inicial={publicado} categorias={categorias} />);
 
   guardar();
   await screen.findByText("Cambios guardados.");
@@ -82,7 +82,7 @@ test.each([
   ["SKU", "con espacio", "El SKU solo acepta letras, números y guiones."],
 ])("al escribir en %s «%s» avisa junto al campo, y deja de avisar al corregirlo", (...caso) => {
   const [etiqueta, malo, error] = caso;
-  render(<EditarProducto inicial={publicado} />);
+  render(<EditarProducto inicial={publicado} categorias={categorias} />);
   const campo = screen.getByLabelText(etiqueta);
   const bueno = (campo as HTMLInputElement).value;
 
@@ -100,7 +100,7 @@ const alternarSku = () =>
 
 test("al crear puede pedir que el SKU se genere solo", async () => {
   const leerPeticiones = responder(Response.json(publicado, { status: 201 }));
-  render(<CrearProducto />);
+  render(<CrearProducto categorias={categorias} />);
   guardar();
   expect(screen.getByText("Escribe el SKU.")).toBeDefined();
 
@@ -111,7 +111,7 @@ test("al crear puede pedir que el SKU se genere solo", async () => {
 
   escribir("Nombre", "Sartén");
   escribir("Descripción", "De 26 cm");
-  escribir("Categoría", "OllasYSartenes");
+  escribir("Categoría", "ollas");
   escribir("Precio en quetzales", "159.99");
   escribir("Inventario", "12");
   guardar();
@@ -121,7 +121,7 @@ test("al crear puede pedir que el SKU se genere solo", async () => {
 
 test("al editar avisa qué SKU se reemplaza, y después muestra el nuevo", async () => {
   const leerPeticiones = responder(Response.json({ ...publicado, sku: "CEM-000001", version: 2 }));
-  render(<EditarProducto inicial={publicado} />);
+  render(<EditarProducto inicial={publicado} categorias={categorias} />);
 
   alternarSku();
   expect(screen.getByText("Al guardar, un SKU nuevo reemplazará a SAR-26.")).toBeDefined();
@@ -135,7 +135,7 @@ test("al editar avisa qué SKU se reemplaza, y después muestra el nuevo", async
 });
 
 test("al apagarlo vuelve el SKU que estaba escrito", () => {
-  render(<EditarProducto inicial={publicado} />);
+  render(<EditarProducto inicial={publicado} categorias={categorias} />);
   escribir("SKU", "OTRO-1");
 
   alternarSku();
@@ -145,7 +145,7 @@ test("al apagarlo vuelve el SKU que estaba escrito", () => {
 });
 
 test("avisa si lo escrito no es un número", () => {
-  render(<CrearProducto />);
+  render(<CrearProducto categorias={categorias} />);
 
   // Al escribir "-", el navegador avisa del cambio pero entrega un texto vacío.
   escribir("Precio en quetzales", "");
@@ -155,7 +155,7 @@ test("avisa si lo escrito no es un número", () => {
 
 test("si falta algo lo dice todo junto y no envía nada", () => {
   const leerPeticiones = responder();
-  const { container } = render(<CrearProducto />);
+  const { container } = render(<CrearProducto categorias={categorias} />);
   guardar();
 
   expect(screen.getByText("Escribe el nombre.")).toBeDefined();
@@ -174,7 +174,7 @@ test("muestra cada error de la API junto a su campo sin perder lo escrito", asyn
       { status: 400 },
     ),
   );
-  render(<EditarProducto inicial={publicado} />);
+  render(<EditarProducto inicial={publicado} categorias={categorias} />);
   escribir("SKU", "OTRO-1");
   guardar();
 
@@ -193,7 +193,7 @@ test.each([
   [500, {}, "No se pudo guardar"],
 ])("si la API responde %i explica qué pasó y permite reintentar", async (status, cuerpo, texto) => {
   responder(Response.json(cuerpo, { status }));
-  render(<EditarProducto inicial={publicado} />);
+  render(<EditarProducto inicial={publicado} categorias={categorias} />);
   guardar();
 
   expect((await screen.findByRole("alert")).textContent).toContain(texto);
@@ -203,7 +203,7 @@ test.each([
 
 test("mientras guarda no se puede enviar otra vez, aunque se siga escribiendo", async () => {
   const leerPeticiones = responder(Response.json({ ...publicado, version: 2 }));
-  render(<EditarProducto inicial={publicado} />);
+  render(<EditarProducto inicial={publicado} categorias={categorias} />);
 
   guardar();
   escribir("Nombre", "Sartén grande");
@@ -214,14 +214,14 @@ test("mientras guarda no se puede enviar otra vez, aunque se siga escribiendo", 
 });
 
 test("muestra el precio con dos decimales", () => {
-  render(<EditarProducto inicial={publicado} />);
+  render(<EditarProducto inicial={publicado} categorias={categorias} />);
 
   expect(screen.getByLabelText("Precio en quetzales")).toHaveProperty("value", "1159.90");
 });
 
 // Con el cursor en el campo, girar la rueda cambiaría el número en vez de mover la página.
 test.each(["Precio en quetzales", "Inventario"])("la rueda del ratón no cambia %s", (etiqueta) => {
-  render(<EditarProducto inicial={publicado} />);
+  render(<EditarProducto inicial={publicado} categorias={categorias} />);
   const campo = screen.getByLabelText(etiqueta);
   campo.focus();
 
@@ -232,13 +232,13 @@ test.each(["Precio en quetzales", "Inventario"])("la rueda del ratón no cambia 
 
 // Firefox conserva lo escrito al recargar: se guardarían datos viejos con la versión nueva.
 test("al recargar no conserva lo escrito", () => {
-  const { container } = render(<EditarProducto inicial={publicado} />);
+  const { container } = render(<EditarProducto inicial={publicado} categorias={categorias} />);
 
   expect(container.querySelector("form")?.getAttribute("autocomplete")).toBe("off");
 });
 
 test("al crear ofrece cancelar hacia la lista de productos", () => {
-  render(<CrearProducto />);
+  render(<CrearProducto categorias={categorias} />);
 
   expect(screen.getByRole("link", { name: "Cancelar" }).getAttribute("href")).toBe("/panel");
 });

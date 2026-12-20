@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { Categoria } from "../../../categorias";
+import { consultar } from "../../consultar";
 import { Encabezado } from "../../encabezado";
 import { IconoFlechaIzquierda, IconoSubirImagen } from "../../iconos-panel";
 import estilos from "../../panel.module.css";
@@ -10,7 +12,10 @@ import nuevo from "./nuevo.module.css";
 export const metadata: Metadata = { title: "Nuevo producto | Cemaco 322 PT" };
 
 export default async function Page() {
-  const sesion = await exigirSesion();
+  const [sesion, categorias] = await Promise.all([
+    exigirSesion(),
+    consultar<Categoria[]>("/categorias"),
+  ]);
 
   return (
     <div className={estilos.fondoPanel}>
@@ -37,7 +42,7 @@ export default async function Page() {
 
         <div className={nuevo.diseno}>
           <div className={nuevo.columnaPrincipal}>
-            <CrearProducto />
+            <CrearProducto categorias={categorias} />
           </div>
 
           <aside className={nuevo.columnaLateral} aria-label="Imágenes y publicación en tienda">

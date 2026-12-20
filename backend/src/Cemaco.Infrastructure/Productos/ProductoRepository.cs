@@ -42,12 +42,12 @@ internal sealed class ProductoRepository(CemacoDbContext db) : IProductoReposito
             .SingleOrDefaultAsync(cancelacion) ?? new(0, 0, 0, 0);
 
     public Task<Pagina<Producto>> ListarVisiblesEnTiendaAsync(
-        int numero, Categoria? categoria, CancellationToken cancelacion)
+        int numero, Guid? categoriaId, CancellationToken cancelacion)
     {
         var visibles = db.Productos.Where(Producto.VisibleEnTienda);
-        if (categoria is not null)
+        if (categoriaId is not null)
         {
-            visibles = visibles.Where(producto => producto.Categoria == categoria);
+            visibles = visibles.Where(producto => producto.CategoriaId == categoriaId);
         }
 
         return PaginarAsync(visibles, numero, cancelacion);
@@ -57,7 +57,7 @@ internal sealed class ProductoRepository(CemacoDbContext db) : IProductoReposito
         Producto producto, int cantidad, CancellationToken cancelacion) =>
         await db.Productos.AsNoTracking()
             .Where(Producto.VisibleEnTienda)
-            .Where(otro => otro.Categoria == producto.Categoria && otro.Id != producto.Id)
+            .Where(otro => otro.CategoriaId == producto.CategoriaId && otro.Id != producto.Id)
             .OrderBy(otro => Math.Abs(otro.Precio - producto.Precio))
             .ThenBy(otro => otro.Id)
             .Take(cantidad)
@@ -93,6 +93,13 @@ internal sealed class ProductoRepository(CemacoDbContext db) : IProductoReposito
         })
         {
             throw new ConflictoException("Ya existe un producto con ese SKU.", error);
+        }
+        catch (DbUpdateException error) when (error.InnerException is PostgresException
+        {
+            ConstraintName: ProductoConfiguration.LlaveDeCategoria,
+        })
+        {
+            throw new ConflictoException("La categoría elegida ya no existe. Elige otra.", error);
         }
     }
 

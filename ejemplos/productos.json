@@ -5,7 +5,7 @@
     "precio": 249.9,
     "sku": "OLLA-001",
     "inventario": 18,
-    "categoria": "OllasYSartenes",
+    "categoria": "Ollas y sartenes",
     "imagen": "olla-001.webp"
   },
   {
@@ -14,7 +14,7 @@
     "precio": 139.5,
     "sku": "SARTEN-001",
     "inventario": 26,
-    "categoria": "OllasYSartenes",
+    "categoria": "Ollas y sartenes",
     "imagen": "sarten-001.webp"
   },
   {
@@ -23,7 +23,7 @@
     "precio": 689,
     "sku": "BATERIA-001",
     "inventario": 12,
-    "categoria": "OllasYSartenes",
+    "categoria": "Ollas y sartenes",
     "imagen": "bateria-001.webp"
   },
   {
@@ -50,7 +50,7 @@
     "precio": 379,
     "sku": "LICUADORA-001",
     "inventario": 14,
-    "categoria": "Electrodomesticos",
+    "categoria": "Electrodomésticos",
     "imagen": "licuadora-001.webp"
   },
   {
@@ -59,7 +59,7 @@
     "precio": 315,
     "sku": "CAFETERA-001",
     "inventario": 10,
-    "categoria": "Electrodomesticos",
+    "categoria": "Electrodomésticos",
     "imagen": "cafetera-001.webp"
   },
   {
@@ -68,7 +68,7 @@
     "precio": 429,
     "sku": "VAJILLA-001",
     "inventario": 20,
-    "categoria": "MesaYVajilla",
+    "categoria": "Mesa y vajilla",
     "imagen": "vajilla-001.webp"
   },
   {
@@ -77,7 +77,7 @@
     "precio": 119,
     "sku": "VASOS-001",
     "inventario": 38,
-    "categoria": "MesaYVajilla",
+    "categoria": "Mesa y vajilla",
     "imagen": "vasos-001.webp"
   },
   {
@@ -95,7 +95,7 @@
     "precio": 229,
     "sku": "TOSTADORA-001",
     "inventario": 5,
-    "categoria": "Electrodomesticos",
+    "categoria": "Electrodomésticos",
     "imagen": "tostadora-001.webp"
   },
   {
@@ -104,6 +104,6 @@
     "precio": 165,
     "sku": "CUBIERTOS-001",
     "inventario": 22,
-    "categoria": "MesaYVajilla"
+    "categoria": "Mesa y vajilla"
   }
 ]
