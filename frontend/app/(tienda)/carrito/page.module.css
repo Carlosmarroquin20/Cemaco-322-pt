@@ -1,0 +1,154 @@
+.titulo {
+  margin: 8px 0 20px;
+  font-size: 28px;
+}
+
+.aviso,
+.cargando {
+  margin: 0 0 16px;
+}
+
+.vacio {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+  padding: 40px 20px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  text-align: center;
+}
+
+.vacio p {
+  margin: 0;
+}
+
+.botonSecundario {
+  padding: 10px 24px;
+  border-radius: 999px;
+  color: var(--fondo);
+  background: var(--azul);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.contenido {
+  display: grid;
+  gap: 24px;
+}
+
+.lineas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* En el celular: foto y datos arriba; cantidad, subtotal y quitar abajo. */
+.linea {
+  display: grid;
+  grid-template-columns: 80px 1fr auto;
+  gap: 8px 14px;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--borde);
+}
+
+.imagen {
+  grid-row: span 2;
+  object-fit: contain;
+}
+
+.datos {
+  display: flex;
+  grid-column: span 2;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.nombre {
+  color: var(--texto);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.precio {
+  color: var(--texto-suave);
+  font-size: 14px;
+}
+
+.cantidad {
+  width: 72px;
+  min-height: 44px;
+}
+
+.subtotal {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.quitar {
+  grid-column: 2 / -1;
+  justify-self: start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  color: var(--azul);
+  background: transparent;
+  text-decoration: underline;
+}
+
+.quitar:hover {
+  background: transparent;
+}
+
+.resumen {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-self: start;
+  padding: 20px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+}
+
+.total {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 18px;
+}
+
+.continuar {
+  min-height: 44px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.avisoPago {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 13px;
+}
+
+@media (min-width: 900px) {
+  .contenido {
+    grid-template-columns: 1fr 320px;
+  }
+
+  .linea {
+    grid-template-columns: 80px 1fr auto auto auto;
+  }
+
+  .imagen {
+    grid-row: auto;
+  }
+
+  .datos {
+    grid-column: auto;
+  }
+
+  .quitar {
+    grid-column: auto;
+  }
+}
