@@ -1,18 +1,30 @@
 import Link from "next/link";
 import { BotonSalir } from "./boton-salir";
 import estilos from "./encabezado.module.css";
+import { IconoUsuarioPanel } from "./iconos-panel";
 import type { Sesion } from "./sesion";
 
 export function Encabezado({ sesion }: { sesion: Sesion }) {
   return (
     <header className={estilos.encabezado}>
-      <Link href="/panel" className={estilos.titulo}>
-        Cemaco 322 <span>Panel</span>
-      </Link>
-      <p>
-        {sesion.correo} ({sesion.rol})
-      </p>
-      <BotonSalir />
+      <div className={estilos.interior}>
+        <div className={estilos.marca}>
+          <Link href="/panel" className={estilos.logo}>
+            CEMACO
+          </Link>
+          <span className={estilos.insignia}>Panel 322</span>
+        </div>
+
+        <div className={estilos.cuenta}>
+          <p className={estilos.usuario}>
+            <IconoUsuarioPanel className={estilos.iconoUsuario} />
+            <span>
+              {sesion.correo} ({sesion.rol})
+            </span>
+          </p>
+          <BotonSalir />
+        </div>
+      </div>
     </header>
   );
 }

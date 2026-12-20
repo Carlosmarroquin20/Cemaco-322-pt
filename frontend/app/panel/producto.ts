@@ -14,6 +14,13 @@ export type Producto = {
   version: number;
 };
 
+export type ResumenDeProductos = {
+  total: number;
+  publicados: number;
+  stockBajo: number;
+  sinImagen: number;
+};
+
 export function describirPublicacion({ visibleEnTienda, inventarioBajo, imagenes }: Producto) {
   if (visibleEnTienda) return "Publicado";
   const motivos = [inventarioBajo && "stock bajo", imagenes.length === 0 && "sin imagen"];

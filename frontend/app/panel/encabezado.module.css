@@ -1,37 +1,86 @@
 .encabezado {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  align-items: center;
-  padding: 14px 24px;
   color: var(--fondo);
   background: var(--azul);
+  box-shadow: var(--sombra);
 }
 
-.encabezado p {
+.interior {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1248px;
+  min-height: 64px;
+  margin: 0 auto;
+  padding: 12px 20px;
+}
+
+.marca {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.logo {
+  padding: 4px 0 4px 38px;
+  color: var(--fondo);
+  background: url("../icon.png") left center / 30px no-repeat;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  line-height: 1.1;
+  text-decoration: none;
+}
+
+.insignia {
+  padding: 4px 12px;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 14%);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.cuenta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+}
+
+.usuario {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
   margin: 0;
+  color: rgb(255 255 255 / 92%);
   font-size: 14px;
   overflow-wrap: anywhere;
 }
 
+.iconoUsuario {
+  flex-shrink: 0;
+  color: var(--fondo);
+}
+
 .encabezado button {
-  padding: 6px 14px;
+  padding: 6px 18px;
+  border: 1px solid rgb(255 255 255 / 70%);
+  border-radius: 999px;
+  color: var(--fondo);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.encabezado button:hover {
   border-color: var(--fondo);
-  font-size: 14px;
+  background: rgb(255 255 255 / 14%);
 }
 
 .encabezado [role="alert"] {
   color: var(--fondo);
-}
-
-.titulo {
-  margin-right: auto;
-  color: var(--fondo);
-  font-size: 20px;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.titulo span {
-  color: var(--verde);
 }

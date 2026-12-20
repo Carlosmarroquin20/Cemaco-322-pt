@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import Page from "./page";
+import type { ResumenDeProductos } from "./producto";
 import { publicado } from "./producto-de-prueba";
 
 const consultar = vi.hoisted(() => vi.fn());
@@ -12,10 +13,19 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-function responder(productos: object) {
-  consultar.mockImplementation(async (ruta: string) =>
-    ruta === "/sesion" ? { correo: "admin@prueba.test", rol: "Administrador" } : productos,
-  );
+const resumenPorDefecto: ResumenDeProductos = {
+  total: 20,
+  publicados: 12,
+  stockBajo: 5,
+  sinImagen: 3,
+};
+
+function responder(productos: object, resumen: ResumenDeProductos = resumenPorDefecto) {
+  consultar.mockImplementation(async (ruta: string) => {
+    if (ruta === "/sesion") return { correo: "admin@prueba.test", rol: "Administrador" };
+    if (ruta === "/productos/resumen") return resumen;
+    return productos;
+  });
 }
 
 const abrir = (consulta: Record<string, string> = {}) =>
@@ -50,7 +60,15 @@ test("busca lo escrito, lo conserva en el campo y no lo pierde al cambiar de pá
 });
 
 test("distingue no encontrar nada de no tener productos", async () => {
-  responder({ elementos: [], numero: 1, total: 0, paginas: 0 });
+  responder(
+    { elementos: [], numero: 1, total: 0, paginas: 0 },
+    {
+      total: 0,
+      publicados: 0,
+      stockBajo: 0,
+      sinImagen: 0,
+    },
+  );
 
   render(await abrir({ buscar: "olla" }));
   expect(screen.getByText("Ningún producto coincide con «olla».")).toBeDefined();
@@ -59,4 +77,26 @@ test("distingue no encontrar nada de no tener productos", async () => {
   render(await abrir());
   expect(screen.getByText("Todavía no hay productos.")).toBeDefined();
   expect(screen.queryByRole("link", { name: "Ver todos" })).toBeNull();
+});
+
+test("muestra las cifras de resumen y conserva el filtro junto con la búsqueda y paginación", async () => {
+  responder(
+    { elementos: [publicado], numero: 1, total: 25, paginas: 2 },
+    { total: 20, publicados: 12, stockBajo: 5, sinImagen: 3 },
+  );
+
+  render(await abrir({ buscar: "sarten", filtro: "stockBajo" }));
+
+  expect(consultar).toHaveBeenCalledWith("/productos/resumen");
+  expect(consultar).toHaveBeenCalledWith("/productos?buscar=sarten&filtro=stockBajo&pagina=1");
+  expect(screen.getByRole("region", { name: "Resumen del catálogo" }).textContent).toContain("12");
+  expect(screen.getByRole("link", { name: "Stock bajo" }).getAttribute("aria-current")).toBe(
+    "page",
+  );
+  expect(screen.getByRole("link", { name: "Publicados" }).getAttribute("href")).toBe(
+    "/panel?buscar=sarten&filtro=publicados",
+  );
+  expect(screen.getByRole("link", { name: "Siguiente" }).getAttribute("href")).toBe(
+    "?buscar=sarten&filtro=stockBajo&pagina=2",
+  );
 });

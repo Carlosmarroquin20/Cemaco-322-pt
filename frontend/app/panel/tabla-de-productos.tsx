@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CATEGORIAS } from "../categorias";
 import { formatearPrecio } from "../precio";
 import { BotonEliminar } from "./boton-eliminar";
+import { IconoLapiz, IconoSinImagen } from "./iconos-panel";
 import { ImagenDeProducto } from "./imagen-de-producto";
 import { describirPublicacion, type Producto } from "./producto";
 import estilos from "./tabla-de-productos.module.css";
@@ -18,55 +19,84 @@ export function TablaDeProductos({ productos, puedeEliminar }: Props) {
             <th scope="col">Producto</th>
             <th scope="col">Precio</th>
             <th scope="col">Inventario</th>
-            <th scope="col">Tienda</th>
+            <th scope="col">Estado en tienda</th>
             <th scope="col">Acciones</th>
           </tr>
         </thead>
         <tbody>
-          {productos.map((producto) => (
-            <tr key={producto.id}>
-              <td>
-                {producto.imagenes[0] ? (
-                  <ImagenDeProducto
-                    producto={producto.id}
-                    imagen={producto.imagenes[0]}
-                    alt=""
-                    lado={64}
-                  />
-                ) : (
-                  <span className={estilos.sinImagen}>Sin imagen</span>
-                )}
-              </td>
-              <td>
-                {/* Sin esto, el navegador pediría por adelantado la página de cada producto de la lista. */}
-                <Link href={`/panel/productos/${producto.id}`} prefetch={false}>
-                  {producto.nombre}
-                </Link>
-                <span className={estilos.sku}>
-                  {producto.sku} · {CATEGORIAS[producto.categoria]}
-                </span>
-              </td>
-              <td>{formatearPrecio(producto.precio)}</td>
-              <td data-titulo="Inventario">
-                {producto.inventario}{" "}
-                {producto.inventarioBajo && <span className={estilos.stockBajo}>Stock bajo</span>}
-              </td>
-              <td>{describirPublicacion(producto)}</td>
-              <td>
-                <div className={estilos.acciones}>
+          {productos.map((producto) => {
+            const estadoClase = producto.visibleEnTienda
+              ? estilos.estadoPublicado
+              : producto.inventarioBajo
+                ? estilos.estadoAlerta
+                : estilos.estadoNeutro;
+
+            return (
+              <tr key={producto.id}>
+                <td>
+                  {producto.imagenes[0] ? (
+                    <span className={estilos.marcoImagen}>
+                      <ImagenDeProducto
+                        producto={producto.id}
+                        imagen={producto.imagenes[0]}
+                        alt=""
+                        lado={52}
+                      />
+                    </span>
+                  ) : (
+                    <span className={estilos.sinImagen}>
+                      <IconoSinImagen className={estilos.iconoSinImagen} />
+                      <span>Sin imagen</span>
+                    </span>
+                  )}
+                </td>
+                <td>
+                  {/* Sin esto, el navegador pediría por adelantado la página de cada producto de la lista. */}
                   <Link
                     href={`/panel/productos/${producto.id}`}
                     prefetch={false}
-                    aria-label={`Editar ${producto.nombre}`}
-                    className={estilos.editar}
+                    className={estilos.nombreProducto}
                   >
-                    Editar
+                    {producto.nombre}
                   </Link>
-                  {puedeEliminar && <BotonEliminar id={producto.id} nombre={producto.nombre} />}
-                </div>
-              </td>
-            </tr>
-          ))}
+                  <span className={estilos.sku}>
+                    {producto.sku} · {CATEGORIAS[producto.categoria]}
+                  </span>
+                </td>
+                <td className={estilos.precio}>{formatearPrecio(producto.precio)}</td>
+                <td data-titulo="Inventario">
+                  <span className={estilos.inventario}>
+                    <span className={estilos.cantidad}>{producto.inventario}</span>
+                    {producto.inventarioBajo && (
+                      <span className={estilos.stockBajo}>Stock bajo</span>
+                    )}
+                  </span>
+                </td>
+                <td>
+                  <span className={estadoClase}>
+                    {producto.visibleEnTienda && (
+                      <span className={estilos.puntoEstado} aria-hidden="true" />
+                    )}
+                    {describirPublicacion(producto)}
+                  </span>
+                </td>
+                <td>
+                  <div className={estilos.acciones}>
+                    <Link
+                      href={`/panel/productos/${producto.id}`}
+                      prefetch={false}
+                      aria-label={`Editar ${producto.nombre}`}
+                      className={estilos.editar}
+                    >
+                      <IconoLapiz className={estilos.iconoLapiz} />
+                      <span>Editar</span>
+                    </Link>
+                    {puedeEliminar && <BotonEliminar id={producto.id} nombre={producto.nombre} />}
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>

@@ -1,17 +1,25 @@
 .peligro {
-  border-color: var(--rojo);
+  padding: 6px 12px;
+  border-color: #f0bcc5;
+  border-radius: 8px;
   color: var(--rojo);
   background: var(--fondo);
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .peligro:hover {
+  border-color: var(--rojo);
   color: var(--fondo);
   background: var(--rojo);
 }
 
 .secundario {
+  padding: 8px 18px;
+  border-radius: 999px;
   color: var(--azul);
   background: var(--fondo);
+  font-size: 14px;
 }
 
 .secundario:hover {
@@ -23,6 +31,7 @@
   padding: 24px;
   border: 0;
   border-radius: var(--radio-tarjeta);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 22%);
   overflow-wrap: anywhere;
 }
 
@@ -33,6 +42,12 @@
 .dialogo h2 {
   margin: 0 0 8px;
   font-size: 20px;
+}
+
+.dialogo .peligro {
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 14px;
 }
 
 .acciones {

@@ -1,12 +1,67 @@
+.contenedor {
+  flex: 1 1 280px;
+}
+
 .buscador {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 12px;
+  gap: 8px;
   align-items: center;
-  margin-bottom: 24px;
 }
 
-.buscador input {
+.cajaEntrada {
+  position: relative;
+  display: flex;
   flex: 1 1 220px;
-  max-width: 420px;
+  align-items: center;
+  max-width: 340px;
+}
+
+.iconoLupa {
+  position: absolute;
+  left: 12px;
+  color: var(--texto-suave);
+  pointer-events: none;
+}
+
+.entrada {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px 8px 36px;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  color: var(--texto);
+  background: var(--fondo);
+  font-size: 14px;
+}
+
+.entrada:focus {
+  border-color: var(--azul);
+}
+
+.botonBuscar {
+  padding: 8px 16px;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  color: var(--azul);
+  background: var(--fondo-suave);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.botonBuscar:hover {
+  border-color: var(--azul);
+  color: var(--azul-oscuro);
+  background: #e8ecff;
+}
+
+.limpiar {
+  color: var(--azul);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.limpiar:hover {
+  text-decoration: underline;
 }
