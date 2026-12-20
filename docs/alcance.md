@@ -58,6 +58,8 @@ justifica.
 
 ### Productos
 1. SKU único. Precio en quetzales, decimal y mayor que cero. Inventario entero y nunca negativo.
+   Cada producto tiene una categoría de una lista fija (E): Ollas y sartenes, Electrodomésticos, Mesa y
+   vajilla, o Utensilios.
 2. La regla de inventario mayor a 5 se aplica en el backend: listado, búsqueda, detalle por URL,
    productos similares y asistente. La API pública no devuelve la cantidad exacta. El panel sí muestra los
    productos con 5 o menos, con un aviso de stock bajo.
@@ -125,12 +127,16 @@ reclamos (E).
 | 3 | Pantallas del panel | O |
 | 4 | Vista pública: header, footer, inicio y listado | O |
 | 5 | Primer despliegue | E |
-| 6 | Detalle y páginas de servicio | E |
+| 6 | Categoría, detalle, similares y filtro | E |
 | 7 | Buscador | E |
-| 8 | Carrito, cuentas, pago y pedidos | E |
+| 8 | Carrito sin cuenta | E |
 | 9 | Asistente | E |
-| 10 | Historial, reclamos y MCP de solo lectura | E |
-| 11 | Revisión final y `SECURITY.md` | O |
+| 10 | Cuentas, pago, pedidos y páginas de servicio | E |
+| 11 | Historial, reclamos y MCP de solo lectura | E |
+| 12 | Revisión final y `SECURITY.md` | O |
+
+El despliegue no bloquea a las demás fases y se puede hacer en otro momento. El asistente va después del
+carrito, porque propone agregar productos en él.
 
 Al terminar la fase 4 se cumplen todas las funciones obligatorias. Durante el desarrollo, cada
 medida de seguridad se anota en `docs/notas-seguridad.md`; de ahí sale `SECURITY.md`.
