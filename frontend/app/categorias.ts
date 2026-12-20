@@ -7,3 +7,5 @@ export const CATEGORIAS = {
 } as const;
 
 export type Categoria = keyof typeof CATEGORIAS;
+
+export const esCategoria = (texto: string): texto is Categoria => Object.hasOwn(CATEGORIAS, texto);

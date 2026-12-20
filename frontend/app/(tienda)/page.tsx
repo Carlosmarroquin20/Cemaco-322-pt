@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CarruselPortada } from "./carrusel-portada";
+import { listarProductos } from "./consultar-productos";
 import { SITIO_CEMACO } from "./enlaces-de-cemaco";
 import {
   IconoAutoservicio,
@@ -10,7 +11,6 @@ import {
   IconoTarjetaPago,
 } from "./ilustraciones-inicio";
 import { ListaDeProductos } from "./lista-de-productos";
-import { listarProductos } from "./listar-productos";
 import estilos from "./page.module.css";
 import comunes from "./tienda.module.css";
 

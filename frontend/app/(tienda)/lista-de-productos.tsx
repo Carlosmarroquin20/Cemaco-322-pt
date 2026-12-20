@@ -1,5 +1,5 @@
+import type { ProductoDeTienda } from "./consultar-productos";
 import estilos from "./lista-de-productos.module.css";
-import type { ProductoDeTienda } from "./listar-productos";
 import { TarjetaDeProducto } from "./tarjeta-de-producto";
 
 export function ListaDeProductos({ productos }: { productos: ProductoDeTienda[] }) {

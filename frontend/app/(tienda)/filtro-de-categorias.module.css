@@ -1,0 +1,24 @@
+.filtro {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.filtro a {
+  padding: 8px 16px;
+  border: 1px solid var(--azul);
+  border-radius: 999px;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.filtro a:hover {
+  background: var(--fondo-suave);
+}
+
+.filtro a[aria-current] {
+  color: var(--fondo);
+  background: var(--azul);
+  font-weight: 700;
+}

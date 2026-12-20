@@ -3,13 +3,23 @@ import estilos from "./paginacion.module.css";
 
 export type Pagina<T> = { elementos: T[]; numero: number; total: number; paginas: number };
 
-export function Paginacion({ numero, paginas }: { numero: number; paginas: number }) {
+type Props = {
+  numero: number;
+  paginas: number;
+  /** Lo demás que lleva la dirección, como el filtro, para no perderlo al cambiar de página. */
+  consulta?: Record<string, string>;
+};
+
+export function Paginacion({ numero, paginas, consulta }: Props) {
   if (paginas <= 1) return null;
+
+  const irA = (pagina: number) =>
+    `?${new URLSearchParams({ ...consulta, pagina: String(pagina) })}`;
 
   return (
     <nav aria-label="Páginas" className={estilos.paginacion}>
       {numero > 1 && (
-        <Link href={`?pagina=${numero - 1}`} className={estilos.boton}>
+        <Link href={irA(numero - 1)} className={estilos.boton}>
           <svg
             viewBox="0 0 16 16"
             width="14"
@@ -33,7 +43,7 @@ export function Paginacion({ numero, paginas }: { numero: number; paginas: numbe
         Página {numero} de {paginas}
       </span>
       {numero < paginas && (
-        <Link href={`?pagina=${numero + 1}`} className={estilos.boton}>
+        <Link href={irA(numero + 1)} className={estilos.boton}>
           Siguiente
           <svg
             viewBox="0 0 16 16"

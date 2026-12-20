@@ -23,6 +23,12 @@ test.each([
   expect(leerEnlaces()).toEqual(enlaces);
 });
 
+test("al cambiar de página conserva el filtro", () => {
+  render(<Paginacion numero={1} paginas={2} consulta={{ categoria: "Utensilios" }} />);
+
+  expect(leerEnlaces()).toEqual([["Siguiente", "?categoria=Utensilios&pagina=2"]]);
+});
+
 test("no aparece si todo cabe en una página", () => {
   const { container } = render(<Paginacion numero={1} paginas={1} />);
 

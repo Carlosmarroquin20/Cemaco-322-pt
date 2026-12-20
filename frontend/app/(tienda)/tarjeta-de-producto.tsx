@@ -1,5 +1,5 @@
 import { formatearPrecio } from "../precio";
-import type { ProductoDeTienda } from "./listar-productos";
+import type { ProductoDeTienda } from "./consultar-productos";
 import estilos from "./tarjeta-de-producto.module.css";
 
 export function TarjetaDeProducto({ producto }: { producto: ProductoDeTienda }) {

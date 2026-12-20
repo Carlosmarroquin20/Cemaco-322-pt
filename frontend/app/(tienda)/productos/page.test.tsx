@@ -52,6 +52,30 @@ test("consulta la API sin enviar cookies y sin que la dirección altere la consu
   });
 });
 
+test("filtra por categoría, marca cuál es y no la pierde al cambiar de página", async () => {
+  const producto = { id: "7", nombre: "Olla", precio: 90, imagen: "a" };
+  const fetch = responder({ elementos: [producto], numero: 1, total: 30, paginas: 2 });
+
+  render(await abrir({ categoria: "OllasYSartenes" }));
+
+  expect(fetch.mock.calls[0]?.[0]).toBe(
+    "http://api/api/productos?pagina=1&categoria=OllasYSartenes",
+  );
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Ollas y sartenes");
+  const filtro = within(screen.getByRole("navigation", { name: "Categorías" }));
+  expect(filtro.getByRole("link", { current: "page" }).textContent).toBe("Ollas y sartenes");
+  expect(screen.getByRole("link", { name: "Siguiente" }).getAttribute("href")).toBe(
+    "?categoria=OllasYSartenes&pagina=2",
+  );
+});
+
+test.each(["Jardin", "", "1", "toString"])("la categoría «%s» no existe", async (categoria) => {
+  const fetch = responder(vacia);
+
+  await expect(abrir({ categoria })).rejects.toThrow("no existe");
+  expect(fetch).not.toHaveBeenCalled();
+});
+
 test("sin productos lo dice en vez de quedar en blanco", async () => {
   responder(vacia);
 
