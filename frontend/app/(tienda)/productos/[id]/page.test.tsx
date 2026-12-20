@@ -78,6 +78,32 @@ test("al elegir una miniatura cambia la foto principal", async () => {
   expect(segunda.getAttribute("aria-pressed")).toBe("true");
 });
 
+test("al mover el puntero sobre la foto principal actualiza la zona de zoom", async () => {
+  responder(olla);
+  render(await Page(propiedades()));
+
+  const marco = screen.getByRole("figure");
+  vi.spyOn(marco, "getBoundingClientRect").mockReturnValue({
+    left: 0,
+    top: 0,
+    width: 500,
+    height: 500,
+    right: 500,
+    bottom: 500,
+    x: 0,
+    y: 0,
+    toJSON: () => ({}),
+  });
+
+  fireEvent.mouseMove(marco, { clientX: 450, clientY: 50 });
+  expect(marco.getAttribute("data-zx")).toBe("18");
+  expect(marco.getAttribute("data-zy")).toBe("2");
+
+  fireEvent.mouseLeave(marco);
+  expect(marco.getAttribute("data-zx")).toBeNull();
+  expect(marco.getAttribute("data-zy")).toBeNull();
+});
+
 test("con una sola foto y sin similares no deja partes vacías", async () => {
   responder({ ...olla, imagenes: ["a"], similares: [] });
   render(await Page(propiedades()));

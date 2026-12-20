@@ -7,15 +7,184 @@
 }
 
 .marcoPrincipal {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
+  margin: 0;
   aspect-ratio: 1;
   padding: 12px;
   border: 1px solid #eceef4;
   border-radius: var(--radio-tarjeta);
   background: var(--fondo);
+  overflow: hidden;
+}
+
+/* Malla 21x21 con translate3d en GPU: evita tirones y no usa estilos en línea (bloqueados por la CSP). */
+.marcoPrincipal[data-zx="0"] {
+  --tx: 40%;
+}
+.marcoPrincipal[data-zx="1"] {
+  --tx: 36%;
+}
+.marcoPrincipal[data-zx="2"] {
+  --tx: 32%;
+}
+.marcoPrincipal[data-zx="3"] {
+  --tx: 28%;
+}
+.marcoPrincipal[data-zx="4"] {
+  --tx: 24%;
+}
+.marcoPrincipal[data-zx="5"] {
+  --tx: 20%;
+}
+.marcoPrincipal[data-zx="6"] {
+  --tx: 16%;
+}
+.marcoPrincipal[data-zx="7"] {
+  --tx: 12%;
+}
+.marcoPrincipal[data-zx="8"] {
+  --tx: 8%;
+}
+.marcoPrincipal[data-zx="9"] {
+  --tx: 4%;
+}
+.marcoPrincipal[data-zx="10"] {
+  --tx: 0%;
+}
+.marcoPrincipal[data-zx="11"] {
+  --tx: -4%;
+}
+.marcoPrincipal[data-zx="12"] {
+  --tx: -8%;
+}
+.marcoPrincipal[data-zx="13"] {
+  --tx: -12%;
+}
+.marcoPrincipal[data-zx="14"] {
+  --tx: -16%;
+}
+.marcoPrincipal[data-zx="15"] {
+  --tx: -20%;
+}
+.marcoPrincipal[data-zx="16"] {
+  --tx: -24%;
+}
+.marcoPrincipal[data-zx="17"] {
+  --tx: -28%;
+}
+.marcoPrincipal[data-zx="18"] {
+  --tx: -32%;
+}
+.marcoPrincipal[data-zx="19"] {
+  --tx: -36%;
+}
+.marcoPrincipal[data-zx="20"] {
+  --tx: -40%;
+}
+
+.marcoPrincipal[data-zy="0"] {
+  --ty: 40%;
+}
+.marcoPrincipal[data-zy="1"] {
+  --ty: 36%;
+}
+.marcoPrincipal[data-zy="2"] {
+  --ty: 32%;
+}
+.marcoPrincipal[data-zy="3"] {
+  --ty: 28%;
+}
+.marcoPrincipal[data-zy="4"] {
+  --ty: 24%;
+}
+.marcoPrincipal[data-zy="5"] {
+  --ty: 20%;
+}
+.marcoPrincipal[data-zy="6"] {
+  --ty: 16%;
+}
+.marcoPrincipal[data-zy="7"] {
+  --ty: 12%;
+}
+.marcoPrincipal[data-zy="8"] {
+  --ty: 8%;
+}
+.marcoPrincipal[data-zy="9"] {
+  --ty: 4%;
+}
+.marcoPrincipal[data-zy="10"] {
+  --ty: 0%;
+}
+.marcoPrincipal[data-zy="11"] {
+  --ty: -4%;
+}
+.marcoPrincipal[data-zy="12"] {
+  --ty: -8%;
+}
+.marcoPrincipal[data-zy="13"] {
+  --ty: -12%;
+}
+.marcoPrincipal[data-zy="14"] {
+  --ty: -16%;
+}
+.marcoPrincipal[data-zy="15"] {
+  --ty: -20%;
+}
+.marcoPrincipal[data-zy="16"] {
+  --ty: -24%;
+}
+.marcoPrincipal[data-zy="17"] {
+  --ty: -28%;
+}
+.marcoPrincipal[data-zy="18"] {
+  --ty: -32%;
+}
+.marcoPrincipal[data-zy="19"] {
+  --ty: -36%;
+}
+.marcoPrincipal[data-zy="20"] {
+  --ty: -40%;
+}
+
+.diapositiva,
+.deslizarSiguiente,
+.deslizarAnterior {
+  width: 100%;
+  height: 100%;
+}
+
+.deslizarSiguiente {
+  animation: entrarDesdeDerecha 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.deslizarAnterior {
+  animation: entrarDesdeIzquierda 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes entrarDesdeDerecha {
+  from {
+    opacity: 0.35;
+    transform: translate3d(34px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes entrarDesdeIzquierda {
+  from {
+    opacity: 0.35;
+    transform: translate3d(-34px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 .principal {
@@ -23,6 +192,31 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+  transform: translate3d(0, 0, 0) scale(1);
+  transform-origin: center center;
+  transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .marcoPrincipal {
+    cursor: zoom-in;
+  }
+
+  .marcoPrincipal:hover .principal {
+    transform: translate3d(var(--tx, 0%), var(--ty, 0%), 0) scale(1.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deslizarSiguiente,
+  .deslizarAnterior {
+    animation: none;
+  }
+
+  .principal {
+    transition: none;
+  }
 }
 
 .miniaturas {
