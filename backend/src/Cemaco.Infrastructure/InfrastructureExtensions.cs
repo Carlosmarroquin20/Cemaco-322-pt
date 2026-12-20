@@ -1,3 +1,4 @@
+using Cemaco.Application.Carrito;
 using Cemaco.Application.Categorias;
 using Cemaco.Application.Productos;
 using Cemaco.Infrastructure.Categorias;
@@ -43,6 +44,7 @@ public static class InfrastructureExtensions
 
         services.AddScoped<IProductoRepository, ProductoRepository>();
         services.AddScoped<ProductoService>();
+        services.AddScoped<CarritoService>();
         services.AddScoped<ICategoriaRepository, CategoriaRepository>();
         services.AddScoped<CategoriaService>();
 

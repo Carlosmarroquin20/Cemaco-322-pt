@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Cemaco.Application;
+using Cemaco.Application.Carrito;
 using Cemaco.Application.Productos;
 using Cemaco.Domain;
 using Cemaco.Infrastructure;
@@ -278,6 +279,98 @@ public class TiendaTests(ApiConBase api)
                 return todos;
             }
         }
+    }
+
+    [Fact]
+    public async Task El_carrito_usa_el_precio_actual_sin_revelar_el_inventario()
+    {
+        var producto = await CrearProductoAsync(precio: 100.50m);
+
+        var carrito = await RevisarCarritoAsync(new LineaDeCarrito(producto.Id, 3));
+
+        var linea = Assert.Single(carrito.GetProperty("lineas").EnumerateArray());
+        Assert.Equal(
+            ["productoId", "nombre", "precio", "imagen", "cantidad", "subtotal"],
+            linea.EnumerateObject().Select(campo => campo.Name));
+        Assert.Equal(producto.Imagenes[0], linea.GetProperty("imagen").GetGuid());
+        Assert.Equal(301.50m, linea.GetProperty("subtotal").GetDecimal());
+        Assert.Equal(301.50m, carrito.GetProperty("total").GetDecimal());
+    }
+
+    [Fact]
+    public async Task El_carrito_separa_lo_que_ya_no_se_vende_sin_dar_su_nombre()
+    {
+        var visible = await CrearProductoAsync(precio: 10m);
+        var conCinco = await CrearProductoAsync(inventario: 5);
+        var sinImagen = await CrearProductoAsync(conImagen: false);
+        var eliminado = await CrearProductoAsync(eliminado: true);
+        var inexistente = Guid.NewGuid();
+
+        var carrito = await RevisarCarritoAsync(
+            new(conCinco.Id, 1), new(visible.Id, 2), new(sinImagen.Id, 1), new(eliminado.Id, 1), new(inexistente, 1));
+
+        Assert.Equal(
+            [visible.Id],
+            carrito.GetProperty("lineas").EnumerateArray().Select(linea => linea.GetProperty("productoId").GetGuid()));
+        Assert.Equal(
+            [conCinco.Id, sinImagen.Id, eliminado.Id, inexistente],
+            carrito.GetProperty("noDisponibles").EnumerateArray().Select(id => id.GetGuid()));
+        Assert.Equal(20m, carrito.GetProperty("total").GetDecimal());
+    }
+
+    [Fact]
+    public async Task El_carrito_cuenta_una_sola_vez_un_producto_repetido()
+    {
+        var producto = await CrearProductoAsync(precio: 10m);
+
+        var carrito = await RevisarCarritoAsync(new(producto.Id, 2), new(producto.Id, 5));
+
+        Assert.Equal(2, Assert.Single(carrito.GetProperty("lineas").EnumerateArray()).GetProperty("cantidad").GetInt32());
+        Assert.Equal(20m, carrito.GetProperty("total").GetDecimal());
+    }
+
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(11, 1)]
+    [InlineData(-1, 1)]
+    [InlineData(1, 51)]
+    public async Task El_carrito_rechaza_cantidades_fuera_de_los_limites(int cantidad, int lineas)
+    {
+        var respuesta = await api.CreateClient().PostAsJsonAsync(
+            "/api/carrito",
+            new { lineas = Enumerable.Range(0, lineas).Select(_ => new LineaDeCarrito(Guid.NewGuid(), cantidad)) },
+            Cancelacion);
+
+        Assert.Equal(HttpStatusCode.BadRequest, respuesta.StatusCode);
+    }
+
+    [Fact]
+    public async Task El_carrito_acepta_el_maximo_y_tambien_vacio()
+    {
+        foreach (var lineas in new[] { 50, 0 })
+        {
+            var carrito = await RevisarCarritoAsync(
+                [.. Enumerable.Range(0, lineas).Select(_ => new LineaDeCarrito(Guid.NewGuid(), CarritoService.CantidadMaxima))]);
+
+            Assert.Equal(lineas, carrito.GetProperty("noDisponibles").GetArrayLength());
+            Assert.Equal(0m, carrito.GetProperty("total").GetDecimal());
+        }
+    }
+
+    [Fact]
+    public async Task El_carrito_exige_la_lista()
+    {
+        var respuesta = await api.CreateClient().PostAsJsonAsync("/api/carrito", new { }, Cancelacion);
+
+        Assert.Equal(HttpStatusCode.BadRequest, respuesta.StatusCode);
+    }
+
+    private async Task<JsonElement> RevisarCarritoAsync(params LineaDeCarrito[] lineas)
+    {
+        // Sin cookies ni token: el carrito es de visitantes sin cuenta.
+        var respuesta = await api.CreateClient().PostAsJsonAsync("/api/carrito", new { lineas }, Cancelacion);
+        Assert.Equal(HttpStatusCode.OK, respuesta.StatusCode);
+        return await respuesta.Content.ReadFromJsonAsync<JsonElement>(Cancelacion);
     }
 
     private async Task<Producto> CrearProductoAsync(

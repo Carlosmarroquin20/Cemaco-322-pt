@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Cemaco.Application;
 using Cemaco.Application.Busqueda;
+using Cemaco.Application.Carrito;
 using Cemaco.Application.Categorias;
 using Cemaco.Application.Productos;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -17,7 +18,13 @@ internal static class TiendaEndpoints
         productos.MapGet("/{id:guid}", BuscarAsync);
         productos.MapGet("/{id:guid}/imagenes/{imagenId:guid}", AbrirImagenAsync);
         app.MapGet("/api/categorias", ListarCategoriasAsync).AllowAnonymous();
+        // POST porque la lista va en el cuerpo, pero no guarda nada: por eso no pide sesión ni token CSRF.
+        app.MapPost("/api/carrito", RevisarCarritoAsync).AllowAnonymous();
     }
+
+    private static async Task<Ok<CarritoRevisado>> RevisarCarritoAsync(
+        RevisionDeCarrito revision, CarritoService carrito, CancellationToken cancelacion) =>
+        TypedResults.Ok(await carrito.RevisarAsync(revision, cancelacion));
 
     private static async Task<Ok<Pagina<ProductoDeTienda>>> ListarAsync(
         ProductoService productos,

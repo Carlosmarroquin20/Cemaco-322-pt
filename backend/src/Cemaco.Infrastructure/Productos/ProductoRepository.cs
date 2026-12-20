@@ -49,6 +49,12 @@ internal sealed class ProductoRepository(CemacoDbContext db) : IProductoReposito
         Guid? categoriaId, CancellationToken cancelacion) =>
         await FiltrarVisibles(categoriaId).AsNoTracking().ToListAsync(cancelacion);
 
+    public async Task<IReadOnlyList<Producto>> ListarVisiblesAsync(
+        IReadOnlyCollection<Guid> ids, CancellationToken cancelacion) =>
+        await FiltrarVisibles(categoriaId: null).AsNoTracking()
+            .Where(producto => ids.Contains(producto.Id))
+            .ToListAsync(cancelacion);
+
     public async Task<IReadOnlyList<Producto>> ListarSimilaresAsync(
         Producto producto, int cantidad, CancellationToken cancelacion) =>
         await db.Productos.AsNoTracking()

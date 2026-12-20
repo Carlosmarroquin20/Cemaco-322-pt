@@ -21,6 +21,9 @@ public interface IProductoRepository
     /// <summary>Los otros productos visibles de su categoría, primero los de precio más cercano.</summary>
     Task<IReadOnlyList<Producto>> ListarSimilaresAsync(Producto producto, int cantidad, CancellationToken cancelacion);
 
+    /// <summary>Los que existen y se ven en la tienda; los demás no vienen.</summary>
+    Task<IReadOnlyList<Producto>> ListarVisiblesAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancelacion);
+
     Task<Producto?> BuscarAsync(Guid id, CancellationToken cancelacion);
 
     Task<bool> ExisteSkuAsync(string sku, CancellationToken cancelacion);
