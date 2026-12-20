@@ -1,40 +1,83 @@
 .titulo {
-  margin: 8px 0 20px;
+  margin: 4px 0 24px;
+  color: var(--texto);
   font-size: 28px;
+  font-weight: 800;
 }
 
-.aviso,
+.aviso {
+  margin: 0 0 18px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  color: #255900;
+  background: #edf8d6;
+  font-size: 14px;
+  font-weight: 600;
+}
+
 .cargando {
-  margin: 0 0 16px;
+  margin: 28px 0;
+  color: var(--texto-suave);
 }
 
 .vacio {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   align-items: center;
-  padding: 40px 20px;
-  border: 1px solid var(--borde);
-  border-radius: var(--radio);
+  padding: 48px 24px;
+  border: 1px solid #e2e6f0;
+  border-radius: var(--radio-tarjeta);
+  background: var(--fondo-suave);
   text-align: center;
 }
 
-.vacio p {
+.textoVacio {
   margin: 0;
+  color: var(--texto);
+  font-size: 18px;
+  font-weight: 700;
 }
 
-.botonSecundario {
-  padding: 10px 24px;
+.subtextoVacio {
+  max-width: 420px;
+  margin: 0 0 6px;
+  color: var(--texto-suave);
+  font-size: 14px;
+}
+
+.botonSecundario,
+.botonReintentar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 26px;
   border-radius: 999px;
   color: var(--fondo);
   background: var(--azul);
+  font-size: 14px;
   font-weight: 700;
   text-decoration: none;
 }
 
+.botonSecundario:hover,
+.botonReintentar:hover {
+  background: var(--azul-oscuro);
+}
+
 .contenido {
-  display: grid;
-  gap: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.tabla {
+  width: 100%;
+}
+
+.cabeceraTabla {
+  display: none;
 }
 
 .lineas {
@@ -43,24 +86,46 @@
   list-style: none;
 }
 
-/* En el celular: foto y datos arriba; cantidad, subtotal y quitar abajo. */
+/* En celular: una columna por producto, con foto y nombre arriba y controles abajo. */
 .linea {
   display: grid;
-  grid-template-columns: 80px 1fr auto;
-  gap: 8px 14px;
+  grid-template-columns: auto 1fr auto;
+  gap: 14px 12px;
   align-items: center;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--borde);
+  padding: 20px 0;
+  border-bottom: 1px solid #eceef4;
+}
+
+.producto {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 14px;
+  align-items: center;
+  min-width: 0;
+}
+
+.marcoImagen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 80px;
+  height: 80px;
+  padding: 4px;
+  border: 1px solid #eceef4;
+  border-radius: 10px;
+  background: var(--fondo);
 }
 
 .imagen {
-  grid-row: span 2;
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
 }
 
 .datos {
   display: flex;
-  grid-column: span 2;
   flex-direction: column;
   gap: 4px;
   min-width: 0;
@@ -68,87 +133,285 @@
 
 .nombre {
   color: var(--texto);
+  font-size: 15px;
   font-weight: 700;
+  line-height: 1.35;
+  text-decoration: none;
   overflow-wrap: anywhere;
 }
 
-.precio {
+.nombre:hover {
+  color: var(--azul);
+  text-decoration: underline;
+}
+
+.precioMovil {
   color: var(--texto-suave);
-  font-size: 14px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.precio {
+  display: none;
+  color: #333333;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.celdaCantidad {
+  display: flex;
+  align-items: center;
 }
 
 .cantidad {
   width: 72px;
-  min-height: 44px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid #d4d8e2;
+  border-radius: 8px;
+  color: var(--texto);
+  background: var(--fondo);
+  font-size: 15px;
+}
+
+.cantidad:focus {
+  border-color: var(--azul);
 }
 
 .subtotal {
+  color: var(--texto);
+  font-size: 15px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .quitar {
-  grid-column: 2 / -1;
-  justify-self: start;
-  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border: 0;
-  color: var(--azul);
+  border-radius: 8px;
+  color: #8a8f9e;
   background: transparent;
-  text-decoration: underline;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .quitar:hover {
-  background: transparent;
+  color: var(--rojo);
+  background: #fdecef;
+}
+
+.zonaInferior {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.columnaServicios {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-items: flex-start;
+}
+
+.seguirComprando {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 20px;
+  border: 1px solid #d4d8e2;
+  border-radius: 999px;
+  color: #333333;
+  background: var(--fondo);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.seguirComprando:hover {
+  border-color: var(--azul);
+  color: var(--azul);
+  background: #f1f2ff;
+}
+
+.servicios {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 460px;
+}
+
+.servicio {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 8px 10px;
+  border-radius: 10px;
+  color: var(--texto);
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.servicio:hover {
+  background: var(--fondo-suave);
+}
+
+.iconoServicio {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--azul);
+  background: #f1f2ff;
+}
+
+.textoServicio {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tituloServicio {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--texto);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.iconoExterno {
+  color: var(--azul);
+}
+
+.descripcionServicio {
+  color: var(--texto-suave);
+  font-size: 13px;
+  line-height: 1.4;
 }
 
 .resumen {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  align-self: start;
-  padding: 20px;
-  border: 1px solid var(--borde);
-  border-radius: var(--radio);
+  width: 100%;
+  padding: 24px;
+  border: 1px solid #e6e8ef;
+  border-radius: var(--radio-tarjeta);
+  background: var(--fondo);
+}
+
+.filaSubtotal {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  color: #333333;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
 }
 
 .total {
   display: flex;
   justify-content: space-between;
-  margin: 0;
-  font-size: 18px;
+  align-items: baseline;
+  margin: 0 0 8px;
+  padding-top: 12px;
+  border-top: 1px solid #eceef4;
+  color: var(--texto);
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .continuar {
-  min-height: 44px;
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 24px;
   border-radius: 999px;
+  font-size: 14px;
   font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.continuar:disabled:hover {
+  background: var(--azul);
 }
 
 .avisoPago {
   margin: 0;
   color: var(--texto-suave);
   font-size: 13px;
+  text-align: center;
 }
 
-@media (min-width: 900px) {
-  .contenido {
-    grid-template-columns: 1fr 320px;
+@media (min-width: 860px) {
+  .cabeceraTabla {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 130px 130px 130px 44px;
+    gap: 16px;
+    align-items: center;
+    padding: 12px 16px;
+    border-radius: 8px;
+    color: #222222;
+    background: #f5f6f8;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .colCentrada {
+    text-align: center;
+  }
+
+  .colDerecha {
+    text-align: right;
   }
 
   .linea {
-    grid-template-columns: 80px 1fr auto auto auto;
+    grid-template-columns: minmax(0, 1fr) 130px 130px 130px 44px;
+    gap: 16px;
+    padding: 22px 16px;
   }
 
-  .imagen {
-    grid-row: auto;
-  }
-
-  .datos {
+  .producto {
     grid-column: auto;
   }
 
-  .quitar {
-    grid-column: auto;
+  .precioMovil {
+    display: none;
+  }
+
+  .precio {
+    display: block;
+    text-align: center;
+  }
+
+  .celdaCantidad {
+    justify-content: center;
+  }
+
+  .subtotal {
+    text-align: right;
+  }
+
+  .zonaInferior {
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 40px;
   }
 }
