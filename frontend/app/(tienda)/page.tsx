@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CarruselPortada } from "./carrusel-portada";
+import { SITIO_CEMACO } from "./enlaces-de-cemaco";
 import {
   IconoAutoservicio,
   IconoAyuda,
@@ -14,7 +15,6 @@ import estilos from "./page.module.css";
 import comunes from "./tienda.module.css";
 
 const CANTIDAD_DE_MUESTRA = 5;
-const SITIO_CEMACO = "https://www.cemaco.com";
 
 const ACCESOS_CEMACO = [
   { titulo: "Juguetón", destino: "/jugueton", imagen: "/inicio/cat-jugueton.webp" },

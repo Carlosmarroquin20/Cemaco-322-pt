@@ -1,9 +1,9 @@
 import Link from "next/link";
 import estilos from "./encabezado.module.css";
+import { SITIO_CEMACO } from "./enlaces-de-cemaco";
 import { IconoCarrito, IconoLupa, IconoUsuario } from "./iconos";
 
 const pendiente = "Disponible próximamente";
-const SITIO_CEMACO = "https://www.cemaco.com";
 
 const ENLACES_DE_CEMACO = [
   { texto: "Departamentos", destino: "/", clase: estilos.enlaceMenu },
