@@ -15,6 +15,11 @@ export function Encabezado({ sesion }: { sesion: Sesion }) {
           <span className={estilos.insignia}>Panel 322</span>
         </div>
 
+        <nav aria-label="Secciones del panel" className={estilos.secciones}>
+          <Link href="/panel">Productos</Link>
+          <Link href="/panel/categorias">Categorías</Link>
+        </nav>
+
         <div className={estilos.cuenta}>
           <p className={estilos.usuario}>
             <IconoUsuarioPanel className={estilos.iconoUsuario} />

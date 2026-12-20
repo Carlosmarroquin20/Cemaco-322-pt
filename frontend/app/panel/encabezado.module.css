@@ -44,6 +44,23 @@
   line-height: 1.2;
 }
 
+.secciones {
+  display: flex;
+  flex: 1;
+  gap: 18px;
+}
+
+.secciones a {
+  color: var(--fondo);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.secciones a:hover {
+  text-decoration: underline;
+}
+
 .cuenta {
   display: flex;
   flex-wrap: wrap;

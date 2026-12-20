@@ -1,11 +1,18 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import estilos from "./boton-eliminar.module.css";
 import { enviar, leerProblema } from "./enviar";
 
-export function BotonEliminar({ id, nombre }: { id: string; nombre: string }) {
+type Props = {
+  ruta: string;
+  nombre: string;
+  consecuencia: string;
+};
+
+export function BotonEliminar({ ruta, nombre, consecuencia }: Props) {
+  const id = useId();
   const router = useRouter();
   const dialogo = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState<string>();
@@ -14,7 +21,7 @@ export function BotonEliminar({ id, nombre }: { id: string; nombre: string }) {
   async function eliminar() {
     setEliminando(true);
     setError(undefined);
-    const respuesta = await enviar("DELETE", `/api/panel/productos/${id}`).catch(() => null);
+    const respuesta = await enviar("DELETE", ruta).catch(() => null);
 
     // Un 404 significa que alguien más ya lo eliminó.
     if (respuesta?.ok || respuesta?.status === 404) {
@@ -36,9 +43,9 @@ export function BotonEliminar({ id, nombre }: { id: string; nombre: string }) {
       >
         Eliminar
       </button>
-      <dialog ref={dialogo} className={estilos.dialogo} aria-labelledby={`eliminar-${id}`}>
-        <h2 id={`eliminar-${id}`}>¿Eliminar {nombre}?</h2>
-        <p>Dejará de aparecer en la tienda y en el panel.</p>
+      <dialog ref={dialogo} className={estilos.dialogo} aria-labelledby={id}>
+        <h2 id={id}>¿Eliminar {nombre}?</h2>
+        <p>{consecuencia}</p>
         {error && <p role="alert">{error}</p>}
         <div className={estilos.acciones}>
           <button

@@ -26,7 +26,7 @@ function abrir(respuesta: Response) {
     .mockResolvedValueOnce(Response.json({ token: "token-de-prueba" }))
     .mockResolvedValueOnce(respuesta);
   vi.stubGlobal("fetch", fetch);
-  render(<BotonEliminar id="7" nombre="Sartén" />);
+  render(<BotonEliminar ruta="/api/panel/productos/7" nombre="Sartén" consecuencia="Se irá." />);
   fireEvent.click(screen.getByRole("button", { name: "Eliminar Sartén" }));
   return fetch;
 }

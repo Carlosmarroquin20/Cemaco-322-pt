@@ -1,0 +1,50 @@
+.tarjeta {
+  max-width: 720px;
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid #e4e9f2;
+  border-radius: var(--radio-tarjeta);
+  background: var(--fondo);
+}
+
+.lista {
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-top: 1px solid #e4e9f2;
+}
+
+.formulario {
+  display: flex;
+  flex: 1 1 260px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.formulario input {
+  flex: 1 1 180px;
+}
+
+/* Cada mensaje ocupa su propia línea, debajo del campo y del botón. */
+.estado,
+.error {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 14px;
+}
+
+.estado:empty {
+  display: none;
+}
+
+.error {
+  color: var(--rojo);
+}

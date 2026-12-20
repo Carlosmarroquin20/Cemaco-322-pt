@@ -93,7 +93,13 @@ export function TablaDeProductos({ productos, categorias, puedeEliminar }: Props
                       <IconoLapiz className={estilos.iconoLapiz} />
                       <span>Editar</span>
                     </Link>
-                    {puedeEliminar && <BotonEliminar id={producto.id} nombre={producto.nombre} />}
+                    {puedeEliminar && (
+                      <BotonEliminar
+                        ruta={`/api/panel/productos/${producto.id}`}
+                        nombre={producto.nombre}
+                        consecuencia="Dejará de aparecer en la tienda y en el panel."
+                      />
+                    )}
                   </div>
                 </td>
               </tr>
