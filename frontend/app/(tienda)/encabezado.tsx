@@ -1,12 +1,14 @@
 import Link from "next/link";
 import estilos from "./encabezado.module.css";
-import { SITIO_CEMACO } from "./enlaces-de-cemaco";
+import { EnlacesDeCemaco, SITIO_CEMACO } from "./enlaces-de-cemaco";
 import { IconoCarrito, IconoLupa, IconoUsuario } from "./iconos";
+import { MenuDesplegable } from "./menu-desplegable";
+import menu from "./menu-desplegable.module.css";
+import { DEPARTAMENTOS, SERVICIOS } from "./menus-de-cemaco";
 
 const pendiente = "Disponible próximamente";
 
 const ENLACES_DE_CEMACO = [
-  { texto: "Departamentos", destino: "/", clase: estilos.enlaceMenu },
   { texto: "Lo más nuevo", destino: "/novedades", clase: estilos.pildoraNovedades },
   { texto: "Guía de regalos", destino: "/guiasderegalo", clase: estilos.pildoraRegalos },
   { texto: "Bodas y registros", destino: "/registro-de-regalos", clase: estilos.enlaceMenu },
@@ -63,10 +65,24 @@ export function Encabezado() {
 
       <nav aria-label="Secciones" className={estilos.navegacion}>
         <ul className={estilos.listaMenu}>
-          <li className={estilos.itemConSeparador}>
+          <li>
             <Link href="/productos" className={estilos.enlaceProductos}>
               Productos
             </Link>
+          </li>
+          <li>
+            <MenuDesplegable id="menu-departamentos" titulo="Departamentos">
+              {/* Con <a> la página se carga completa y el menú se cierra; con Link quedaría abierto. */}
+              <a href="/productos" className={menu.propio}>
+                Cocina y mesa
+              </a>
+              <EnlacesDeCemaco enlaces={DEPARTAMENTOS} />
+            </MenuDesplegable>
+          </li>
+          <li className={estilos.itemConSeparador}>
+            <MenuDesplegable id="menu-servicios" titulo="Servicios">
+              <EnlacesDeCemaco enlaces={SERVICIOS} />
+            </MenuDesplegable>
           </li>
           {ENLACES_DE_CEMACO.map(({ texto, destino, clase }) => (
             <li key={texto}>

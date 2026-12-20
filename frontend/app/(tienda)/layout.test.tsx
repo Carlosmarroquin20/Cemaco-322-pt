@@ -12,18 +12,39 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
+// Con hidden, incluye los de un menú cerrado.
 const leerEnlaces = (zona: HTMLElement) =>
   within(zona)
-    .getAllByRole("link")
+    .getAllByRole("link", { hidden: true })
     .map((enlace) => enlace.getAttribute("href"));
 
-test("el logo y Productos se quedan en esta tienda; las demás secciones llevan a cemaco.com", () => {
-  const [productos, ...enlaces] = leerEnlaces(screen.getByRole("navigation"));
+test("el logo, Productos y Cocina y mesa se quedan en esta tienda; lo demás lleva a cemaco.com", () => {
+  const navegacion = screen.getByRole("navigation");
+  const [productos, cocina, ...enlaces] = leerEnlaces(navegacion);
 
   expect(screen.getByRole("link", { name: "CEMACO" }).getAttribute("href")).toBe("/");
   expect(productos).toBe("/productos");
+  expect(cocina).toBe("/productos");
+  expect(
+    within(navegacion).getByRole("link", { name: "Cocina y mesa", hidden: true }),
+  ).toBeDefined();
   expect(enlaces).toContain("https://www.cemaco.com/tiendas");
-  expect(enlaces.every((enlace) => enlace?.startsWith("https://www.cemaco.com/"))).toBe(true);
+  expect(
+    enlaces.every((enlace) => /^https:\/\/(www|empresas)\.cemaco\.com\//.test(enlace ?? "")),
+  ).toBe(true);
+});
+
+// Que se abra y se cierre lo hace el navegador: se comprueba a mano.
+test.each([
+  ["Departamentos", "Muebles", "https://www.cemaco.com/c-muebles"],
+  ["Servicios", "Instalaciones", "https://www.cemaco.com/instalaciones"],
+])("el botón «%s» controla su propio menú", (titulo, texto, destino) => {
+  const boton = screen.getByRole("button", { name: titulo });
+  const panel = document.getElementById(boton.getAttribute("popovertarget") ?? "") as HTMLElement;
+
+  expect(within(panel).getByRole("link", { name: texto, hidden: true }).getAttribute("href")).toBe(
+    destino,
+  );
 });
 
 // Activarlos sin que hagan nada engañaría a quien los use.
@@ -32,7 +53,8 @@ test("lo que todavía no existe se ve, pero no se puede usar", () => {
     "disabled",
     true,
   );
-  for (const boton of screen.getAllByRole("button")) {
+  for (const name of ["Iniciar sesión", "Carrito"]) {
+    const boton = screen.getByRole("button", { name });
     expect(boton).toHaveProperty("disabled", true);
     expect(boton.title).toBe("Disponible próximamente");
   }

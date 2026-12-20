@@ -1,0 +1,58 @@
+.boton {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 5px 0;
+  border: 0;
+  color: #333333;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.boton:hover {
+  color: var(--azul);
+  background: transparent;
+  text-decoration: underline;
+}
+
+/* Se muestra por encima de todo, así que el menú deslizable del celular no lo recorta. */
+.panel {
+  position-area: bottom span-right;
+  position-try-fallbacks: flip-inline;
+  width: 290px;
+  max-width: calc(100vw - 24px);
+  max-height: min(470px, 60vh);
+  margin: 8px 0 0;
+  padding: 10px 0;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--fondo);
+  box-shadow: var(--sombra);
+  font-size: 14px;
+  overflow-y: auto;
+}
+
+.panel ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.panel a {
+  display: block;
+  padding: 9px 18px;
+  color: #333333;
+  text-decoration: none;
+}
+
+.panel a:hover,
+.panel a:focus-visible {
+  color: var(--azul);
+  background: var(--fondo-suave);
+}
+
+.panel .propio {
+  color: var(--azul);
+  font-weight: 700;
+}
