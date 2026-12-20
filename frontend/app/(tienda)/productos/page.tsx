@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Paginacion } from "../../paginacion";
 import { ListaDeProductos } from "../lista-de-productos";
 import { listarProductos } from "../listar-productos";
 import comunes from "../tienda.module.css";
+import estilos from "./page.module.css";
 
 export const metadata: Metadata = { title: "Productos | Cemaco 322 PT" };
 
@@ -13,10 +15,27 @@ export default async function Page({ searchParams }: PageProps<"/productos">) {
   if (numero > 1 && elementos.length === 0) notFound();
 
   return (
-    <main className={comunes.pagina}>
-      <h1>Productos</h1>
+    <main className={`${comunes.pagina} ${estilos.catalogo}`}>
+      <nav aria-label="Ruta de navegación" className={estilos.migas}>
+        <Link href="/">Inicio</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Productos</span>
+      </nav>
+
+      <header className={estilos.cabecera}>
+        <h1>Productos</h1>
+        <p className={estilos.subtitulo}>Artículos de cocina y mesa disponibles en esta tienda.</p>
+      </header>
+
       {elementos.length === 0 ? (
-        <p>Por ahora no hay productos disponibles. Vuelve pronto.</p>
+        <section className={estilos.vacio}>
+          <p className={estilos.textoVacio}>
+            Por ahora no hay productos disponibles. Vuelve pronto.
+          </p>
+          <Link href="/" className={estilos.volverInicio}>
+            Volver al inicio
+          </Link>
+        </section>
       ) : (
         <ListaDeProductos productos={elementos} />
       )}

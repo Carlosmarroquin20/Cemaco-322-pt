@@ -1,4 +1,4 @@
-/* Dos por fila en el celular y hasta cinco en escritorio, como en cemaco.com. */
+/* Dos por fila en celular, tres en tableta y cinco en escritorio, como en cemaco.com. */
 .lista {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -8,9 +8,16 @@
   list-style: none;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 640px) {
   .lista {
-    grid-template-columns: repeat(auto-fill, minmax(229px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px 14px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .lista {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 30px 20px;
   }
 }
