@@ -48,6 +48,10 @@ Las razones están en el [ADR 0004](adr/0004-sesion-del-panel.md).
 ### Tienda
 - Sin sesión solo se ve el nombre, el precio y la imagen principal de los productos publicados. No salen
   el SKU, la versión ni el inventario.
+- La búsqueda acepta hasta 100 caracteres y compara diez palabras como máximo, para que un texto enorme no la vuelva
+  lenta. Solo mira productos publicados y no busca por SKU.
+- Las últimas cinco búsquedas se quedan en el navegador de cada persona y se pueden borrar. Lo guardado se revisa al
+  leerlo y se muestra como texto. No es un dato de sesión: esos siguen en cookies `HttpOnly`.
 - La regla de publicación se aplica dentro de la consulta: los productos ocultos no salen de la base.
 - La página se arma sin enviar cookies a la API: es la misma para todos, con o sin sesión del panel.
 - Lo que carga la tienda sale del mismo dominio: imágenes, letra y scripts. Los enlaces a cemaco.com solo se
@@ -123,7 +127,8 @@ Los pasos y sus razones están en el [ADR 0005](adr/0005-imagenes-de-productos.m
 | Las llaves que firman las cookies están sin cifrar en la base | Quien lea la base podría fabricar una sesión. En producción se cifran con un certificado o con el gestor de llaves de la plataforma. |
 | Una imagen que aproveche una falla de SkiaSharp podría ejecutar código en la API | Es código nativo. Solo puede subir archivos quien tiene cuenta, el contenedor no tiene root ni puede modificar sus archivos, y Trivy avisa si se publica una vulnerabilidad. |
 | Puede quedar un archivo sin producto | Solo si la API se apaga, o se corta la petición, justo entre el cambio del archivo y el de la base. Ocupa espacio, pero nadie puede verlo. |
-| No hay límite de peticiones por visitante | Alguien podría recargar la tienda miles de veces para volverla lenta. En producción lo frena la plataforma, antes de llegar a la aplicación. |
+| Las búsquedas recientes quedan en el navegador | En una computadora compartida, la siguiente persona las puede ver. Se borran con un botón. |
+| No hay límite de peticiones por visitante | Alguien podría recargar la tienda o buscar miles de veces para volverla lenta. Cada búsqueda lee todo el catálogo. En producción lo frena la plataforma, antes de llegar a la aplicación. |
 | No queda registro de quién cambió o eliminó algo | Se hará con el historial de cambios, en la fase 11. |
 | Los bloqueos no generan ningún aviso | Se ven en la base, pero nadie se entera de un ataque en curso. En producción conviene una alerta. |
 | Las claves llegan a los contenedores como variables de entorno | Quien controle Docker puede leerlas. En producción se usará el gestor de secretos de la plataforma. |

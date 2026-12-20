@@ -69,6 +69,8 @@ justifica.
 5. Eliminar es un borrado lógico: desaparece de la tienda y del panel, pero el registro se conserva
    para no dañar pedidos anteriores.
 
+   El buscador de la tienda (E) perdona errores de escritura y entiende usos comunes, como "para cortar".
+
 ### Sesiones
 6. Cookies `HttpOnly`, `Secure` y `SameSite`, con protección CSRF. Nada de tokens en `localStorage`.
 7. Las sesiones del panel y las de clientes son independientes. Un cliente no puede entrar al panel.

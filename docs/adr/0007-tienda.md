@@ -18,7 +18,7 @@ se parece a un sitio real que no es nuestro.
 - **Los menús del header usan `popover`,** incluido en el navegador: se cierran con Escape o al hacer clic afuera
   sin escribir JavaScript.
 - **Nada se guarda en caché al compilar.** Un producto que se oculta desaparece en la siguiente visita.
-- **Lo que no existe se ve desactivado.** El buscador, la cuenta y el carrito dicen "próximamente".
+- **Lo que no existe se ve desactivado.** La cuenta y el carrito dicen "próximamente".
 - **Las demás secciones llevan a cemaco.com,** solo a direcciones que ya usan su header o su footer.
 - **Se aclara que no es el sitio oficial,** en el footer y en el login, y se pide a los buscadores no mostrarlo.
 - **El carrusel cambia solo con un botón.** El movimiento automático distrae y es difícil de seguir con un
