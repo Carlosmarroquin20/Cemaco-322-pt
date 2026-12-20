@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
 import "./globals.css";
 
-// La de Cemaco, Helvetica Neue, es de pago. Next.js descarga esta al compilar y la sirve desde el mismo
-// dominio: el navegador nunca se conecta con Google.
-const inter = Inter({ subsets: ["latin"] });
+// La de Cemaco, Helvetica Neue, es de pago. Esta es libre y está en el proyecto: compilar no depende de
+// Google y el navegador nunca se conecta con él.
+const inter = localFont({ src: "./inter/inter-latin.woff2", weight: "100 900" });
 
 export const metadata: Metadata = {
   title: "Cemaco 322 PT",
