@@ -1,6 +1,43 @@
 .paginacion {
   display: flex;
-  gap: 24px;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: center;
   justify-content: center;
-  margin-top: 24px;
+  margin-top: 32px;
+}
+
+.boton {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 8px 18px;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  color: var(--azul);
+  background: var(--fondo);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.boton:hover {
+  border-color: var(--azul);
+  background: #f1f2ff;
+}
+
+.icono {
+  flex-shrink: 0;
+}
+
+.estado {
+  padding: 7px 14px;
+  border-radius: 999px;
+  color: var(--texto-suave);
+  background: var(--fondo-suave);
+  font-size: 14px;
+  font-weight: 600;
 }
