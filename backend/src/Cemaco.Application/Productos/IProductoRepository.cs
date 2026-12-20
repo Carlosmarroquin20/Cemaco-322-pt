@@ -9,6 +9,9 @@ public interface IProductoRepository
     Task<Pagina<Producto>> ListarVisiblesEnTiendaAsync(
         int numero, Categoria? categoria, CancellationToken cancelacion);
 
+    /// <summary>Los otros productos visibles de su categoría, primero los de precio más cercano.</summary>
+    Task<IReadOnlyList<Producto>> ListarSimilaresAsync(Producto producto, int cantidad, CancellationToken cancelacion);
+
     Task<Producto?> BuscarAsync(Guid id, CancellationToken cancelacion);
 
     void Agregar(Producto producto);

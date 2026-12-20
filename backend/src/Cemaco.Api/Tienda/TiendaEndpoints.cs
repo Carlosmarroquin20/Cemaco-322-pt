@@ -13,6 +13,7 @@ internal static class TiendaEndpoints
         var productos = app.MapGroup("/api/productos").AllowAnonymous();
 
         productos.MapGet("/", ListarAsync);
+        productos.MapGet("/{id:guid}", BuscarAsync);
         productos.MapGet("/{id:guid}/imagenes/{imagenId:guid}", AbrirImagenAsync);
     }
 
@@ -23,6 +24,12 @@ internal static class TiendaEndpoints
         // Sin esto se aceptaría cualquier número, como 99.
         [EnumDataType(typeof(Categoria), ErrorMessage = "La categoría no es válida.")] Categoria? categoria = null) =>
         TypedResults.Ok(await productos.ListarProductosDeTiendaAsync(pagina, categoria, cancelacion));
+
+    private static async Task<Results<Ok<DetalleDeTienda>, NotFound>> BuscarAsync(
+        Guid id, ProductoService productos, CancellationToken cancelacion) =>
+        await productos.BuscarProductoDeTiendaAsync(id, cancelacion) is { } producto
+            ? TypedResults.Ok(producto)
+            : TypedResults.NotFound();
 
     private static async Task<Results<FileStreamHttpResult, NotFound>> AbrirImagenAsync(
         Guid id,

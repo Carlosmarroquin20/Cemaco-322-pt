@@ -79,6 +79,59 @@ public class TiendaTests(ApiConBase api)
         Assert.Equal(HttpStatusCode.BadRequest, respuesta.StatusCode);
     }
 
+    [Fact]
+    public async Task El_detalle_muestra_el_producto_sin_datos_internos()
+    {
+        var producto = await CrearProductoAsync();
+
+        var detalle = await api.CreateClient().GetFromJsonAsync<JsonElement>($"{Productos}/{producto.Id}", Cancelacion);
+
+        Assert.Equal(
+            ["id", "nombre", "descripcion", "precio", "categoria", "imagenes", "similares"],
+            detalle.EnumerateObject().Select(campo => campo.Name));
+        Assert.Equal(producto.Descripcion, detalle.GetProperty("descripcion").GetString());
+        Assert.Equal("OllasYSartenes", detalle.GetProperty("categoria").GetString());
+        Assert.Equal(producto.Imagenes, detalle.GetProperty("imagenes").EnumerateArray().Select(id => id.GetGuid()));
+    }
+
+    [Theory]
+    [InlineData(5, true, false)]
+    [InlineData(6, false, false)]
+    [InlineData(6, true, true)]
+    public async Task El_detalle_de_un_producto_sin_publicar_responde_igual_que_uno_inexistente(
+        int inventario, bool conImagen, bool eliminado)
+    {
+        var producto = await CrearProductoAsync(inventario, conImagen, eliminado);
+
+        var sinPublicar = await api.CreateClient().GetAsync($"{Productos}/{producto.Id}", Cancelacion);
+        var inexistente = await api.CreateClient().GetAsync($"{Productos}/{Guid.NewGuid()}", Cancelacion);
+
+        Assert.Equal(HttpStatusCode.NotFound, sinPublicar.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, inexistente.StatusCode);
+        Assert.Equal(await LeerSinTrazaAsync(inexistente), await LeerSinTrazaAsync(sinPublicar));
+    }
+
+    [Fact]
+    public async Task Los_similares_son_los_cinco_de_la_misma_categoria_con_precio_mas_cercano()
+    {
+        // Es la única prueba que publica electrodomésticos, así que nada más aparece entre los similares.
+        const Categoria Electrodomesticos = Categoria.Electrodomesticos;
+        var producto = await CrearProductoAsync(categoria: Electrodomesticos, precio: 500);
+        await CrearProductoAsync(inventario: 5, categoria: Electrodomesticos, precio: 500);
+        await CrearProductoAsync(conImagen: false, categoria: Electrodomesticos, precio: 500);
+        await CrearProductoAsync(eliminado: true, categoria: Electrodomesticos, precio: 500);
+        await CrearProductoAsync(categoria: Categoria.Utensilios, precio: 500);
+        foreach (var precio in (decimal[])[100, 540, 490, 530, 480, 501])
+        {
+            await CrearProductoAsync(categoria: Electrodomesticos, precio: precio);
+        }
+
+        var detalle = await api.CreateClient()
+            .GetFromJsonAsync<DetalleDeTienda>($"{Productos}/{producto.Id}", Cancelacion);
+
+        Assert.Equal([501, 490, 480, 530, 540], detalle!.Similares.Select(similar => similar.Precio));
+    }
+
     [Theory]
     [InlineData("", 40)]
     [InlineData("?miniatura=true", 20)]
@@ -174,13 +227,15 @@ public class TiendaTests(ApiConBase api)
         int inventario = 6,
         bool conImagen = true,
         bool eliminado = false,
-        Categoria categoria = Categoria.OllasYSartenes)
+        Categoria categoria = Categoria.OllasYSartenes,
+        decimal precio = 159.99m)
     {
         var producto = new Producto(ProductoTests.Datos with
         {
             Sku = $"T-{Guid.NewGuid():N}"[..20],
             Inventario = inventario,
             Categoria = categoria,
+            Precio = precio,
         });
         if (conImagen)
         {

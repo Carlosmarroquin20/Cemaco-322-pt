@@ -4,6 +4,8 @@ namespace Cemaco.Application.Productos;
 
 public sealed class ProductoService(IProductoRepository productos)
 {
+    private const int SimilaresMaximos = 5;
+
     public async Task<Pagina<ProductoDelPanel>> ListarProductosAsync(int numero, CancellationToken cancelacion)
     {
         var pagina = await productos.ListarAsync(numero, cancelacion);
@@ -15,6 +17,19 @@ public sealed class ProductoService(IProductoRepository productos)
     {
         var pagina = await productos.ListarVisiblesEnTiendaAsync(numero, categoria, cancelacion);
         return new([.. pagina.Elementos.Select(ProductoDeTienda.De)], pagina.Numero, pagina.Total);
+    }
+
+    /// <returns>Nada si no existe o no está publicado: la tienda no distingue un caso del otro.</returns>
+    public async Task<DetalleDeTienda?> BuscarProductoDeTiendaAsync(Guid id, CancellationToken cancelacion)
+    {
+        var producto = await productos.BuscarAsync(id, cancelacion);
+        if (producto is null || !producto.EsVisibleEnTienda())
+        {
+            return null;
+        }
+
+        return DetalleDeTienda.De(
+            producto, await productos.ListarSimilaresAsync(producto, SimilaresMaximos, cancelacion));
     }
 
     public async Task<ProductoDelPanel?> BuscarProductoAsync(Guid id, CancellationToken cancelacion) =>
