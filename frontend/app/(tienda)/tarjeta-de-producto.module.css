@@ -1,17 +1,18 @@
 .tarjeta {
   display: flex;
   flex-direction: column;
+  height: 100%;
   padding: 12px;
   border: 1px solid var(--borde);
   border-radius: var(--radio-tarjeta);
   background: var(--fondo);
+  text-decoration: none;
   transition:
     border-color 0.15s ease,
     box-shadow 0.15s ease,
     transform 0.15s ease;
 }
 
-/* Efecto discreto sin cursor de mano porque la tarjeta todavía no tiene enlace. */
 .tarjeta:hover {
   border-color: #9ba4d6;
   box-shadow: 0 6px 16px rgb(16 30 141 / 10%);

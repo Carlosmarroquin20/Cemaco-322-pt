@@ -1,0 +1,44 @@
+.producto {
+  display: grid;
+  gap: 24px;
+}
+
+.datos {
+  overflow-wrap: anywhere;
+}
+
+.datos h1 {
+  margin-bottom: 12px;
+}
+
+.datos h2,
+.similares .titulo {
+  font-size: 20px;
+}
+
+.precio {
+  margin: 0 0 8px;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.disponible {
+  margin: 0 0 24px;
+  color: var(--texto-suave);
+}
+
+/* Conserva los saltos de línea que se escribieron en el panel. */
+.descripcion {
+  white-space: pre-line;
+}
+
+.similares {
+  margin-top: 48px;
+}
+
+/* Las proporciones de cemaco.com. */
+@media (min-width: 900px) {
+  .producto {
+    grid-template-columns: 55fr 45fr;
+  }
+}

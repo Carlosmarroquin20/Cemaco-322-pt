@@ -2,26 +2,6 @@
   padding-bottom: 48px;
 }
 
-.migas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  margin-bottom: 14px;
-  color: var(--texto-suave);
-  font-size: 13px;
-}
-
-.migas a {
-  color: var(--texto-suave);
-  text-decoration: none;
-}
-
-.migas a:hover {
-  color: var(--azul);
-  text-decoration: underline;
-}
-
 .cabecera {
   margin-bottom: 24px;
   padding-bottom: 16px;

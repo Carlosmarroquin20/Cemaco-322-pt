@@ -1,0 +1,36 @@
+.galeria {
+  display: grid;
+  gap: 12px;
+}
+
+.principal {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-tarjeta);
+  object-fit: contain;
+}
+
+.miniaturas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.miniaturas button {
+  padding: 4px;
+  border: 2px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--fondo);
+}
+
+.miniaturas button[aria-pressed="true"] {
+  border-color: var(--azul);
+}
+
+.miniaturas img {
+  display: block;
+  object-fit: contain;
+}

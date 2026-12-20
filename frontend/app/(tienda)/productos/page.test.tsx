@@ -52,6 +52,19 @@ test("consulta la API sin enviar cookies y sin que la dirección altere la consu
   });
 });
 
+test("cada producto lleva a su página", async () => {
+  responder({
+    elementos: [{ id: "7", nombre: "Olla", precio: 90, imagen: "a" }],
+    numero: 1,
+    total: 1,
+    paginas: 1,
+  });
+
+  render(await abrir());
+
+  expect(screen.getByRole("link", { name: /^Olla Q/ }).getAttribute("href")).toBe("/productos/7");
+});
+
 test("filtra por categoría, marca cuál es y no la pierde al cambiar de página", async () => {
   const producto = { id: "7", nombre: "Olla", precio: 90, imagen: "a" };
   const fetch = responder({ elementos: [producto], numero: 1, total: 30, paginas: 2 });

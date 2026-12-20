@@ -6,6 +6,7 @@ import { Paginacion } from "../../paginacion";
 import { listarProductos } from "../consultar-productos";
 import { FiltroDeCategorias } from "../filtro-de-categorias";
 import { ListaDeProductos } from "../lista-de-productos";
+import { Migas } from "../migas";
 import comunes from "../tienda.module.css";
 import estilos from "./page.module.css";
 
@@ -21,11 +22,7 @@ export default async function Page({ searchParams }: PageProps<"/productos">) {
 
   return (
     <main className={`${comunes.pagina} ${estilos.catalogo}`}>
-      <nav aria-label="Ruta de navegación" className={estilos.migas}>
-        <Link href="/">Inicio</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Productos</span>
-      </nav>
+      <Migas pasos={[{ texto: "Inicio", destino: "/" }]} actual="Productos" />
 
       <header className={estilos.cabecera}>
         <h1>{elegida ? CATEGORIAS[elegida] : "Productos"}</h1>

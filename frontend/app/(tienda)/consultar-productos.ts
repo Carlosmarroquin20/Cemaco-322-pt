@@ -1,8 +1,19 @@
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import type { Categoria } from "../categorias";
 import type { Pagina } from "../paginacion";
 
 export type ProductoDeTienda = { id: string; nombre: string; precio: number; imagen: string };
+
+export type DetalleDeTienda = {
+  id: string;
+  nombre: string;
+  descripcion: string;
+  precio: number;
+  categoria: Categoria;
+  imagenes: string[];
+  similares: ProductoDeTienda[];
+};
 
 /** No envía cookies: la tienda es igual para todos, también para quien tiene sesión en el panel. */
 const consultar = (ruta: string) =>
@@ -22,3 +33,17 @@ export async function listarProductos(
 
   return respuesta.json();
 }
+
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+/** Con cache, el título de la pestaña y la página comparten una sola consulta. */
+export const buscarProducto = cache(async (id: string): Promise<DetalleDeTienda> => {
+  // Otro texto formaría una dirección distinta de la API.
+  if (!UUID.test(id)) notFound();
+  const respuesta = await consultar(`/${id}`);
+
+  if (respuesta.status === 404) notFound();
+  if (!respuesta.ok) throw new Error(`La API respondió ${respuesta.status} al buscar un producto.`);
+
+  return respuesta.json();
+});
