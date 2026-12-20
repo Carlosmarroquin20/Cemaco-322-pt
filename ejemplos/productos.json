@@ -1,0 +1,97 @@
+[
+  {
+    "nombre": "Olla de presión de aluminio",
+    "descripcion": "Olla de presión fabricada en aluminio pulido con tapa de cierre seguro y válvulas de control. Ideal para reducir el tiempo de cocción en comidas diarias.",
+    "precio": 249.9,
+    "sku": "OLLA-001",
+    "inventario": 18,
+    "imagen": "olla-001.webp"
+  },
+  {
+    "nombre": "Sartén antiadherente",
+    "descripcion": "Sartén de aluminio con recubrimiento antiadherente y mango ergonómico resistente al calor. Permite cocinar con menos aceite y facilita la limpieza.",
+    "precio": 139.5,
+    "sku": "SARTEN-001",
+    "inventario": 26,
+    "imagen": "sarten-001.webp"
+  },
+  {
+    "nombre": "Batería de cocina de acero",
+    "descripcion": "Juego de ollas y sartén en acero inoxidable con tapaderas de vidrio templado. Distribuye el calor de manera uniforme para distintas preparaciones.",
+    "precio": 689,
+    "sku": "BATERIA-001",
+    "inventario": 12,
+    "imagen": "bateria-001.webp"
+  },
+  {
+    "nombre": "Juego de cuchillos",
+    "descripcion": "Conjunto de cuchillos de acero inoxidable con mangos ergonómicos y base organizadora de madera. Cubre cortes básicos de carnes, verduras y pan.",
+    "precio": 295,
+    "sku": "CUCHILLOS-001",
+    "inventario": 15,
+    "imagen": "cuchillos-001.webp"
+  },
+  {
+    "nombre": "Tabla de picar de madera",
+    "descripcion": "Tabla rectangular de madera natural con canal perimetral para retener líquidos. Superficie firme para picar alimentos y servir en la mesa.",
+    "precio": 89.9,
+    "sku": "TABLA-001",
+    "inventario": 34,
+    "imagen": "tabla-001.webp"
+  },
+  {
+    "nombre": "Licuadora",
+    "descripcion": "Licuadora de mostrador con vaso de vidrio resistente y base con perilla de velocidades. Práctica para preparar batidos, salsas y sopas.",
+    "precio": 379,
+    "sku": "LICUADORA-001",
+    "inventario": 14,
+    "imagen": "licuadora-001.webp"
+  },
+  {
+    "nombre": "Cafetera",
+    "descripcion": "Cafetera eléctrica de goteo con jarra de vidrio y filtro reutilizable. Pensada para preparar varias tazas de café de forma sencilla.",
+    "precio": 315,
+    "sku": "CAFETERA-001",
+    "inventario": 10,
+    "imagen": "cafetera-001.webp"
+  },
+  {
+    "nombre": "Vajilla blanca",
+    "descripcion": "Juego de vajilla de cerámica blanca con platos llanos, platos de ensalada, tazones y tazas. Diseño liso que combina con cualquier mesa.",
+    "precio": 429,
+    "sku": "VAJILLA-001",
+    "inventario": 20,
+    "imagen": "vajilla-001.webp"
+  },
+  {
+    "nombre": "Juego de vasos de vidrio",
+    "descripcion": "Juego de vasos transparentes de vidrio liso con base estable. Adecuados para agua, jugos y bebidas frías de uso diario.",
+    "precio": 119,
+    "sku": "VASOS-001",
+    "inventario": 38,
+    "imagen": "vasos-001.webp"
+  },
+  {
+    "nombre": "Juego de utensilios de madera",
+    "descripcion": "Conjunto de cucharas y espátulas de madera natural con recipiente organizador. Cuidan las superficies antiadherentes durante la cocción.",
+    "precio": 94.5,
+    "sku": "UTENSILIOS-001",
+    "inventario": 28,
+    "imagen": "utensilios-001.webp"
+  },
+  {
+    "nombre": "Tostadora",
+    "descripcion": "Tostadora eléctrica de dos ranuras con selector de dorado y bandeja recogemigas extraíble. Tamaño compacto para el mostrador de la cocina.",
+    "precio": 229,
+    "sku": "TOSTADORA-001",
+    "inventario": 5,
+    "imagen": "tostadora-001.webp"
+  },
+  {
+    "nombre": "Juego de cubiertos",
+    "descripcion": "Juego de cubiertos de acero inoxidable con tenedores, cuchillos y cucharas de acabado pulido. Resistente para el uso cotidiano en el comedor.",
+    "precio": 165,
+    "sku": "CUBIERTOS-001",
+    "inventario": 22
+  }
+]

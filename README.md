@@ -25,6 +25,29 @@ Solo necesitas Docker con Compose.
 Para detenerlo, `docker compose down`. Con `--volumes` también se borran los datos, y hace falta si
 cambias las claves después de la primera vez.
 
+### Productos de ejemplo
+
+Con el sistema levantado, `ejemplos/cargar.mjs` crea 12 productos de cocina por la misma API del panel.
+Necesita Node 22 o superior y la cuenta de Administrador. En PowerShell:
+
+```
+$env:PANEL_CORREO = Read-Host "Correo"
+$env:PANEL_CONTRASENA = Read-Host "Contraseña" -MaskInput
+node ejemplos/cargar.mjs
+Remove-Item Env:PANEL_CONTRASENA
+```
+
+En Bash:
+
+```
+read -p "Correo: " PANEL_CORREO
+read -sp "Contraseña: " PANEL_CONTRASENA
+PANEL_CORREO="$PANEL_CORREO" PANEL_CONTRASENA="$PANEL_CONTRASENA" node ejemplos/cargar.mjs
+```
+
+En la tienda se ven 10. La tostadora tiene 5 unidades y los cubiertos no tienen imagen: están para mostrar
+que esos casos no se publican. Se puede ejecutar otra vez sin duplicar nada. Las fotos se generaron con IA.
+
 ## Estructura
 
 | Carpeta | Contenido |
