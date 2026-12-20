@@ -3,8 +3,9 @@
 Prueba técnica: tienda en línea con una vista pública de productos y un panel de administración con
 roles. El detalle está en [docs/alcance.md](docs/alcance.md).
 
-**Estado:** fase 4 completa. Funciona todo lo obligatorio: el panel con sus roles y la tienda con header,
-footer y listado. Faltan `SECURITY.md`, que se escribe en la revisión final, y los extras.
+**Estado:** fase 6 completa. Está todo lo obligatorio y los primeros extras: categorías que se administran en el
+panel, página de cada producto con similares, filtro por categoría y SKU automático. Las medidas de seguridad
+están en [SECURITY.md](SECURITY.md). Faltan el despliegue y los demás extras.
 
 ## Cómo levantarlo
 
@@ -56,6 +57,7 @@ que esos casos no se publican. Se puede ejecutar otra vez sin duplicar nada. Las
 | `backend/` | API en .NET 10, por capas, y sus pruebas |
 | `frontend/` | Next.js 16 con TypeScript |
 | `ejemplos/` | Doce productos de prueba y el comando que los carga |
+| `SECURITY.md` | Resumen de seguridad |
 | `docs/` | Alcance, decisiones (`adr/`) y notas de seguridad |
 | `.github/` | Revisiones automáticas de calidad y seguridad |
 | `.claude/` | Reglas y herramientas para trabajar con Claude Code |

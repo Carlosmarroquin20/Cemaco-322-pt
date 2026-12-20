@@ -19,15 +19,19 @@ puede terminar a medio formulario y la política de seguridad bloquea los estilo
 - **Los límites se repiten en el formulario** solo para avisar mientras se escribe. La API los revisa siempre
   y es la que decide.
 - **Un error no borra lo escrito.** Si la sesión termina, se puede entrar en otra pestaña y volver a guardar.
+- **Buscar por nombre o SKU, sin distinguir mayúsculas ni tildes.** Lo hace la base, que revisa todos los
+  productos y no solo los de la página.
+- **El SKU se escribe o se pide al sistema.** Los generados (`CEM-000123`) salen de un contador de la base, que no
+  repite números aunque se creen dos productos a la vez.
 - **Estilos con CSS Modules,** incluidos en Next.js.
 - **Letra Inter,** servida desde el mismo dominio. La de Cemaco, Helvetica Neue, es de pago.
 
 ## Alternativas
 
-- **Una biblioteca de formularios o de componentes:** hay un solo formulario de cinco campos, y varias
+- **Una biblioteca de formularios o de componentes:** hay un solo formulario de seis campos, y varias
   bibliotecas agregan estilos en línea.
 - **Que la API entregue los límites al formulario:** evitaría repetirlos, pero agrega una ruta y una espera
-  para cinco reglas que casi no cambian.
+  para unas reglas que casi no cambian.
 - **Ordenar las imágenes arrastrando:** no funciona con teclado. Dos botones sirven para todos.
 - **`next/image` en el panel:** no envía la sesión, así que no podría mostrar productos sin publicar.
 
@@ -35,5 +39,7 @@ puede terminar a medio formulario y la política de seguridad bloquea los estilo
 
 - Si cambia un límite, hay que cambiarlo en `DatosDeProducto.cs` y en `revisar.ts`. Si se olvida el segundo, el
   formulario avisaría mal, pero la API seguiría rechazando lo incorrecto.
+- La búsqueda lee todos los productos cada vez. Con miles de ellos haría falta un índice especial.
+- Los números de SKU pueden saltarse, por ejemplo si un guardado falla.
 - Ante un aviso de edición simultánea hay que recargar, y se pierde lo que no se guardó.
 - No hay vista previa de una imagen antes de subirla: la política de seguridad no lo permite.

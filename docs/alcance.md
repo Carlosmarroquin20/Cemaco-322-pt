@@ -57,7 +57,7 @@ justifica.
 ## 3. Reglas de negocio
 
 ### Productos
-1. SKU único. Precio en quetzales, decimal y mayor que cero. Inventario entero y nunca negativo.
+1. SKU único: se escribe o lo genera el sistema (E). Precio en quetzales, decimal y mayor que cero. Inventario entero y nunca negativo.
    Cada producto tiene una categoría (E). El personal las crea y renombra; solo el Administrador las elimina,
    y nunca si tienen productos.
 2. La regla de inventario mayor a 5 se aplica en el backend: listado, búsqueda, detalle por URL,
