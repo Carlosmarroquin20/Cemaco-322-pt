@@ -36,3 +36,21 @@ test("sin productos no deja una sección vacía", async () => {
   expect(leerAcceso()).toBe("/productos");
   expect(screen.queryByRole("heading", { name: /nuestros productos/ })).toBeNull();
 });
+
+test("los accesos adicionales salen solo a direcciones verificadas de cemaco.com", async () => {
+  await abrirCon(0);
+
+  const enlaces = screen
+    .getAllByRole("link")
+    .map((enlace) => enlace.getAttribute("href"))
+    .filter((href): href is string => Boolean(href) && href !== "/productos");
+
+  expect(enlaces.length).toBeGreaterThan(0);
+  expect(enlaces.every((href) => href.startsWith("https://www.cemaco.com/"))).toBe(true);
+});
+
+test("los lectores de pantalla leen el texto del banner de la app en celular", async () => {
+  await abrirCon(0);
+
+  expect(screen.getByText("Descarga nuestra app").closest("[aria-hidden]")).toBeNull();
+});

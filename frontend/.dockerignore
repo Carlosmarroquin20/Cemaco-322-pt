@@ -6,6 +6,7 @@
 !package.json
 !package-lock.json
 !proxy.ts
+!public
 !tsconfig.json
 **/*.test.ts
 **/*.test.tsx

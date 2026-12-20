@@ -1,0 +1,208 @@
+.carrusel {
+  position: relative;
+}
+
+.soloLectores {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.marco {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radio-tarjeta);
+  background: var(--azul-oscuro);
+  box-shadow: var(--sombra);
+}
+
+.enlaceBanner {
+  display: block;
+  color: var(--fondo);
+  text-decoration: none;
+}
+
+/* En celular se usa la tarjeta vertical (foto grande + texto legible) en lugar del banner panorámico. */
+.imagenEscritorio {
+  display: none;
+}
+
+.vistaMovil {
+  display: flex;
+  flex-direction: column;
+}
+
+.imagenMovil {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 640 / 300;
+  object-fit: cover;
+}
+
+.textoMovil {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  padding: 18px 16px 20px;
+  background: linear-gradient(150deg, var(--azul) 0%, var(--azul-oscuro) 100%);
+  text-align: center;
+}
+
+.tituloMovil {
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.tituloMovil strong {
+  color: var(--verde);
+}
+
+.subtituloMovil {
+  color: rgb(255 255 255 / 88%);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.botonMovil {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 9px 22px;
+  border-radius: 999px;
+  color: var(--azul-oscuro);
+  background: var(--fondo);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* En celular las flechas quedan sobre la zona de foto para no tapar el texto. */
+.flechaIzquierda,
+.flechaDerecha {
+  position: absolute;
+  top: 72px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--azul-oscuro);
+  background: rgb(255 255 255 / 92%);
+  box-shadow: var(--sombra);
+}
+
+.flechaIzquierda {
+  left: 10px;
+}
+
+.flechaDerecha {
+  right: 10px;
+}
+
+.flechaIzquierda:hover,
+.flechaDerecha:hover {
+  background: var(--fondo);
+}
+
+.indicadores {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.punto,
+.puntoActivo {
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  transition:
+    width 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.punto {
+  width: 14px;
+  background: var(--borde);
+}
+
+.punto:hover {
+  background: var(--azul);
+}
+
+.puntoActivo {
+  width: 28px;
+  background: var(--verde);
+}
+
+.puntoActivo:hover {
+  background: var(--verde);
+}
+
+@media (min-width: 768px) {
+  .enlaceBanner {
+    line-height: 0;
+  }
+
+  .imagenEscritorio {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1518 / 385;
+    object-fit: cover;
+  }
+
+  .vistaMovil {
+    display: none;
+  }
+
+  .flechaIzquierda,
+  .flechaDerecha {
+    top: 50%;
+    width: 40px;
+    height: 40px;
+    transform: translateY(-50%);
+  }
+
+  .flechaIzquierda {
+    left: 16px;
+  }
+
+  .flechaDerecha {
+    right: 16px;
+  }
+
+  .indicadores {
+    position: absolute;
+    right: 0;
+    bottom: 14px;
+    left: 0;
+    z-index: 1;
+    margin-top: 0;
+    pointer-events: none;
+  }
+
+  .punto,
+  .puntoActivo {
+    pointer-events: auto;
+  }
+
+  .punto {
+    background: rgb(255 255 255 / 72%);
+  }
+
+  .punto:hover {
+    background: var(--fondo);
+  }
+}
