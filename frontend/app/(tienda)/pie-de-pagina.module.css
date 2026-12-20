@@ -1,10 +1,9 @@
 .pie {
-  margin-top: 48px;
-  padding: 0 max(16px, (100% - 1378px) / 2) 24px;
-  border-radius: 20px 20px 0 0;
+  margin-top: 56px;
+  border-radius: 24px 24px 0 0;
   color: var(--fondo);
   background: var(--azul);
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .pie ul {
@@ -14,48 +13,220 @@
 }
 
 .pie a {
-  display: inline-block;
-  padding: 4px 0;
   color: var(--fondo);
   text-decoration: none;
   /* Al retroceder con el teclado, el header fijo taparía el enlace. */
   scroll-margin-top: 130px;
 }
 
-.contacto {
-  padding: 16px 0;
-  border-bottom: 1px solid rgb(255 255 255 / 40%);
+.franjaContacto {
+  border-bottom: 1px solid rgb(255 255 255 / 22%);
 }
 
-.contacto ul,
-.legal ul {
+.listaContacto {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 32px;
+  gap: 6px 24px;
+  align-items: center;
   justify-content: center;
+  max-width: 1378px;
+  margin: 0 auto;
+  padding: 14px 16px;
 }
 
-.columnas {
+.enlaceContacto {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 0;
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.iconoContacto {
+  flex-shrink: 0;
+}
+
+.cuerpo {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: 1fr;
   gap: 24px;
-  padding: 24px 0;
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 28px 20px 32px;
 }
 
-.columnas h2 {
-  margin: 0 0 8px;
+.marca {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.logo {
+  margin: 0;
+  padding: 4px 0 4px 40px;
+  color: var(--fondo);
+  background: url("../icon.png") left center / 32px no-repeat;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  line-height: 1.1;
+}
+
+.tituloRedes {
+  margin: 2px 0 0;
+  color: rgb(255 255 255 / 92%);
   font-size: 14px;
 }
 
-.legal {
-  text-align: center;
+.listaRedes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
 }
 
-.legal p {
-  margin: 8px 0 0;
+.pie .iconoRed {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  color: var(--azul);
+  background: var(--fondo);
+  transition:
+    transform 0.15s ease,
+    background-color 0.15s ease;
 }
 
-.legal a,
+.pie .iconoRed:hover {
+  color: var(--azul-oscuro);
+  background: var(--verde);
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+.gruposEnlaces {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 18px;
+  align-items: start;
+}
+
+.columnaApilada {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.grupo h2 {
+  margin: 0 0 10px;
+  color: var(--fondo);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.grupo ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.grupo a {
+  display: inline-block;
+  padding: 2px 0;
+  color: rgb(255 255 255 / 88%);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.bloqueDerecho {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  justify-content: space-between;
+  padding-top: 16px;
+  border-top: 1px solid rgb(255 255 255 / 18%);
+}
+
+.aviso {
+  padding: 14px 16px;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 8%);
+}
+
+.tituloAviso {
+  margin: 0 0 4px;
+  color: var(--fondo);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.textoAviso {
+  margin: 0;
+  color: rgb(255 255 255 / 90%);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.legal ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  justify-content: center;
+}
+
+.legal a {
+  display: inline-block;
+  padding: 2px 0;
+  color: rgb(255 255 255 / 90%);
+  font-size: 11px;
+  text-decoration: underline;
+}
+
+.grupo a:hover {
+  color: var(--fondo);
+}
+
 .pie a:hover {
   text-decoration: underline;
+}
+
+@media (min-width: 700px) {
+  .listaContacto {
+    gap: 8px 40px;
+    padding: 16px 24px;
+  }
+
+  .gruposEnlaces {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .cuerpo {
+    grid-template-columns: 230px minmax(0, 1fr) 260px;
+    gap: 40px;
+    align-items: start;
+    padding: 36px 24px 36px;
+  }
+
+  .columnaApilada {
+    gap: 24px;
+  }
+
+  .bloqueDerecho {
+    padding-top: 0;
+    border-top: 0;
+    align-self: stretch;
+  }
+
+  .legal ul {
+    justify-content: flex-start;
+  }
 }

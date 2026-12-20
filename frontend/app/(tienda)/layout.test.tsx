@@ -65,6 +65,9 @@ test("el footer aclara que no es el sitio oficial y no pide datos", () => {
 
   expect(pie.textContent).toContain("Este no es el sitio oficial de Cemaco");
   expect(within(pie).queryByRole("textbox")).toBeNull();
+  expect(within(pie).getByRole("link", { name: "Instagram" }).getAttribute("href")).toBe(
+    "https://www.instagram.com/cemacoguate/",
+  );
   expect(leerEnlaces(pie)).toEqual(
     expect.arrayContaining([
       "https://www.cemaco.com/garantia-total",
