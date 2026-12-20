@@ -1,6 +1,6 @@
 # Notas de seguridad
 
-Medidas que ya están en el código y riesgos conocidos. De aquí saldrá `SECURITY.md` en la última fase.
+Medidas que ya están en el código y riesgos conocidos. El resumen está en [SECURITY.md](../SECURITY.md).
 
 ## Medidas aplicadas
 
@@ -37,12 +37,13 @@ Las razones están en el [ADR 0004](adr/0004-sesion-del-panel.md).
 - Si dos personas editan el mismo producto o sus imágenes, la segunda recibe un aviso y no borra el cambio
   de la otra.
 - Eliminar conserva el registro en la base.
+- La búsqueda va como parámetro, y `%` o `_` se buscan como texto. Acepta hasta 150 caracteres.
 
 ### Categorías
 - Solo el Administrador las elimina, y la base impide borrar una que tenga productos aunque dos peticiones
   lleguen a la vez.
 - Los nombres repetidos los rechaza la base, sin distinguir mayúsculas ni tildes.
-- Su lista es pública, pero solo lleva el id y el nombre.
+- Su lista es pública, pero solo lleva el id y el nombre. Incluye las que no tienen productos publicados.
 
 ### Tienda
 - Sin sesión solo se ve el nombre, el precio y la imagen principal de los productos publicados. No salen
@@ -122,6 +123,8 @@ Los pasos y sus razones están en el [ADR 0005](adr/0005-imagenes-de-productos.m
 | Las llaves que firman las cookies están sin cifrar en la base | Quien lea la base podría fabricar una sesión. En producción se cifran con un certificado o con el gestor de llaves de la plataforma. |
 | Una imagen que aproveche una falla de SkiaSharp podría ejecutar código en la API | Es código nativo. Solo puede subir archivos quien tiene cuenta, el contenedor no tiene root ni puede modificar sus archivos, y Trivy avisa si se publica una vulnerabilidad. |
 | Puede quedar un archivo sin producto | Solo si la API se apaga, o se corta la petición, justo entre el cambio del archivo y el de la base. Ocupa espacio, pero nadie puede verlo. |
+| No hay límite de peticiones por visitante | Alguien podría recargar la tienda miles de veces para volverla lenta. En producción lo frena la plataforma, antes de llegar a la aplicación. |
+| No queda registro de quién cambió o eliminó algo | Se hará con el historial de cambios, en la fase 11. |
 | Los bloqueos no generan ningún aviso | Se ven en la base, pero nadie se entera de un ataque en curso. En producción conviene una alerta. |
 | Las claves llegan a los contenedores como variables de entorno | Quien controle Docker puede leerlas. En producción se usará el gestor de secretos de la plataforma. |
 | La API y la base se comunican sin TLS | Ocurre dentro de una red privada de Docker. En la nube la conexión debe exigir TLS. |
