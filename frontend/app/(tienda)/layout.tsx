@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Encabezado } from "./encabezado";
+import { PanelDelCarrito } from "./panel-del-carrito";
 import { PieDePagina } from "./pie-de-pagina";
 import estilos from "./tienda.module.css";
 
@@ -14,6 +15,7 @@ export default function TiendaLayout({ children }: { children: ReactNode }) {
         {children}
       </div>
       <PieDePagina />
+      <PanelDelCarrito />
     </div>
   );
 }

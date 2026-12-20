@@ -7,17 +7,34 @@
 
 .fila {
   display: flex;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 12px;
   align-items: center;
 }
 
 .cantidad {
   width: 72px;
   min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid #c9cdd8;
+  border-radius: 8px;
+  color: var(--texto);
+  background: var(--fondo);
+  font-size: 16px;
+}
+
+.cantidad:focus {
+  border-color: var(--azul);
 }
 
 .aviso {
   min-height: 1.4em;
   margin: 0;
+  color: var(--texto-suave);
   font-size: 14px;
+}
+
+.aviso a {
+  color: var(--azul);
+  font-weight: 600;
 }
