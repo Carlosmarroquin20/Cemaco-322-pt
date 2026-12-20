@@ -2,35 +2,61 @@
   display: inline-flex;
   gap: 6px;
   align-items: center;
-  padding: 5px 0;
+  padding: 5px 8px;
   border: 0;
+  border-radius: 6px;
   color: #333333;
   background: transparent;
   font-size: 14px;
   font-weight: 400;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
-.boton:hover {
+.boton:hover,
+.boton:has(+ .panel:popover-open) {
   color: var(--azul);
-  background: transparent;
-  text-decoration: underline;
+  background: #f1f2ff;
+}
+
+.flecha {
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+
+.boton:has(+ .panel:popover-open) .flecha {
+  transform: rotate(180deg);
 }
 
 /* Se muestra por encima de todo, así que el menú deslizable del celular no lo recorta. */
+/* Sin display aquí: el navegador oculta el popover cerrado con display: none. */
 .panel {
   position-area: bottom span-right;
   position-try-fallbacks: flip-inline;
-  width: 290px;
+  width: 300px;
   max-width: calc(100vw - 24px);
-  max-height: min(470px, 60vh);
+  max-height: min(460px, 65vh);
   margin: 8px 0 0;
-  padding: 10px 0;
-  border: 1px solid var(--borde);
-  border-radius: var(--radio);
+  padding: 10px 8px;
+  border: 1px solid #e2e6f0;
+  border-radius: 12px;
+  color: var(--texto);
   background: var(--fondo);
-  box-shadow: var(--sombra);
+  box-shadow: 0 14px 36px rgb(16 30 141 / 16%);
   font-size: 14px;
   overflow-y: auto;
+}
+
+.tituloPanel {
+  margin: 0 0 8px;
+  padding: 2px 12px 8px;
+  border-bottom: 1px solid #eef1f7;
+  color: var(--texto-suave);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
 
 .panel ul {
@@ -40,10 +66,18 @@
 }
 
 .panel a {
-  display: block;
-  padding: 9px 18px;
-  color: #333333;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-radius: 8px;
+  color: #222222;
+  line-height: 1.3;
   text-decoration: none;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .panel a:hover,
@@ -52,7 +86,22 @@
   background: var(--fondo-suave);
 }
 
+.panel a:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Destaca la sección disponible dentro de esta tienda frente a los enlaces a cemaco.com. */
 .panel .propio {
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--verde);
   color: var(--azul);
+  background: #f1f2ff;
   font-weight: 700;
+}
+
+.panel .propio:hover,
+.panel .propio:focus-visible {
+  color: var(--azul-oscuro);
+  background: #e5e9ff;
 }

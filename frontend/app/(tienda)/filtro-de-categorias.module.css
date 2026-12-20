@@ -1,24 +1,68 @@
+/* En celular corre en una sola fila deslizable para no ocupar varias líneas antes de los productos. */
 .filtro {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 8px;
-  margin-bottom: 24px;
+  align-items: center;
+  margin-bottom: 20px;
+  padding: 2px 2px 10px;
+  border-bottom: 1px solid #eceef4;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.filtro::-webkit-scrollbar {
+  display: none;
 }
 
 .filtro a {
-  padding: 8px 16px;
-  border: 1px solid var(--azul);
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  min-height: 38px;
+  padding: 7px 16px;
+  border: 1px solid #d9dee8;
   border-radius: 999px;
+  color: #333333;
+  background: var(--fondo);
   font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
   text-decoration: none;
+  white-space: nowrap;
+  scroll-margin-inline: 16px;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .filtro a:hover {
-  background: var(--fondo-suave);
+  border-color: var(--azul);
+  color: var(--azul);
+  background: #f1f2ff;
 }
 
 .filtro a[aria-current] {
+  border-color: var(--azul);
   color: var(--fondo);
   background: var(--azul);
+  box-shadow: 0 2px 8px rgb(16 30 141 / 18%);
   font-weight: 700;
+}
+
+.filtro a[aria-current]:hover {
+  border-color: var(--azul-oscuro);
+  color: var(--fondo);
+  background: var(--azul-oscuro);
+}
+
+@media (min-width: 768px) {
+  .filtro {
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 24px;
+    padding: 0 0 16px;
+    overflow-x: visible;
+  }
 }

@@ -9,10 +9,11 @@ export function MenuDesplegable({ id, titulo, children }: Props) {
   return (
     <>
       <button type="button" popoverTarget={id} className={estilos.boton}>
-        {titulo}
-        <IconoFlechaAbajo />
+        <span>{titulo}</span>
+        <IconoFlechaAbajo className={estilos.flecha} />
       </button>
       <div id={id} popover="auto" className={estilos.panel}>
+        <p className={estilos.tituloPanel}>{titulo}</p>
         {children}
       </div>
     </>
