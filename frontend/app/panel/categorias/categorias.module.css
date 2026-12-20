@@ -1,14 +1,104 @@
+.diseno {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.columnaLateral {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
 .tarjeta {
-  max-width: 720px;
-  margin-top: 24px;
-  padding: 20px;
-  border: 1px solid #e4e9f2;
+  padding: 22px 24px;
+  border: 1px solid #e2e6f0;
   border-radius: var(--radio-tarjeta);
   background: var(--fondo);
+  box-shadow: 0 2px 10px rgb(16 30 141 / 5%);
+}
+
+.tituloTarjeta {
+  margin: 0 0 8px;
+  color: var(--texto);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.descripcionTarjeta {
+  margin: 0 0 18px;
+  color: var(--texto-suave);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.notas {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--texto-suave);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.notas li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.puntoNota {
+  width: 7px;
+  height: 7px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--azul);
+  flex-shrink: 0;
+}
+
+.tarjetaLista {
+  overflow: hidden;
+  border: 1px solid #e2e6f0;
+  border-radius: var(--radio-tarjeta);
+  background: var(--fondo);
+  box-shadow: 0 4px 16px rgb(16 30 141 / 6%);
+}
+
+.cabeceraLista {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid #e2e6f0;
+  background: #f1f2ff;
+}
+
+.cabeceraLista h2 {
+  margin: 0;
+  color: #2c3556;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.etiquetaAcciones {
+  display: none;
+  color: #2c3556;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
 }
 
 .lista {
-  margin: 20px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -16,21 +106,116 @@
 .fila {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px 8px;
   align-items: flex-start;
-  padding: 12px 0;
-  border-top: 1px solid #e4e9f2;
+  padding: 14px 20px;
+  transition: background-color 0.15s ease;
 }
 
-.formulario {
+.fila + .fila {
+  border-top: 1px solid #eef1f7;
+}
+
+.fila:hover {
+  background: #fafbff;
+}
+
+.formularioCrear {
   display: flex;
-  flex: 1 1 260px;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.etiquetaCampo {
+  margin: 0 0 -6px;
+  color: var(--texto);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.formularioEditar {
+  display: flex;
+  flex: 1 1 240px;
   flex-wrap: wrap;
   gap: 8px;
+  align-items: center;
+  min-width: 0;
 }
 
-.formulario input {
+.entrada {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--borde-campo);
+  border-radius: var(--radio);
+  color: var(--texto);
+  background: var(--fondo);
+  font: inherit;
+  font-size: 16px;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.formularioEditar .entrada {
   flex: 1 1 180px;
+  width: auto;
+  min-height: 40px;
+}
+
+.entrada:focus {
+  border-color: var(--azul);
+}
+
+.entrada[aria-invalid="true"] {
+  border-color: var(--rojo);
+  background: #fff7f8;
+}
+
+.botonAgregar {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Acción secundaria en cada fila para no competir con Agregar. */
+.botonGuardar {
+  min-height: 38px;
+  padding: 7px 14px;
+  border: 1px solid #cbd3e6;
+  border-radius: 8px;
+  color: var(--azul);
+  background: var(--fondo);
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.botonGuardar:hover {
+  border-color: var(--azul);
+  color: var(--azul);
+  background: #f1f2ff;
+}
+
+.zonaEliminar {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+}
+
+.zonaEliminar button {
+  min-height: 38px;
 }
 
 /* Cada mensaje ocupa su propia línea, debajo del campo y del botón. */
@@ -38,7 +223,15 @@
 .error {
   flex-basis: 100%;
   margin: 0;
-  font-size: 14px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.estado {
+  padding: 6px 12px;
+  border-radius: 8px;
+  color: #255900;
+  background: #edf8d6;
 }
 
 .estado:empty {
@@ -46,5 +239,48 @@
 }
 
 .error {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
   color: var(--rojo);
+  line-height: 1.35;
+}
+
+.iconoAlerta {
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+
+.vacio {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  padding: 44px 20px;
+  color: var(--texto-suave);
+  text-align: center;
+}
+
+.vacio p {
+  margin: 0;
+  color: var(--texto);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.vacio span {
+  font-size: 13px;
+}
+
+@media (min-width: 640px) {
+  .etiquetaAcciones {
+    display: inline;
+  }
+}
+
+@media (min-width: 960px) {
+  .diseno {
+    grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+    gap: 24px;
+  }
 }

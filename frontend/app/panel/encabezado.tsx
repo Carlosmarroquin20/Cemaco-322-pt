@@ -4,7 +4,13 @@ import estilos from "./encabezado.module.css";
 import { IconoUsuarioPanel } from "./iconos-panel";
 import type { Sesion } from "./sesion";
 
-export function Encabezado({ sesion }: { sesion: Sesion }) {
+export function Encabezado({
+  sesion,
+  actual = "productos",
+}: {
+  sesion: Sesion;
+  actual?: "productos" | "categorias";
+}) {
   return (
     <header className={estilos.encabezado}>
       <div className={estilos.interior}>
@@ -16,8 +22,15 @@ export function Encabezado({ sesion }: { sesion: Sesion }) {
         </div>
 
         <nav aria-label="Secciones del panel" className={estilos.secciones}>
-          <Link href="/panel">Productos</Link>
-          <Link href="/panel/categorias">Categorías</Link>
+          <Link href="/panel" aria-current={actual === "productos" ? "page" : undefined}>
+            Productos
+          </Link>
+          <Link
+            href="/panel/categorias"
+            aria-current={actual === "categorias" ? "page" : undefined}
+          >
+            Categorías
+          </Link>
         </nav>
 
         <div className={estilos.cuenta}>

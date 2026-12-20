@@ -23,4 +23,18 @@ test.each([
     "Jardín",
   );
   expect(screen.queryAllByRole("button", { name: "Eliminar Jardín" })).toHaveLength(botones);
+  expect(screen.getByRole("link", { name: "Categorías" }).getAttribute("aria-current")).toBe(
+    "page",
+  );
+  expect(screen.getByRole("link", { name: "Productos" }).getAttribute("aria-current")).toBeNull();
+});
+
+test("sin categorías muestra un mensaje claro", async () => {
+  consultar.mockImplementation(async (ruta: string) =>
+    ruta === "/sesion" ? { correo: "a@prueba.test", rol: "Administrador" } : [],
+  );
+
+  render(await Page());
+
+  expect(screen.getByText("Todavía no hay categorías registradas.")).toBeDefined();
 });

@@ -47,18 +47,32 @@
 .secciones {
   display: flex;
   flex: 1;
-  gap: 18px;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
 }
 
 .secciones a {
-  color: var(--fondo);
+  padding: 7px 14px;
+  border-radius: 999px;
+  color: rgb(255 255 255 / 86%);
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .secciones a:hover {
-  text-decoration: underline;
+  color: var(--fondo);
+  background: rgb(255 255 255 / 12%);
+}
+
+.secciones a[aria-current="page"] {
+  color: var(--fondo);
+  background: rgb(255 255 255 / 20%);
+  box-shadow: inset 0 -2px 0 var(--verde);
 }
 
 .cuenta {
