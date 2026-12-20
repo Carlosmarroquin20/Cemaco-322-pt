@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Cemaco.Application;
 using Cemaco.Application.Productos;
+using Cemaco.Domain;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Cemaco.Api.Tienda;
@@ -18,8 +19,10 @@ internal static class TiendaEndpoints
     private static async Task<Ok<Pagina<ProductoDeTienda>>> ListarAsync(
         ProductoService productos,
         CancellationToken cancelacion,
-        [Range(1, 10_000, ErrorMessage = "La página no es válida.")] int pagina = 1) =>
-        TypedResults.Ok(await productos.ListarProductosDeTiendaAsync(pagina, cancelacion));
+        [Range(1, 10_000, ErrorMessage = "La página no es válida.")] int pagina = 1,
+        // Sin esto se aceptaría cualquier número, como 99.
+        [EnumDataType(typeof(Categoria), ErrorMessage = "La categoría no es válida.")] Categoria? categoria = null) =>
+        TypedResults.Ok(await productos.ListarProductosDeTiendaAsync(pagina, categoria, cancelacion));
 
     private static async Task<Results<FileStreamHttpResult, NotFound>> AbrirImagenAsync(
         Guid id,

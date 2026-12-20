@@ -55,6 +55,30 @@ public class TiendaTests(ApiConBase api)
         Assert.Equal(producto.Imagenes[0], listado.Imagen);
     }
 
+    [Fact]
+    public async Task Filtra_por_categoria()
+    {
+        var vajilla = await CrearProductoAsync(categoria: Categoria.MesaYVajilla);
+        var oculta = await CrearProductoAsync(inventario: 5, categoria: Categoria.MesaYVajilla);
+        var olla = await CrearProductoAsync(categoria: Categoria.OllasYSartenes);
+
+        var listados = (await ListarTodoAsync("&categoria=MesaYVajilla")).Select(producto => producto.Id).ToList();
+
+        Assert.Contains(vajilla.Id, listados);
+        Assert.DoesNotContain(oculta.Id, listados);
+        Assert.DoesNotContain(olla.Id, listados);
+    }
+
+    [Theory]
+    [InlineData("Jardin")]
+    [InlineData("99")]
+    public async Task Una_categoria_que_no_existe_responde_400(string categoria)
+    {
+        var respuesta = await api.CreateClient().GetAsync($"{Productos}?categoria={categoria}", Cancelacion);
+
+        Assert.Equal(HttpStatusCode.BadRequest, respuesta.StatusCode);
+    }
+
     [Theory]
     [InlineData("", 40)]
     [InlineData("?miniatura=true", 20)]
@@ -130,13 +154,13 @@ public class TiendaTests(ApiConBase api)
         return JsonSerializer.Serialize(cuerpo);
     }
 
-    private async Task<List<ProductoDeTienda>> ListarTodoAsync()
+    private async Task<List<ProductoDeTienda>> ListarTodoAsync(string filtro = "")
     {
         var cliente = api.CreateClient();
         var todos = new List<ProductoDeTienda>();
         for (var numero = 1; ; numero++)
         {
-            var pagina = await cliente.GetFromJsonAsync<Pagina<ProductoDeTienda>>($"{Productos}?pagina={numero}", Cancelacion);
+            var pagina = await cliente.GetFromJsonAsync<Pagina<ProductoDeTienda>>($"{Productos}?pagina={numero}{filtro}", Cancelacion);
             todos.AddRange(pagina!.Elementos);
             if (pagina.Elementos.Count == 0)
             {
@@ -146,12 +170,17 @@ public class TiendaTests(ApiConBase api)
         }
     }
 
-    private async Task<Producto> CrearProductoAsync(int inventario = 6, bool conImagen = true, bool eliminado = false)
+    private async Task<Producto> CrearProductoAsync(
+        int inventario = 6,
+        bool conImagen = true,
+        bool eliminado = false,
+        Categoria categoria = Categoria.OllasYSartenes)
     {
         var producto = new Producto(ProductoTests.Datos with
         {
             Sku = $"T-{Guid.NewGuid():N}"[..20],
             Inventario = inventario,
+            Categoria = categoria,
         });
         if (conImagen)
         {

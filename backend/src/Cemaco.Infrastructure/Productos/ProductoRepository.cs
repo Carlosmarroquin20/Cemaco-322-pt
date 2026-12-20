@@ -11,8 +11,17 @@ internal sealed class ProductoRepository(CemacoDbContext db) : IProductoReposito
     public Task<Pagina<Producto>> ListarAsync(int numero, CancellationToken cancelacion) =>
         PaginarAsync(db.Productos, numero, cancelacion);
 
-    public Task<Pagina<Producto>> ListarVisiblesEnTiendaAsync(int numero, CancellationToken cancelacion) =>
-        PaginarAsync(db.Productos.Where(Producto.VisibleEnTienda), numero, cancelacion);
+    public Task<Pagina<Producto>> ListarVisiblesEnTiendaAsync(
+        int numero, Categoria? categoria, CancellationToken cancelacion)
+    {
+        var visibles = db.Productos.Where(Producto.VisibleEnTienda);
+        if (categoria is not null)
+        {
+            visibles = visibles.Where(producto => producto.Categoria == categoria);
+        }
+
+        return PaginarAsync(visibles, numero, cancelacion);
+    }
 
     public Task<Producto?> BuscarAsync(Guid id, CancellationToken cancelacion) =>
         db.Productos.SingleOrDefaultAsync(producto => producto.Id == id, cancelacion);
