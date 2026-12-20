@@ -79,6 +79,21 @@ public class CategoriasTests(ApiConBase api)
         Assert.Contains(categoria, await ListarEnTiendaAsync());
     }
 
+    [Fact]
+    public async Task Si_varias_personas_eliminan_a_la_vez_solo_una_lo_consigue_y_nadie_ve_una_falla()
+    {
+        var cliente = await EntrarComoAsync(ApiConBase.CorreoAdministrador);
+        var categoria = await CrearAsync(cliente, CrearNombre());
+
+        var respuestas = await Task.WhenAll(Enumerable.Range(0, 10).Select(_ =>
+            cliente.EnviarConTokenAsync(HttpMethod.Delete, $"{Categorias}/{categoria.Id}")));
+
+        Assert.Single(respuestas, respuesta => respuesta.StatusCode == HttpStatusCode.NoContent);
+        // 404 si llegó después; 409 si ambas alcanzaron a leerla.
+        Assert.Equal(9, respuestas.Count(respuesta =>
+            respuesta.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Conflict));
+    }
+
     [Theory]
     [InlineData("Jardín")]
     [InlineData("jardin")]
