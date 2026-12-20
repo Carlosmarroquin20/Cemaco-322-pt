@@ -70,16 +70,6 @@
   text-transform: uppercase;
 }
 
-.botonCarreta:disabled:hover {
-  background: var(--azul);
-}
-
-.avisoCarreta {
-  margin: 0;
-  color: var(--texto-suave);
-  font-size: 13px;
-}
-
 .servicios {
   display: flex;
   flex-direction: column;

@@ -109,20 +109,30 @@ test("con una sola foto y sin similares no deja partes vacías", async () => {
   render(await Page(propiedades()));
 
   expect(screen.queryAllByRole("button", { name: /^Ver la foto/ })).toEqual([]);
-  expect(screen.getByRole("button", { name: "Agregar a carreta" })).toHaveProperty(
-    "disabled",
-    true,
-  );
   expect(screen.queryByText("Productos similares")).toBeNull();
 });
 
-test("muestra el botón desactivado y los enlaces de servicios a cemaco.com", async () => {
+test("agrega la cantidad elegida al carrito y lo confirma", async () => {
   responder(olla);
   render(await Page(propiedades()));
 
-  const boton = screen.getByRole("button", { name: "Agregar a carreta" });
-  expect(boton).toHaveProperty("disabled", true);
-  expect(screen.getByText("Disponible próximamente")).toBeDefined();
+  fireEvent.change(screen.getByRole("combobox", { name: "Cantidad de Olla" }), {
+    target: { value: "3" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Agregar al carrito" }));
+  fireEvent.click(screen.getByRole("button", { name: "Agregar al carrito" }));
+
+  expect(JSON.parse(localStorage.getItem("carrito") ?? "")).toEqual([
+    { productoId: ID, cantidad: 6 },
+  ]);
+  expect(screen.getByRole("status").textContent).toBe("Tienes 6 en el carrito. Ver carrito");
+  expect(screen.getByRole("link", { name: "Ver carrito" }).getAttribute("href")).toBe("/carrito");
+  localStorage.clear();
+});
+
+test("muestra los enlaces de servicios a cemaco.com", async () => {
+  responder(olla);
+  render(await Page(propiedades()));
 
   const servicios = within(
     screen.getByRole("list", { name: "Información de servicios en cemaco.com" }),

@@ -7,6 +7,7 @@ import { ListaDeProductos } from "../../lista-de-productos";
 import { Migas } from "../../migas";
 import { SERVICIOS_CEMACO } from "../../servicios-de-cemaco";
 import comunes from "../../tienda.module.css";
+import { AgregarAlCarrito } from "./agregar-al-carrito";
 import { Galeria } from "./galeria";
 import estilos from "./page.module.css";
 
@@ -48,18 +49,7 @@ export default async function Page({ params }: Props) {
           </p>
 
           <div className={estilos.zonaCompra}>
-            <button
-              type="button"
-              disabled
-              title="Disponible próximamente"
-              aria-describedby="aviso-carreta"
-              className={estilos.botonCarreta}
-            >
-              Agregar a carreta
-            </button>
-            <p id="aviso-carreta" className={estilos.avisoCarreta}>
-              Disponible próximamente
-            </p>
+            <AgregarAlCarrito producto={id} nombre={nombre} className={estilos.botonCarreta} />
           </div>
 
           <ul className={estilos.servicios} aria-label="Información de servicios en cemaco.com">

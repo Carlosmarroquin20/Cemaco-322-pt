@@ -1,5 +1,6 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { agregarAlCarrito } from "./carrito";
 import TiendaLayout from "./layout";
 
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams() }));
@@ -51,11 +52,24 @@ test.each([
 
 // Activarlos sin que hagan nada engañaría a quien los use.
 test("lo que todavía no existe se ve, pero no se puede usar", () => {
-  for (const name of ["Iniciar sesión", "Carrito"]) {
-    const boton = screen.getByRole("button", { name });
-    expect(boton).toHaveProperty("disabled", true);
-    expect(boton.title).toBe("Disponible próximamente");
-  }
+  const boton = screen.getByRole("button", { name: "Iniciar sesión" });
+  expect(boton).toHaveProperty("disabled", true);
+  expect(boton.title).toBe("Disponible próximamente");
+});
+
+test("el carrito del header lleva a su página y cuenta lo que hay", () => {
+  const carrito = () => screen.getByRole("link", { name: /^Carrito/ });
+  expect(carrito().getAttribute("href")).toBe("/carrito");
+  expect(carrito().getAttribute("aria-label")).toBe("Carrito");
+
+  act(() => {
+    agregarAlCarrito("olla", 2);
+    agregarAlCarrito("vaso", 1);
+  });
+
+  expect(carrito().getAttribute("aria-label")).toBe("Carrito, 3 en total");
+  expect(carrito().textContent).toBe("3Carrito");
+  localStorage.clear();
 });
 
 test("el footer aclara que no es el sitio oficial y no pide datos", () => {

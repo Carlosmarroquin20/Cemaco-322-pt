@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { Buscador } from "./buscador";
+import { ContadorDelCarrito } from "./contador-del-carrito";
 import estilos from "./encabezado.module.css";
 import { EnlacesDeCemaco, SITIO_CEMACO } from "./enlaces-de-cemaco";
-import { IconoCarrito, IconoUsuario } from "./iconos";
+import { IconoUsuario } from "./iconos";
 import { MenuDesplegable } from "./menu-desplegable";
 import menu from "./menu-desplegable.module.css";
 import { DEPARTAMENTOS, SERVICIOS } from "./menus-de-cemaco";
@@ -48,10 +49,7 @@ export function Encabezado() {
             <IconoUsuario className={estilos.iconoAccion} />
             <span>Iniciar sesión</span>
           </button>
-          <button type="button" title={pendiente} disabled className={estilos.accion}>
-            <IconoCarrito className={estilos.iconoAccion} />
-            <span>Carrito</span>
-          </button>
+          <ContadorDelCarrito />
         </div>
       </div>
 
