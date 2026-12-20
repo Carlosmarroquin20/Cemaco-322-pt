@@ -3,9 +3,10 @@
 Prueba técnica: tienda en línea con una vista pública de productos y un panel de administración con
 roles. El detalle está en [docs/alcance.md](docs/alcance.md).
 
-**Estado:** fase 7 completa. Está todo lo obligatorio y los primeros extras: categorías que se administran en el
-panel, página de cada producto con similares, filtro por categoría, SKU automático y buscador con sugerencias. Las medidas de seguridad
-están en [SECURITY.md](SECURITY.md). Faltan el despliegue y los demás extras.
+**Estado:** fase 8 completa. Está todo lo obligatorio y los primeros extras: categorías que se administran en el
+panel, página de cada producto con similares, filtro por categoría, SKU automático, buscador con sugerencias y
+carrito sin cuenta. Las medidas de seguridad están en [SECURITY.md](SECURITY.md). Faltan el despliegue y los demás
+extras.
 
 ## Cómo levantarlo
 
@@ -72,7 +73,8 @@ El navegador solo habla con Next.js. El porqué está en el
 [ADR 0005](docs/adr/0005-imagenes-de-productos.md). Las decisiones del panel están en el
 [ADR 0006](docs/adr/0006-pantallas-del-panel.md), las de la tienda, en el
 [ADR 0007](docs/adr/0007-tienda.md), las de las categorías, en el
-[ADR 0008](docs/adr/0008-categorias.md), y las del buscador, en el [ADR 0009](docs/adr/0009-buscador.md).
+[ADR 0008](docs/adr/0008-categorias.md), las del buscador, en el [ADR 0009](docs/adr/0009-buscador.md), y las del
+carrito, en el [ADR 0010](docs/adr/0010-carrito.md).
 
 ## Pruebas
 

@@ -80,6 +80,7 @@ justifica.
 
 ### Compra (E)
 11. El carrito funciona sin cuenta. Para continuar el pedido se pide sesión y el carrito se conserva.
+    Hasta 10 unidades de cada producto; el precio se toma siempre del servidor.
 12. Cuenta de cliente con correo y contraseña. Al crearla se emite una **Tarjeta Cemaco Demo** con
     número, vencimiento, CVV y saldo de prueba.
 13. La tarjeta:
