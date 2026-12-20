@@ -67,21 +67,11 @@ jobs:
             --command "select distinct usename, has_schema_privilege(usename, 'public', 'CREATE')
                        from pg_stat_activity where datname = 'cemaco' and pid <> pg_backend_pid()" \
             | grep --line-regexp 'cemaco_api|f'
-          # Las pruebas corren en Ubuntu. Aquí se comprueba que el código nativo de las imágenes sirve en Alpine.
-          panel=http://127.0.0.1:3000/api/panel
-          enviar() {
-            token="$(curl --fail --silent --cookie cookies --cookie-jar cookies "$panel/csrf" | jq --raw-output .token)"
-            curl --fail --silent --show-error --cookie cookies --cookie-jar cookies \
-              --header "RequestVerificationToken: $token" "$@"
-          }
-          touch cookies
-          enviar --json "{\"correo\":\"$ADMIN_CORREO\",\"contrasena\":\"$ADMIN_CONTRASENA\"}" "$panel/sesion"
-          imagenes="$(enviar --json '{"nombre":"Olla de la CI","descripcion":"Prueba","precio":1,"sku":"CI-1","inventario":6}' \
-            "$panel/productos" | jq --raw-output '"\(.id)/imagenes?version=\(.version)"')"
-          base64 --decode > punto.png \
-            <<< 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
-          enviar --data-binary @punto.png "$panel/productos/$imagenes" | jq --exit-status .visibleEnTienda
-          curl --fail --silent --show-error http://127.0.0.1:3000/productos | grep --only-matching 'Olla de la CI'
+          # Crea los productos de ejemplo por la API. También comprueba que el código nativo de las imágenes sirve
+          # en Alpine: las pruebas corren en Ubuntu. De los 12, dos no cumplen las reglas para publicarse.
+          PANEL_CORREO="$ADMIN_CORREO" PANEL_CONTRASENA="$ADMIN_CONTRASENA" node ejemplos/cargar.mjs
+          curl --fail --silent --show-error http://127.0.0.1:3000/api/productos | jq --exit-status '.total == 10'
+          curl --fail --silent --show-error http://127.0.0.1:3000/productos | grep --only-matching 'Vajilla blanca'
       - name: Buscar vulnerabilidades en las imágenes
         # Trivy recibe cada imagen como archivo: así no necesita controlar Docker.
         run: |
