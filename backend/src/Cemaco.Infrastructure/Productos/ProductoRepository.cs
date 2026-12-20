@@ -42,16 +42,12 @@ internal sealed class ProductoRepository(CemacoDbContext db) : IProductoReposito
             .SingleOrDefaultAsync(cancelacion) ?? new(0, 0, 0, 0);
 
     public Task<Pagina<Producto>> ListarVisiblesEnTiendaAsync(
-        int numero, Guid? categoriaId, CancellationToken cancelacion)
-    {
-        var visibles = db.Productos.Where(Producto.VisibleEnTienda);
-        if (categoriaId is not null)
-        {
-            visibles = visibles.Where(producto => producto.CategoriaId == categoriaId);
-        }
+        int numero, Guid? categoriaId, CancellationToken cancelacion) =>
+        PaginarAsync(FiltrarVisibles(categoriaId), numero, cancelacion);
 
-        return PaginarAsync(visibles, numero, cancelacion);
-    }
+    public async Task<IReadOnlyList<Producto>> ListarTodosLosVisiblesAsync(
+        Guid? categoriaId, CancellationToken cancelacion) =>
+        await FiltrarVisibles(categoriaId).AsNoTracking().ToListAsync(cancelacion);
 
     public async Task<IReadOnlyList<Producto>> ListarSimilaresAsync(
         Producto producto, int cantidad, CancellationToken cancelacion) =>
@@ -101,6 +97,12 @@ internal sealed class ProductoRepository(CemacoDbContext db) : IProductoReposito
         {
             throw new ConflictoException("La categoría elegida ya no existe. Elige otra.", error);
         }
+    }
+
+    private IQueryable<Producto> FiltrarVisibles(Guid? categoriaId)
+    {
+        var visibles = db.Productos.Where(Producto.VisibleEnTienda);
+        return categoriaId is null ? visibles : visibles.Where(producto => producto.CategoriaId == categoriaId);
     }
 
     private static async Task<Pagina<Producto>> PaginarAsync(

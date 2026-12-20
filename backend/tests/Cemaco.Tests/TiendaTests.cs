@@ -80,6 +80,61 @@ public class TiendaTests(ApiConBase api)
     }
 
     [Fact]
+    public async Task Busca_solo_entre_los_publicados_y_se_combina_con_la_categoria()
+    {
+        var nombre = $"Paella{Guid.NewGuid():N}";
+        var visible = await CrearProductoAsync(nombre: nombre);
+        await CrearProductoAsync(nombre: nombre, inventario: 5);
+        await CrearProductoAsync(nombre: nombre, conImagen: false);
+        await CrearProductoAsync(nombre: nombre, eliminado: true);
+
+        var encontrados = await ListarTodoAsync($"&buscar={nombre}");
+        var enSuCategoria = await ListarTodoAsync($"&buscar={nombre}&categoria={CategoriasIniciales.OllasYSartenes}");
+        var enOtra = await ListarTodoAsync($"&buscar={nombre}&categoria={CategoriasIniciales.Utensilios}");
+
+        Assert.Equal([visible.Id], encontrados.Select(producto => producto.Id));
+        Assert.Equal([visible.Id], enSuCategoria.Select(producto => producto.Id));
+        Assert.Empty(enOtra);
+    }
+
+    // La tienda no muestra el SKU: encontrarlo aquí permitiría adivinarlo letra por letra.
+    [Fact]
+    public async Task No_busca_por_SKU()
+    {
+        var producto = await CrearProductoAsync();
+
+        Assert.Empty(await ListarTodoAsync($"&buscar={producto.Sku}"));
+    }
+
+    [Fact]
+    public async Task Los_resultados_de_una_busqueda_tambien_van_por_paginas()
+    {
+        var nombre = $"Wok{Guid.NewGuid():N}";
+        for (var i = 0; i < 21; i++)
+        {
+            await CrearProductoAsync(nombre: nombre);
+        }
+
+        var segunda = await api.CreateClient()
+            .GetFromJsonAsync<Pagina<ProductoDeTienda>>($"{Productos}?pagina=2&buscar={nombre}", Cancelacion);
+
+        Assert.Equal((21, 2), (segunda!.Total, segunda.Paginas));
+        Assert.Single(segunda.Elementos);
+        Assert.Equal(21, (await ListarTodoAsync($"&buscar={nombre}")).DistinctBy(producto => producto.Id).Count());
+    }
+
+    [Theory]
+    [InlineData(100, HttpStatusCode.OK)]
+    [InlineData(101, HttpStatusCode.BadRequest)]
+    public async Task El_texto_de_la_busqueda_tiene_un_largo_maximo(int largo, HttpStatusCode esperado)
+    {
+        var respuesta = await api.CreateClient()
+            .GetAsync($"{Productos}?buscar={new string('a', largo)}", Cancelacion);
+
+        Assert.Equal(esperado, respuesta.StatusCode);
+    }
+
+    [Fact]
     public async Task El_detalle_muestra_el_producto_sin_datos_internos()
     {
         var producto = await CrearProductoAsync();
@@ -230,7 +285,8 @@ public class TiendaTests(ApiConBase api)
         bool conImagen = true,
         bool eliminado = false,
         Guid? categoria = null,
-        decimal precio = 159.99m)
+        decimal precio = 159.99m,
+        string? nombre = null)
     {
         var producto = new Producto(ProductoTests.Datos with
         {
@@ -238,6 +294,7 @@ public class TiendaTests(ApiConBase api)
             Inventario = inventario,
             CategoriaId = categoria ?? CategoriasIniciales.OllasYSartenes,
             Precio = precio,
+            Nombre = nombre ?? ProductoTests.Datos.Nombre,
         });
         if (conImagen)
         {

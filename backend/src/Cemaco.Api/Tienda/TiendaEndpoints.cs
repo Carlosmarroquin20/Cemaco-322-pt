@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Cemaco.Application;
+using Cemaco.Application.Busqueda;
 using Cemaco.Application.Categorias;
 using Cemaco.Application.Productos;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -22,8 +23,9 @@ internal static class TiendaEndpoints
         ProductoService productos,
         CancellationToken cancelacion,
         [Range(1, 10_000, ErrorMessage = "La página no es válida.")] int pagina = 1,
+        [MaxLength(Buscador.TextoMaximo, ErrorMessage = "La búsqueda acepta hasta {1} caracteres.")] string buscar = "",
         Guid? categoria = null) =>
-        TypedResults.Ok(await productos.ListarProductosDeTiendaAsync(pagina, categoria, cancelacion));
+        TypedResults.Ok(await productos.ListarProductosDeTiendaAsync(pagina, buscar, categoria, cancelacion));
 
     private static async Task<Results<Ok<DetalleDeTienda>, NotFound>> BuscarAsync(
         Guid id, ProductoService productos, CancellationToken cancelacion) =>

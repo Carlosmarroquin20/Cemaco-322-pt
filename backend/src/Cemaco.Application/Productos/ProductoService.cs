@@ -1,3 +1,4 @@
+using Cemaco.Application.Busqueda;
 using Cemaco.Application.Categorias;
 using Cemaco.Domain;
 
@@ -18,9 +19,11 @@ public sealed class ProductoService(IProductoRepository productos, ICategoriaRep
         productos.ResumirAsync(cancelacion);
 
     public async Task<Pagina<ProductoDeTienda>> ListarProductosDeTiendaAsync(
-        int numero, Guid? categoriaId, CancellationToken cancelacion)
+        int numero, string busqueda, Guid? categoriaId, CancellationToken cancelacion)
     {
-        var pagina = await productos.ListarVisiblesEnTiendaAsync(numero, categoriaId, cancelacion);
+        var pagina = string.IsNullOrWhiteSpace(busqueda)
+            ? await productos.ListarVisiblesEnTiendaAsync(numero, categoriaId, cancelacion)
+            : await BuscarEnTiendaAsync(numero, busqueda, categoriaId, cancelacion);
         return new([.. pagina.Elementos.Select(ProductoDeTienda.De)], pagina.Numero, pagina.Total);
     }
 
@@ -78,6 +81,20 @@ public sealed class ProductoService(IProductoRepository productos, ICategoriaRep
         producto.Eliminar();
         await productos.GuardarAsync(cancelacion);
         return true;
+    }
+
+    private async Task<Pagina<Producto>> BuscarEnTiendaAsync(
+        int numero, string busqueda, Guid? categoriaId, CancellationToken cancelacion)
+    {
+        var visibles = await productos.ListarTodosLosVisiblesAsync(categoriaId, cancelacion);
+        var nombres = (await categorias.ListarAsync(cancelacion))
+            .ToDictionary(categoria => categoria.Id, categoria => categoria.Nombre);
+
+        var encontrados = Buscador.Buscar(busqueda, visibles, nombres);
+        return new(
+            [.. encontrados.Skip((numero - 1) * Pagina<Producto>.Tamano).Take(Pagina<Producto>.Tamano)],
+            numero,
+            encontrados.Count);
     }
 
     private async Task<DatosDeProducto> AsignarSkuAsync(DatosDeProducto datos, CancellationToken cancelacion)
