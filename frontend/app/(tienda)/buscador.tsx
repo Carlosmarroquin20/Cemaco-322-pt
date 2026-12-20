@@ -8,17 +8,41 @@ import { formatearPrecio } from "../precio";
 import estilos from "./buscador.module.css";
 import { borrarRecientes, guardarReciente, leerRecientes } from "./busquedas-recientes";
 import type { ProductoDeTienda } from "./consultar-productos";
-import { IconoLupa, IconoReloj } from "./iconos";
+import { IconoLupa } from "./iconos";
 
 const MAXIMAS = 5;
 /** Sin esta espera se consultaría la API por cada letra. */
 const ESPERA_MS = 250;
+/** Solo de referencia visual en el desplegable, como en cemaco.com. */
+const POPULARES = ["Ollas de presión", "Sartenes", "Baterías de cocina", "Cafeteras", "Vajillas"];
+
+function IconoTendencia({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 18 12"
+      width="16"
+      height="11"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+    >
+      <path
+        d="M1.5 10.5 6.5 5.5 9.8 8.5 16.5 1.8m0 0h-4.3m4.3 0v4.3"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
 /** Un formulario normal: funciona sin las sugerencias y la búsqueda queda en la dirección. */
 export function Buscador() {
   const buscado = useSearchParams().get("buscar") ?? "";
   const [sugerencias, setSugerencias] = useState<ProductoDeTienda[]>([]);
   const [recientes, setRecientes] = useState<string[]>([]);
+  const [mostrarPanelVacio, setMostrarPanelVacio] = useState(false);
   const campo = useRef<HTMLInputElement>(null);
   const consulta = useRef<AbortController>(null);
 
@@ -26,11 +50,14 @@ export function Buscador() {
     consulta.current?.abort();
     setSugerencias([]);
     setRecientes([]);
+    setMostrarPanelVacio(false);
   }
 
   /** Solo con el campo vacío: al escribir, ese lugar es de las sugerencias. */
   function mostrarRecientes(texto: string) {
-    setRecientes(texto.trim() ? [] : leerRecientes());
+    const vacio = !texto.trim();
+    setMostrarPanelVacio(vacio);
+    setRecientes(vacio ? leerRecientes().slice(0, MAXIMAS) : []);
   }
 
   async function sugerir(texto: string) {
@@ -93,6 +120,7 @@ export function Buscador() {
           ref={campo}
           type="search"
           name="buscar"
+          autoComplete="off"
           aria-label="Buscar productos"
           placeholder="¿Qué estás buscando?"
           required
@@ -111,64 +139,92 @@ export function Buscador() {
       </form>
 
       {sugerencias.length > 0 && (
-        <ul aria-label="Sugerencias" className={estilos.sugerencias} onMouseDown={conservarFoco}>
-          {sugerencias.map(({ id, nombre, precio, imagen }) => (
-            <li key={id}>
-              <Link
-                href={`/productos/${id}`}
-                prefetch={false}
-                className={estilos.sugerencia}
-                onClick={cerrar}
-              >
-                {/* biome-ignore lint/performance/noImgElement: la misma razón que en la tarjeta de un producto. */}
-                <img
-                  src={`/api/productos/${id}/imagenes/${imagen}?miniatura=true`}
-                  alt=""
-                  width={44}
-                  height={44}
-                />
-                <span className={estilos.nombre}>{nombre}</span>
-                <span className={estilos.precio}>{formatearPrecio(precio)}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <div className={estilos.panel}>
+          <p className={estilos.tituloPanel}>Productos sugeridos</p>
+          <ul
+            aria-label="Sugerencias"
+            className={estilos.listaSugerencias}
+            onMouseDown={conservarFoco}
+          >
+            {sugerencias.map(({ id, nombre, precio, imagen }) => (
+              <li key={id}>
+                <Link
+                  href={`/productos/${id}`}
+                  prefetch={false}
+                  className={estilos.sugerencia}
+                  onClick={cerrar}
+                >
+                  <span className={estilos.marcoMiniatura}>
+                    {/* biome-ignore lint/performance/noImgElement: la misma razón que en la tarjeta de un producto. */}
+                    <img
+                      src={`/api/productos/${id}/imagenes/${imagen}?miniatura=true`}
+                      alt=""
+                      width={44}
+                      height={44}
+                    />
+                  </span>
+                  <span className={estilos.nombre}>{nombre}</span>
+                  <span className={estilos.precio}>{formatearPrecio(precio)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
-      {recientes.length > 0 && (
-        <ul
-          aria-label="Búsquedas recientes"
-          className={estilos.sugerencias}
-          onMouseDown={conservarFoco}
-        >
-          {recientes.map((texto) => (
-            <li key={texto}>
-              <Link
-                href={`/productos?${new URLSearchParams({ buscar: texto })}`}
-                prefetch={false}
-                className={estilos.sugerencia}
-                onClick={() => {
-                  guardarReciente(texto);
-                  cerrar();
-                }}
+      {mostrarPanelVacio && (
+        <div className={estilos.panelRecientes}>
+          {recientes.length > 0 && (
+            <div className={estilos.bloqueRecientes}>
+              <p className={estilos.tituloRecientes}>Búsquedas recientes</p>
+              <ul
+                aria-label="Búsquedas recientes"
+                className={estilos.listaRecientes}
+                onMouseDown={conservarFoco}
               >
-                <IconoReloj className={estilos.reloj} />
-                <span className={estilos.nombre}>{texto}</span>
-              </Link>
-            </li>
-          ))}
-          <li>
-            <button
-              type="button"
-              className={estilos.borrar}
-              onClick={() => {
-                borrarRecientes();
-                volverAlCampo();
-              }}
-            >
-              Borrar búsquedas recientes
-            </button>
-          </li>
-        </ul>
+                {recientes.map((texto) => (
+                  <li key={texto}>
+                    <Link
+                      href={`/productos?${new URLSearchParams({ buscar: texto })}`}
+                      prefetch={false}
+                      className={estilos.chipReciente}
+                      onClick={() => {
+                        guardarReciente(texto);
+                        cerrar();
+                      }}
+                    >
+                      <span className={estilos.textoChip}>{texto}</span>
+                    </Link>
+                  </li>
+                ))}
+                <li className={estilos.itemBorrar}>
+                  <button
+                    type="button"
+                    aria-label="Borrar búsquedas recientes"
+                    className={estilos.borrar}
+                    onClick={() => {
+                      borrarRecientes();
+                      volverAlCampo();
+                    }}
+                  >
+                    Borrar
+                  </button>
+                </li>
+              </ul>
+            </div>
+          )}
+
+          <div className={recientes.length > 0 ? estilos.bloquePopularesConSeparacion : undefined}>
+            <p className={estilos.tituloPopulares}>Búsquedas populares</p>
+            <ul aria-label="Búsquedas populares" className={estilos.listaPopulares}>
+              {POPULARES.map((termino) => (
+                <li key={termino} className={estilos.itemPopular}>
+                  <span className={estilos.chipPopular}>{termino}</span>
+                  <IconoTendencia className={estilos.iconoTendencia} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       )}
       {/* Quien usa un lector de pantalla no ve aparecer la lista. */}
       <p role="status" className={estilos.aviso}>

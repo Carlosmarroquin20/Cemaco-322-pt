@@ -202,3 +202,13 @@ test.each([
   expect(screen.queryByRole("link")).toBeNull();
   expect(campo()).toHaveProperty("disabled", false);
 });
+
+test("con el campo vacío muestra búsquedas populares solo de referencia visual", () => {
+  render(<Buscador />);
+
+  escribir("");
+
+  expect(screen.getByText("Búsquedas populares")).toBeDefined();
+  expect(screen.getByText("Ollas de presión")).toBeDefined();
+  expect(enlaces()).toEqual([]);
+});

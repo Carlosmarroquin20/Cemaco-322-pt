@@ -11,9 +11,11 @@
 
 .entrada {
   height: 40px;
-  padding: 6px 46px 6px 14px;
+  padding: 6px 46px 6px 16px;
   border: 1px solid var(--fondo);
+  border-radius: 6px;
   color: var(--texto);
+  background: var(--fondo);
   /* Con menos de 16 px, el iPhone acerca la página al tocar el campo. */
   font-size: 16px;
 }
@@ -28,10 +30,11 @@
   right: 0;
   display: grid;
   place-items: center;
-  width: 42px;
+  width: 44px;
   height: 40px;
   padding: 0;
   border: 0;
+  border-radius: 0 6px 6px 0;
   color: #333333;
   background: transparent;
 }
@@ -41,30 +44,83 @@
   background: transparent;
 }
 
-.sugerencias {
+.panel,
+.panelRecientes {
   position: absolute;
-  top: calc(100% + 6px);
+  top: calc(100% + 8px);
   right: 0;
   left: 0;
-  z-index: 20;
-  margin: 0;
-  padding: 6px 0;
-  border: 1px solid var(--borde);
-  border-radius: var(--radio);
+  z-index: 30;
+  border: 1px solid #e2e6f0;
+  border-radius: 12px;
+  color: var(--texto);
   background: var(--fondo);
-  box-shadow: var(--sombra);
+  box-shadow: 0 12px 32px rgb(16 30 141 / 16%);
+}
+
+.panel {
+  padding: 14px 12px 10px;
+}
+
+.panelRecientes {
+  padding: 18px 20px 20px;
+}
+
+.bloqueRecientes {
+  position: relative;
+}
+
+.tituloPanel,
+.tituloRecientes,
+.tituloPopulares {
+  margin: 0;
+  color: var(--texto);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.tituloPanel {
+  margin-bottom: 10px;
+  padding: 0 8px 10px;
+  border-bottom: 1px solid #eef1f7;
+}
+
+/* Reserva espacio a la derecha para el botón Borrar, al estilo de cemaco.com. */
+.tituloRecientes {
+  margin-bottom: 14px;
+  padding-right: 68px;
+}
+
+.tituloPopulares {
+  margin-bottom: 14px;
+}
+
+.listaSugerencias,
+.listaRecientes,
+.listaPopulares {
+  margin: 0;
+  padding: 0;
   list-style: none;
+}
+
+.listaSugerencias {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .sugerencia {
   display: flex;
   gap: 12px;
   align-items: center;
-  min-height: 44px;
-  padding: 8px 14px;
+  min-height: 56px;
+  padding: 8px 10px;
+  border-radius: 8px;
   color: var(--texto);
   font-size: 14px;
   text-decoration: none;
+  transition: background-color 0.15s ease;
 }
 
 .sugerencia:hover,
@@ -76,46 +132,139 @@
   outline-offset: -3px;
 }
 
-.sugerencia img {
+.marcoMiniatura {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  padding: 4px;
+  border: 1px solid #eceef4;
+  border-radius: 8px;
+  background: var(--fondo);
+}
+
+.marcoMiniatura img {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
 }
 
 .nombre {
   flex: 1;
   min-width: 0;
+  color: #111111;
+  line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
-.reloj {
-  flex-shrink: 0;
-  color: var(--texto-suave);
+.precio {
+  color: #111111;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.listaRecientes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.listaRecientes li {
+  max-width: 100%;
+}
+
+/* Etiquetas suaves en columna, igual que las búsquedas recientes de cemaco.com. */
+.chipReciente {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 34px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  color: #222222;
+  background: #f2f2f2;
+  font-size: 14px;
+  line-height: 1.35;
+  text-decoration: none;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.chipReciente:hover,
+.chipReciente:focus-visible {
+  color: var(--azul);
+  background: #e7ebff;
+}
+
+.textoChip {
+  overflow-wrap: anywhere;
+}
+
+/* Visualmente arriba a la derecha; en el DOM va al final para que ArrowDown llegue desde la lista. */
+.itemBorrar {
+  position: absolute;
+  top: -6px;
+  right: -4px;
 }
 
 .borrar {
-  width: 100%;
-  min-height: 44px;
-  padding: 10px 14px;
+  min-height: 34px;
+  padding: 4px 6px;
   border: 0;
-  border-radius: 0;
-  color: var(--azul);
+  border-radius: 6px;
+  color: #222222;
   background: transparent;
   font-size: 14px;
-  text-align: left;
+  font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .borrar:hover,
 .borrar:focus-visible {
-  background: var(--fondo-suave);
+  color: var(--azul);
+  background: #f1f2ff;
 }
 
-.borrar:focus-visible {
-  outline-offset: -3px;
+.bloquePopularesConSeparacion {
+  margin-top: 22px;
 }
 
-.precio {
-  font-weight: 700;
-  white-space: nowrap;
+.listaPopulares {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.itemPopular {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  max-width: 100%;
+}
+
+.chipPopular {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  color: #222222;
+  background: #f2f2f2;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.iconoTendencia {
+  flex-shrink: 0;
+  color: #00b140;
 }
 
 /* Solo para lectores de pantalla. */
