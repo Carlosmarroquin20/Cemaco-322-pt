@@ -2,16 +2,10 @@ import Link from "next/link";
 import { CarruselPortada } from "./carrusel-portada";
 import { listarProductos } from "./consultar-productos";
 import { SITIO_CEMACO } from "./enlaces-de-cemaco";
-import {
-  IconoAutoservicio,
-  IconoAyuda,
-  IconoEnlaceExterno,
-  IconoEscudo,
-  IconoFlechaDerecha,
-  IconoTarjetaPago,
-} from "./ilustraciones-inicio";
+import { IconoEnlaceExterno, IconoFlechaDerecha } from "./ilustraciones-inicio";
 import { ListaDeProductos } from "./lista-de-productos";
 import estilos from "./page.module.css";
+import { SERVICIOS_CEMACO } from "./servicios-de-cemaco";
 import comunes from "./tienda.module.css";
 
 const CANTIDAD_DE_MUESTRA = 5;
@@ -27,33 +21,6 @@ const ACCESOS_CEMACO = [
     imagen: "/inicio/cat-bodas.webp",
   },
   { titulo: "Tiendas", destino: "/tiendas", imagen: "/inicio/cat-tiendas.webp" },
-];
-
-const SERVICIOS_CEMACO = [
-  {
-    titulo: "Retirar en tienda",
-    descripcion: "Consulta el servicio de autoservicio en cemaco.com.",
-    destino: "/autoservicio",
-    icono: IconoAutoservicio,
-  },
-  {
-    titulo: "Métodos de pago",
-    descripcion: "Revisa los medios aceptados en cemaco.com.",
-    destino: "/metodos-de-pago",
-    icono: IconoTarjetaPago,
-  },
-  {
-    titulo: "Garantía total",
-    descripcion: "Conoce las condiciones de respaldo en cemaco.com.",
-    destino: "/garantia-total",
-    icono: IconoEscudo,
-  },
-  {
-    titulo: "Preguntas frecuentes",
-    descripcion: "Resuelve tus dudas de compra en cemaco.com.",
-    destino: "/preguntas-frecuentes",
-    icono: IconoAyuda,
-  },
 ];
 
 export default async function Page() {

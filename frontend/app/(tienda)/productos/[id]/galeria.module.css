@@ -1,36 +1,90 @@
-.galeria {
+.galeria,
+.galeriaConMiniaturas {
   display: grid;
+  grid-template-columns: 1fr;
   gap: 12px;
+  align-items: start;
+}
+
+.marcoPrincipal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 12px;
+  border: 1px solid #eceef4;
+  border-radius: var(--radio-tarjeta);
+  background: var(--fondo);
 }
 
 .principal {
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 1;
-  border: 1px solid var(--borde);
-  border-radius: var(--radio-tarjeta);
+  height: 100%;
   object-fit: contain;
 }
 
 .miniaturas {
   display: flex;
-  flex-wrap: wrap;
   gap: 8px;
+  padding: 2px;
+  overflow-x: auto;
 }
 
-.miniaturas button {
+.miniatura {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 68px;
+  height: 68px;
   padding: 4px;
-  border: 2px solid var(--borde);
-  border-radius: var(--radio);
+  border: 1px solid #d9dee8;
+  border-radius: 10px;
+  background: var(--fondo);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.miniatura:hover {
+  border-color: var(--azul);
   background: var(--fondo);
 }
 
-.miniaturas button[aria-pressed="true"] {
-  border-color: var(--azul);
+.miniatura[aria-pressed="true"] {
+  border: 2px solid var(--azul);
+  box-shadow: 0 0 0 2px rgb(16 30 141 / 12%);
 }
 
-.miniaturas img {
+.imagenMiniatura {
   display: block;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
+}
+
+@media (min-width: 900px) {
+  .galeriaConMiniaturas {
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .marcoPrincipal {
+    padding: 20px;
+  }
+
+  .miniaturas {
+    order: -1;
+    flex-direction: column;
+    gap: 10px;
+    overflow-x: visible;
+  }
+
+  .miniatura {
+    width: 88px;
+    height: 88px;
+    padding: 6px;
+  }
 }

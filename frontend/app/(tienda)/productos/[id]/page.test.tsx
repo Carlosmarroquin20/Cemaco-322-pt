@@ -82,8 +82,34 @@ test("con una sola foto y sin similares no deja partes vacías", async () => {
   responder({ ...olla, imagenes: ["a"], similares: [] });
   render(await Page(propiedades()));
 
-  expect(screen.queryAllByRole("button")).toEqual([]);
+  expect(screen.queryAllByRole("button", { name: /^Ver la foto/ })).toEqual([]);
+  expect(screen.getByRole("button", { name: "Agregar a carreta" })).toHaveProperty(
+    "disabled",
+    true,
+  );
   expect(screen.queryByText("Productos similares")).toBeNull();
+});
+
+test("muestra el botón desactivado y los enlaces de servicios a cemaco.com", async () => {
+  responder(olla);
+  render(await Page(propiedades()));
+
+  const boton = screen.getByRole("button", { name: "Agregar a carreta" });
+  expect(boton).toHaveProperty("disabled", true);
+  expect(screen.getByText("Disponible próximamente")).toBeDefined();
+
+  const servicios = within(
+    screen.getByRole("list", { name: "Información de servicios en cemaco.com" }),
+  );
+  expect(servicios.getByRole("link", { name: /Retirar en tienda/ }).getAttribute("href")).toBe(
+    "https://www.cemaco.com/autoservicio",
+  );
+  expect(servicios.getByRole("link", { name: /Garantía total/ }).getAttribute("href")).toBe(
+    "https://www.cemaco.com/garantia-total",
+  );
+  expect(servicios.getByRole("link", { name: /Métodos de pago/ }).getAttribute("href")).toBe(
+    "https://www.cemaco.com/metodos-de-pago",
+  );
 });
 
 test("un producto que no existe o se ocultó muestra la página de no encontrado", async () => {
