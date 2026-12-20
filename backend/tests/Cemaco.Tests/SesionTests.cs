@@ -39,6 +39,7 @@ public class SesionTests(ApiConBase api)
 
     [Theory]
     [InlineData(Sesion)]
+    [InlineData("/api/panel/productos/resumen")]
     [InlineData("/api/no-existe")]
     public async Task Sin_sesion_responde_401_como_ProblemDetails_y_no_redirige(string ruta)
     {

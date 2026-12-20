@@ -23,8 +23,14 @@ public sealed class Producto
     public static Expression<Func<Producto, bool>> VisibleEnTienda { get; } =
         producto => producto.Inventario > InventarioOculto && producto.Imagenes.Any();
 
-    // La misma regla para un producto ya leído. Se compila una sola vez porque es lento.
+    public static Expression<Func<Producto, bool>> InventarioBajo { get; } =
+        producto => producto.Inventario <= InventarioOculto;
+
+    public static Expression<Func<Producto, bool>> SinImagen { get; } = producto => !producto.Imagenes.Any();
+
+    // Las mismas reglas para un producto ya leído. Se compilan una sola vez porque es lento.
     private static readonly Func<Producto, bool> _visibleEnTienda = VisibleEnTienda.Compile();
+    private static readonly Func<Producto, bool> _inventarioBajo = InventarioBajo.Compile();
 
     public Guid Id { get; private init; } = Guid.CreateVersion7();
 
@@ -50,7 +56,7 @@ public sealed class Producto
 
     public bool EsVisibleEnTienda() => _visibleEnTienda(this);
 
-    public bool TieneInventarioBajo() => Inventario <= InventarioOculto;
+    public bool TieneInventarioBajo() => _inventarioBajo(this);
 
     public void Actualizar(DatosDeProducto datos)
     {

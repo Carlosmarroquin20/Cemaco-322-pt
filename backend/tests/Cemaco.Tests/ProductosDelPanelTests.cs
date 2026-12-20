@@ -2,11 +2,14 @@ using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Cemaco.Application;
 using Cemaco.Application.Productos;
 using Cemaco.Domain;
+using Cemaco.Infrastructure;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Cemaco.Tests;
 
@@ -346,6 +349,72 @@ public class ProductosDelPanelTests(ApiConBase api)
         Assert.Equal(HttpStatusCode.BadRequest, muyLarga.StatusCode);
     }
 
+    [Fact]
+    public async Task El_resumen_cuenta_los_productos_sin_los_eliminados()
+    {
+        var cliente = await EntrarComoAsync(ApiConBase.CorreoColaborador);
+        var antes = await ResumirAsync(cliente);
+
+        await GuardarAsync(inventario: 6, conImagen: true);
+        await GuardarAsync(inventario: 5, conImagen: true);
+        await GuardarAsync(inventario: 6, conImagen: false);
+        await GuardarAsync(inventario: 7, conImagen: false);
+        await GuardarAsync(inventario: 0, conImagen: false);
+        await GuardarAsync(inventario: 0, conImagen: false, eliminado: true);
+        var despues = await ResumirAsync(cliente);
+
+        Assert.Equal(
+            new ResumenDeProductos(antes.Total + 5, antes.Publicados + 1, antes.StockBajo + 2, antes.SinImagen + 3),
+            despues);
+    }
+
+    [Fact]
+    public async Task El_resumen_usa_los_nombres_que_espera_el_panel()
+    {
+        var cliente = await EntrarComoAsync(ApiConBase.CorreoColaborador);
+
+        var resumen = await cliente.GetFromJsonAsync<JsonElement>($"{Productos}/resumen", Cancelacion);
+
+        Assert.Equal(
+            ["total", "publicados", "stockBajo", "sinImagen"],
+            resumen.EnumerateObject().Select(campo => campo.Name));
+    }
+
+    [Theory]
+    [InlineData("", "publicado, bajo, sin imagen, ninguno")]
+    [InlineData("publicados", "publicado")]
+    [InlineData("stockBajo", "bajo, ninguno")]
+    [InlineData("sinImagen", "sin imagen, ninguno")]
+    public async Task Filtra_la_lista_y_se_combina_con_la_busqueda(string filtro, string esperados)
+    {
+        var cliente = await EntrarComoAsync(ApiConBase.CorreoColaborador);
+        var serie = $"Serie {Guid.NewGuid():N}"[..14];
+        await GuardarAsync(6, conImagen: true, $"{serie} 1 publicado");
+        await GuardarAsync(5, conImagen: true, $"{serie} 2 bajo");
+        await GuardarAsync(6, conImagen: false, $"{serie} 3 sin imagen");
+        await GuardarAsync(5, conImagen: false, $"{serie} 4 ninguno");
+
+        var pagina = await ListarAsync(cliente, 1, serie, filtro);
+
+        Assert.Equal(esperados, string.Join(", ", pagina.Elementos.Select(producto => producto.Nombre[17..])));
+        Assert.Equal(pagina.Elementos.Count, pagina.Total);
+    }
+
+    [Theory]
+    [InlineData("agotados")]
+    [InlineData("StockBajo")]
+    [InlineData("1")]
+    public async Task Un_filtro_que_no_existe_responde_400(string filtro)
+    {
+        var cliente = await EntrarComoAsync(ApiConBase.CorreoColaborador);
+
+        var respuesta = await cliente.GetAsync($"{Productos}?filtro={filtro}", Cancelacion);
+        var cuerpo = await respuesta.Content.ReadFromJsonAsync<HttpValidationProblemDetails>(Cancelacion);
+
+        Assert.Equal(HttpStatusCode.BadRequest, respuesta.StatusCode);
+        Assert.Equal(["El filtro no es válido."], cuerpo!.Errors["filtro"]);
+    }
+
     [Theory]
     [InlineData(0, 0)]
     [InlineData(20, 1)]
@@ -383,9 +452,32 @@ public class ProductosDelPanelTests(ApiConBase api)
         return (await respuesta.Content.ReadFromJsonAsync<ProductoDelPanel>(Cancelacion))!;
     }
 
-    private static async Task<Pagina<ProductoDelPanel>> ListarAsync(HttpClient cliente, int pagina, string buscar = "") =>
+    private static async Task<Pagina<ProductoDelPanel>> ListarAsync(HttpClient cliente, int pagina, string buscar = "", string filtro = "") =>
         (await cliente.GetFromJsonAsync<Pagina<ProductoDelPanel>>(
-            $"{Productos}?pagina={pagina}&buscar={Uri.EscapeDataString(buscar)}", Cancelacion))!;
+            $"{Productos}?pagina={pagina}&buscar={Uri.EscapeDataString(buscar)}&filtro={filtro}", Cancelacion))!;
+
+    private static async Task<ResumenDeProductos> ResumirAsync(HttpClient cliente) =>
+        (await cliente.GetFromJsonAsync<ResumenDeProductos>($"{Productos}/resumen", Cancelacion))!;
+
+    private async Task GuardarAsync(
+        int inventario, bool conImagen, string nombre = "Producto", bool eliminado = false)
+    {
+        var producto = new Producto(CrearDatos() with { Nombre = nombre, Inventario = inventario });
+        if (conImagen)
+        {
+            producto.AgregarImagen(Guid.NewGuid());
+        }
+
+        if (eliminado)
+        {
+            producto.Eliminar();
+        }
+
+        using var scope = api.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<CemacoDbContext>();
+        db.Add(producto);
+        await db.SaveChangesAsync(Cancelacion);
+    }
 
     private static async Task EsConflictoAsync(HttpResponseMessage respuesta, string mensaje)
     {

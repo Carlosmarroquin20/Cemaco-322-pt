@@ -13,6 +13,7 @@ internal static class ProductoEndpoints
         var productos = panel.MapGroup("/productos");
 
         productos.MapGet("/", ListarAsync);
+        productos.MapGet("/resumen", ResumirAsync);
         productos.MapGet("/{id:guid}", BuscarAsync);
         productos.MapPost("/", CrearAsync);
         productos.MapPut("/{id:guid}", ActualizarAsync);
@@ -26,8 +27,16 @@ internal static class ProductoEndpoints
         [Range(1, 10_000, ErrorMessage = "La página no es válida.")] int pagina = 1,
         [MaxLength(DatosDeProducto.NombreMaximo, ErrorMessage = "La búsqueda acepta hasta {1} caracteres.")]
         [RegularExpression(@"\P{Cc}+", ErrorMessage = "La búsqueda tiene caracteres no válidos.")]
-        string buscar = "") =>
-        TypedResults.Ok(await productos.ListarProductosAsync(pagina, buscar, cancelacion));
+        string buscar = "",
+        [AllowedValues(
+            FiltroDelPanel.Todos, FiltroDelPanel.Publicados, FiltroDelPanel.StockBajo, FiltroDelPanel.SinImagen,
+            ErrorMessage = "El filtro no es válido.")]
+        string filtro = FiltroDelPanel.Todos) =>
+        TypedResults.Ok(await productos.ListarProductosAsync(pagina, buscar, filtro, cancelacion));
+
+    private static async Task<Ok<ResumenDeProductos>> ResumirAsync(
+        ProductoService productos, CancellationToken cancelacion) =>
+        TypedResults.Ok(await productos.ResumirProductosAsync(cancelacion));
 
     private static async Task<Results<Ok<ProductoDelPanel>, NotFound>> BuscarAsync(
         Guid id, ProductoService productos, CancellationToken cancelacion) =>

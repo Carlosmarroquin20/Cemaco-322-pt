@@ -8,9 +8,17 @@ namespace Cemaco.Infrastructure.Productos;
 
 internal sealed class ProductoRepository(CemacoDbContext db) : IProductoRepository
 {
-    public Task<Pagina<Producto>> ListarAsync(int numero, string busqueda, CancellationToken cancelacion)
+    public Task<Pagina<Producto>> ListarAsync(
+        int numero, string busqueda, string filtro, CancellationToken cancelacion)
     {
-        IQueryable<Producto> encontrados = db.Productos;
+        var encontrados = filtro switch
+        {
+            FiltroDelPanel.Todos => db.Productos,
+            FiltroDelPanel.Publicados => db.Productos.Where(Producto.VisibleEnTienda),
+            FiltroDelPanel.StockBajo => db.Productos.Where(Producto.InventarioBajo),
+            FiltroDelPanel.SinImagen => db.Productos.Where(Producto.SinImagen),
+            _ => throw new ArgumentOutOfRangeException(nameof(filtro)),
+        };
         if (busqueda.Length > 0)
         {
             encontrados = encontrados.Where(producto =>
@@ -20,6 +28,18 @@ internal sealed class ProductoRepository(CemacoDbContext db) : IProductoReposito
 
         return PaginarAsync(encontrados, numero, cancelacion);
     }
+
+    public async Task<ResumenDeProductos> ResumirAsync(CancellationToken cancelacion) =>
+        // Una sola consulta, para que las cuatro cifras sean del mismo momento.
+        await db.Productos
+            .GroupBy(_ => 1)
+            .Select(todos => new ResumenDeProductos(
+                todos.Count(),
+                todos.AsQueryable().Count(Producto.VisibleEnTienda),
+                todos.AsQueryable().Count(Producto.InventarioBajo),
+                todos.AsQueryable().Count(Producto.SinImagen)))
+            // Sin productos no hay ningún grupo.
+            .SingleOrDefaultAsync(cancelacion) ?? new(0, 0, 0, 0);
 
     public Task<Pagina<Producto>> ListarVisiblesEnTiendaAsync(
         int numero, Categoria? categoria, CancellationToken cancelacion)
