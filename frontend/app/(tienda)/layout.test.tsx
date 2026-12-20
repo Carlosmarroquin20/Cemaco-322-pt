@@ -1,6 +1,8 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
-import { afterEach, beforeEach, expect, test } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import TiendaLayout from "./layout";
+
+vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams() }));
 
 beforeEach(() => {
   render(
@@ -49,10 +51,6 @@ test.each([
 
 // Activarlos sin que hagan nada engañaría a quien los use.
 test("lo que todavía no existe se ve, pero no se puede usar", () => {
-  expect(screen.getByRole("searchbox", { name: "Buscar productos" })).toHaveProperty(
-    "disabled",
-    true,
-  );
   for (const name of ["Iniciar sesión", "Carrito"]) {
     const boton = screen.getByRole("button", { name });
     expect(boton).toHaveProperty("disabled", true);

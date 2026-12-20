@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { Buscador } from "./buscador";
 import estilos from "./encabezado.module.css";
 import { EnlacesDeCemaco, SITIO_CEMACO } from "./enlaces-de-cemaco";
-import { IconoCarrito, IconoLupa, IconoUsuario } from "./iconos";
+import { IconoCarrito, IconoUsuario } from "./iconos";
 import { MenuDesplegable } from "./menu-desplegable";
 import menu from "./menu-desplegable.module.css";
 import { DEPARTAMENTOS, SERVICIOS } from "./menus-de-cemaco";
@@ -40,16 +41,7 @@ export function Encabezado() {
           CEMACO
         </Link>
 
-        <div className={estilos.buscador}>
-          <input
-            type="search"
-            aria-label="Buscar productos"
-            placeholder="¿Qué estás buscando? (próximamente)"
-            disabled
-            className={estilos.entradaBusqueda}
-          />
-          <IconoLupa className={estilos.iconoLupa} />
-        </div>
+        <Buscador />
 
         <div className={estilos.acciones}>
           <button type="button" title={pendiente} disabled className={estilos.accion}>

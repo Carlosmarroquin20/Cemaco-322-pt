@@ -1,0 +1,50 @@
+/* En el celular ocupa su propia fila, debajo del logo y las acciones. */
+.buscador {
+  position: relative;
+  order: 1;
+  flex: 1 0 100%;
+}
+
+.formulario {
+  position: relative;
+}
+
+.entrada {
+  height: 40px;
+  padding: 6px 46px 6px 14px;
+  border: 1px solid var(--fondo);
+  color: var(--texto);
+  /* Con menos de 16 px, el iPhone acerca la página al tocar el campo. */
+  font-size: 16px;
+}
+
+.entrada::placeholder {
+  color: var(--texto-suave);
+}
+
+.boton {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  color: #333333;
+  background: transparent;
+}
+
+.boton:hover {
+  color: var(--azul);
+  background: transparent;
+}
+
+@media (min-width: 900px) {
+  .buscador {
+    order: 0;
+    flex: 0 1 600px;
+    margin: 0 auto;
+  }
+}

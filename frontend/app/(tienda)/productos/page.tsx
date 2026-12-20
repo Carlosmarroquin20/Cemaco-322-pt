@@ -12,12 +12,17 @@ import estilos from "./page.module.css";
 export const metadata: Metadata = { title: "Productos | Cemaco 322 PT" };
 
 export default async function Page({ searchParams }: PageProps<"/productos">) {
-  const { pagina = "1", categoria } = await searchParams;
+  const { pagina = "1", categoria, buscar } = await searchParams;
+  const texto = String(buscar ?? "").trim();
   const categorias = await listarCategorias();
   const elegida = categorias.find(({ id }) => id === categoria);
   if (categoria !== undefined && !elegida) notFound();
 
-  const { elementos, numero, paginas } = await listarProductos(String(pagina), elegida?.id);
+  const filtros = {
+    ...(texto && { buscar: texto }),
+    ...(elegida && { categoria: elegida.id }),
+  };
+  const { elementos, numero, total, paginas } = await listarProductos(String(pagina), filtros);
   if (numero > 1 && elementos.length === 0) notFound();
 
   return (
@@ -25,29 +30,31 @@ export default async function Page({ searchParams }: PageProps<"/productos">) {
       <Migas pasos={[{ texto: "Inicio", destino: "/" }]} actual="Productos" />
 
       <header className={estilos.cabecera}>
-        <h1>{elegida?.nombre ?? "Productos"}</h1>
-        <p className={estilos.subtitulo}>Artículos de cocina y mesa disponibles en esta tienda.</p>
+        <h1>{texto ? `Resultados de «${texto}»` : (elegida?.nombre ?? "Productos")}</h1>
+        <p className={estilos.subtitulo}>
+          {texto
+            ? `${total} ${total === 1 ? "producto" : "productos"}${elegida ? ` en ${elegida.nombre}` : ""}`
+            : "Artículos de cocina y mesa disponibles en esta tienda."}
+        </p>
       </header>
 
-      <FiltroDeCategorias categorias={categorias} elegida={elegida} />
+      <FiltroDeCategorias categorias={categorias} elegida={elegida} buscar={texto} />
 
       {elementos.length === 0 ? (
         <section className={estilos.vacio}>
           <p className={estilos.textoVacio}>
-            Por ahora no hay productos disponibles{elegida && " en esta categoría"}. Vuelve pronto.
+            {texto
+              ? `No encontramos productos${elegida ? " en esta categoría" : ""}. Prueba con otra palabra.`
+              : `Por ahora no hay productos disponibles${elegida ? " en esta categoría" : ""}. Vuelve pronto.`}
           </p>
-          <Link href="/" className={estilos.volverInicio}>
-            Volver al inicio
+          <Link href={texto ? "/productos" : "/"} className={estilos.volverInicio}>
+            {texto ? "Ver todos los productos" : "Volver al inicio"}
           </Link>
         </section>
       ) : (
         <ListaDeProductos productos={elementos} />
       )}
-      <Paginacion
-        numero={numero}
-        paginas={paginas}
-        consulta={elegida && { categoria: elegida.id }}
-      />
+      <Paginacion numero={numero} paginas={paginas} consulta={filtros} />
     </main>
   );
 }

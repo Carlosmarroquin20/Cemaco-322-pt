@@ -22,9 +22,9 @@ const consultar = (ruta: string) =>
 
 export async function listarProductos(
   pagina: string,
-  categoria?: string,
+  filtros: { buscar?: string; categoria?: string } = {},
 ): Promise<Pagina<ProductoDeTienda>> {
-  const consulta = new URLSearchParams({ pagina, ...(categoria && { categoria }) });
+  const consulta = new URLSearchParams({ pagina, ...filtros });
   const respuesta = await consultar(`/productos?${consulta}`);
 
   // Una dirección mal escrita, por ejemplo ?pagina=abc.

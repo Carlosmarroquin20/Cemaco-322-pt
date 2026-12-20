@@ -93,6 +93,34 @@ test("filtra por categoría, marca cuál es y no la pierde al cambiar de página
   );
 });
 
+test("busca, dice cuántos encontró y conserva la búsqueda al filtrar y al cambiar de página", async () => {
+  const producto = { id: "7", nombre: "Olla", precio: 90, imagen: "a" };
+  const fetch = responder({ elementos: [producto], numero: 1, total: 30, paginas: 2 });
+
+  render(await abrir({ buscar: " olla & tapa ", categoria: "ollas" }));
+
+  expect(fetch.mock.calls[1]?.[0]).toBe(
+    "http://api/api/productos?pagina=1&buscar=olla+%26+tapa&categoria=ollas",
+  );
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Resultados de «olla & tapa»");
+  expect(screen.getByText("30 productos en Ollas y sartenes")).toBeDefined();
+  const destinoDe = (name: string) => screen.getByRole("link", { name }).getAttribute("href");
+  expect(destinoDe("Todas")).toBe("/productos?buscar=olla+%26+tapa");
+  expect(destinoDe("Jardín")).toBe("/productos?buscar=olla+%26+tapa&categoria=jardin");
+  expect(destinoDe("Siguiente")).toBe("?buscar=olla+%26+tapa&categoria=ollas&pagina=2");
+});
+
+test("si no encuentra nada lo dice y ofrece ver todo", async () => {
+  responder(vacia);
+
+  render(await abrir({ buscar: "perro" }));
+
+  expect(screen.getByText(/No encontramos productos/)).toBeDefined();
+  expect(screen.getByRole("link", { name: "Ver todos los productos" }).getAttribute("href")).toBe(
+    "/productos",
+  );
+});
+
 test.each(["otra", "", "toString"])("la categoría «%s» no existe", async (categoria) => {
   const fetch = responder(vacia);
 
