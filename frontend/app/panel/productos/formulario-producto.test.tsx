@@ -236,3 +236,9 @@ test("al recargar no conserva lo escrito", () => {
 
   expect(container.querySelector("form")?.getAttribute("autocomplete")).toBe("off");
 });
+
+test("al crear ofrece cancelar hacia la lista de productos", () => {
+  render(<CrearProducto />);
+
+  expect(screen.getByRole("link", { name: "Cancelar" }).getAttribute("href")).toBe("/panel");
+});

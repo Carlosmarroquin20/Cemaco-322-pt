@@ -5,6 +5,7 @@ import type { Producto } from "../producto";
 import estilos from "./imagenes-de-producto.module.css";
 
 const pesoMaximo = 5 * 1024 * 1024;
+const maximoDeImagenes = 6;
 
 type Props = {
   producto: Producto;
@@ -49,57 +50,112 @@ export function ImagenesDeProducto({ producto, ocupado, cambiar }: Props) {
 
   return (
     <section className={estilos.seccion} aria-labelledby="titulo-imagenes">
-      <h2 id="titulo-imagenes">Imágenes</h2>
-      <p>La primera es la principal. Hasta 6 imágenes JPG, PNG o WebP, de 5 MB cada una.</p>
-      <ol className={estilos.lista}>
-        {imagenes.map((imagen, indice) => {
-          const numero = `la imagen ${indice + 1}`;
-          return (
-            <li key={imagen}>
-              <ImagenDeProducto
-                producto={producto.id}
-                imagen={imagen}
-                alt={`${nombre}, imagen ${indice + 1}`}
-                lado={160}
-              />
-              <button
-                type="button"
-                aria-label={`Mover antes ${numero}`}
-                disabled={ocupado || indice === 0}
-                onClick={() => mover(imagen, indice - 1)}
-              >
-                Antes
-              </button>
-              <button
-                type="button"
-                aria-label={`Mover después ${numero}`}
-                disabled={ocupado || indice === imagenes.length - 1}
-                onClick={() => mover(imagen, indice + 1)}
-              >
-                Después
-              </button>
-              <button
-                type="button"
-                aria-label={`Quitar ${numero}`}
-                disabled={ocupado}
-                onClick={() => quitar(imagen)}
-              >
-                Quitar
-              </button>
-            </li>
-          );
-        })}
-      </ol>
-      <label htmlFor="imagen-nueva">Agregar imagen</label>
-      <input
-        id="imagen-nueva"
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        disabled={ocupado}
-        onChange={agregar}
-      />
-      <p role="status">{ocupado && "Guardando..."}</p>
-      {mensaje && <p role="alert">{mensaje}</p>}
+      <div className={estilos.cabecera}>
+        <h2 id="titulo-imagenes">Imágenes</h2>
+        <span className={estilos.contador}>
+          {imagenes.length} / {maximoDeImagenes}
+        </span>
+      </div>
+      <p className={estilos.descripcion}>
+        La primera es la principal. Hasta 6 imágenes JPG, PNG o WebP, de 5 MB cada una.
+      </p>
+
+      <div className={estilos.zonaSubida} data-bloqueado={ocupado ? "true" : undefined}>
+        <input
+          id="imagen-nueva"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          disabled={ocupado}
+          onChange={agregar}
+          className={estilos.entradaArchivo}
+        />
+        <label htmlFor="imagen-nueva" className={estilos.etiquetaSubida}>
+          <svg
+            viewBox="0 0 24 24"
+            width="28"
+            height="28"
+            fill="none"
+            aria-hidden="true"
+            className={estilos.iconoSubida}
+          >
+            <path
+              d="M12 16V7m0 0-3.5 3.5M12 7l3.5 3.5"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M7 18.5h10a4 4 0 0 0 .8-7.9A5.5 5.5 0 0 0 7.2 9.4 3.5 3.5 0 0 0 7 18.5Z"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <span>Agregar imagen</span>
+        </label>
+        <p className={estilos.ayudaSubida}>Haz clic para elegir un archivo (JPG, PNG o WebP)</p>
+      </div>
+
+      {/* Siempre el mismo elemento: un lector de pantalla solo avisa si cambia el texto de uno que ya estaba. */}
+      <p role="status" className={ocupado ? estilos.guardando : estilos.estadoVacio}>
+        {ocupado && "Guardando..."}
+      </p>
+      {mensaje && (
+        <p role="alert" className={estilos.alerta}>
+          {mensaje}
+        </p>
+      )}
+
+      {imagenes.length > 0 && (
+        <ol className={estilos.lista}>
+          {imagenes.map((imagen, indice) => {
+            const numero = `la imagen ${indice + 1}`;
+            return (
+              <li key={imagen} className={estilos.tarjetaImagen}>
+                <div className={estilos.marcoFoto}>
+                  {indice === 0 && <span className={estilos.insigniaPrincipal}>Principal</span>}
+                  <ImagenDeProducto
+                    producto={producto.id}
+                    imagen={imagen}
+                    alt={`${nombre}, imagen ${indice + 1}`}
+                    lado={160}
+                  />
+                </div>
+                <div className={estilos.controlesOrden}>
+                  <button
+                    type="button"
+                    aria-label={`Mover antes ${numero}`}
+                    disabled={ocupado || indice === 0}
+                    onClick={() => mover(imagen, indice - 1)}
+                    className={estilos.botonOrden}
+                  >
+                    Antes
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Mover después ${numero}`}
+                    disabled={ocupado || indice === imagenes.length - 1}
+                    onClick={() => mover(imagen, indice + 1)}
+                    className={estilos.botonOrden}
+                  >
+                    Después
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  aria-label={`Quitar ${numero}`}
+                  disabled={ocupado}
+                  onClick={() => quitar(imagen)}
+                  className={estilos.botonQuitar}
+                >
+                  Quitar
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      )}
     </section>
   );
 }

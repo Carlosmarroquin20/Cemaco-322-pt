@@ -1,3 +1,4 @@
+import { IconoAlerta } from "../iconos-panel";
 import estilos from "./formulario-producto.module.css";
 
 type Props = {
@@ -10,6 +11,9 @@ type Props = {
   opciones?: Record<string, string>;
   /** No se puede escribir y no se envía con el formulario. */
   bloqueado?: boolean;
+  /** Símbolo visual a la izquierda del campo, como "Q" para quetzales. */
+  prefijo?: string;
+  ejemplo?: string;
 };
 
 export function Campo({
@@ -20,6 +24,8 @@ export function Campo({
   tipo = "texto",
   opciones,
   bloqueado,
+  prefijo,
+  ejemplo,
 }: Props) {
   const atributos = {
     id: nombre,
@@ -31,11 +37,25 @@ export function Campo({
     "aria-describedby": error && `${nombre}-error`,
   };
 
+  const controlNumero = (
+    // Sin soltar el campo, girar la rueda para mover la página cambiaría el número sin avisar.
+    <input
+      {...atributos}
+      placeholder={ejemplo}
+      type="number"
+      min={0}
+      className={prefijo ? estilos.controlSinBorde : estilos.control}
+      onWheel={(evento) => evento.currentTarget.blur()}
+    />
+  );
+
   return (
-    <div>
-      <label htmlFor={nombre}>{etiqueta}</label>
+    <div className={estilos.campo}>
+      <label htmlFor={nombre} className={estilos.etiqueta}>
+        {etiqueta}
+      </label>
       {opciones && (
-        <select {...atributos}>
+        <select {...atributos} className={estilos.control}>
           <option value="">Elige una</option>
           {Object.entries(opciones).map(([clave, texto]) => (
             <option key={clave} value={clave}>
@@ -44,19 +64,26 @@ export function Campo({
           ))}
         </select>
       )}
-      {!opciones && tipo === "texto" && <input {...atributos} />}
-      {tipo === "parrafo" && <textarea {...atributos} rows={6} />}
-      {tipo === "numero" && (
-        // Sin soltar el campo, girar la rueda para mover la página cambiaría el número sin avisar.
-        <input
-          {...atributos}
-          type="number"
-          min={0}
-          onWheel={(evento) => evento.currentTarget.blur()}
-        />
+      {!opciones && tipo === "texto" && (
+        <input {...atributos} placeholder={ejemplo} className={estilos.control} />
       )}
+      {tipo === "parrafo" && (
+        <textarea {...atributos} placeholder={ejemplo} rows={5} className={estilos.areaTexto} />
+      )}
+      {tipo === "numero" &&
+        (prefijo ? (
+          <div className={estilos.campoConPrefijo}>
+            <span className={estilos.prefijo} aria-hidden="true">
+              {prefijo}
+            </span>
+            {controlNumero}
+          </div>
+        ) : (
+          controlNumero
+        ))}
       {error && (
         <p id={`${nombre}-error`} className={estilos.error}>
+          <IconoAlerta className={estilos.iconoAlerta} />
           {error}
         </p>
       )}

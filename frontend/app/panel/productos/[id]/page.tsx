@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { consultar } from "../../consultar";
 import { Encabezado } from "../../encabezado";
+import { IconoFlechaIzquierda } from "../../iconos-panel";
 import estilos from "../../panel.module.css";
 import type { Producto } from "../../producto";
 import { exigirSesion } from "../../sesion";
@@ -17,15 +18,28 @@ export default async function Page({ params }: PageProps<"/panel/productos/[id]"
   ]);
 
   return (
-    <>
+    <div className={estilos.fondoPanel}>
       <Encabezado sesion={sesion} />
       <main className={estilos.contenido}>
+        <nav aria-label="Ruta de navegación" className={estilos.migas}>
+          <Link href="/panel">Productos</Link>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">Editar producto</span>
+        </nav>
+
         <div className={estilos.titulo}>
-          <h1>Editar producto</h1>
-          <Link href="/panel">Volver a productos</Link>
+          <div>
+            <h1 className={estilos.encabezadoPagina}>{producto.nombre}</h1>
+            <p className={estilos.subtitulo}>SKU {producto.sku} · Edita los datos y las imágenes</p>
+          </div>
+          <Link href="/panel" className={estilos.botonVolver}>
+            <IconoFlechaIzquierda />
+            Volver a productos
+          </Link>
         </div>
+
         <EditarProducto inicial={producto} />
       </main>
-    </>
+    </div>
   );
 }

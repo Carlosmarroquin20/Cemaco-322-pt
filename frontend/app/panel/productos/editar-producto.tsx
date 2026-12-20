@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { enviar, leerProblema, type Metodo } from "../enviar";
 import { describirPublicacion, type Producto } from "../producto";
+import estilos from "./editar-producto.module.css";
 import { FormularioProducto } from "./formulario-producto";
 import { ImagenesDeProducto } from "./imagenes-de-producto";
 
@@ -34,15 +36,68 @@ export function EditarProducto({ inicial }: { inicial: Producto }) {
     return problema;
   }
 
+  const estadoClase = producto.visibleEnTienda
+    ? estilos.estadoPublicado
+    : producto.inventarioBajo
+      ? estilos.estadoAlerta
+      : estilos.estadoNeutro;
+
   return (
-    <>
-      <p>En la tienda: {describirPublicacion(producto)}</p>
-      <FormularioProducto
-        producto={producto}
-        ocupado={ocupado}
-        guardar={(datos) => cambiar("PUT", "", datos)}
-      />
-      <ImagenesDeProducto producto={producto} ocupado={ocupado} cambiar={cambiar} />
-    </>
+    <div className={estilos.diseno}>
+      <div className={estilos.columnaPrincipal}>
+        <FormularioProducto
+          producto={producto}
+          ocupado={ocupado}
+          guardar={(datos) => cambiar("PUT", "", datos)}
+        />
+      </div>
+
+      <div className={estilos.columnaLateral}>
+        <section className={estilos.tarjetaEstado} aria-labelledby="titulo-publicacion">
+          <div className={estilos.cabeceraEstado}>
+            <h2 id="titulo-publicacion">Publicación en tienda</h2>
+            {producto.visibleEnTienda && (
+              <Link href={`/productos/${producto.id}`} className={estilos.verEnTienda}>
+                Ver en tienda
+              </Link>
+            )}
+          </div>
+
+          <p className={estadoClase}>
+            {producto.visibleEnTienda && <span className={estilos.puntoVerde} aria-hidden="true" />}
+            En la tienda: {describirPublicacion(producto)}
+          </p>
+
+          <ul className={estilos.requisitos}>
+            <li>
+              <span
+                className={producto.inventarioBajo ? estilos.puntoPendiente : estilos.puntoCumplido}
+                aria-hidden="true"
+              />
+              <span>
+                {producto.inventarioBajo
+                  ? "Stock bajo: agrega unidades para publicarlo"
+                  : `Stock suficiente (${producto.inventario} unidades)`}
+              </span>
+            </li>
+            <li>
+              <span
+                className={
+                  producto.imagenes.length > 0 ? estilos.puntoCumplido : estilos.puntoPendiente
+                }
+                aria-hidden="true"
+              />
+              <span>
+                {producto.imagenes.length > 0
+                  ? `${producto.imagenes.length} ${producto.imagenes.length === 1 ? "imagen cargada" : "imágenes cargadas"}`
+                  : "Sin imagen principal"}
+              </span>
+            </li>
+          </ul>
+        </section>
+
+        <ImagenesDeProducto producto={producto} ocupado={ocupado} cambiar={cambiar} />
+      </div>
+    </div>
   );
 }

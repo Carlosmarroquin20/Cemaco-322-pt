@@ -126,3 +126,13 @@ test("subir una imagen no borra lo escrito, y después se guarda con la versión
     expect.objectContaining({ nombre: "Sartén grande" }),
   ]);
 });
+
+test("marca solo la primera imagen como principal y muestra el contador", () => {
+  render(<EditarProducto inicial={publicado} />);
+
+  expect(screen.getAllByText("Principal")).toHaveLength(1);
+  expect(screen.getByText("2 / 6")).toBeDefined();
+  expect(screen.getByRole("link", { name: "Ver en tienda" }).getAttribute("href")).toBe(
+    "/productos/7",
+  );
+});

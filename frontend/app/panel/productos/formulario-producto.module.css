@@ -1,50 +1,324 @@
 .formulario {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 20px;
-  max-width: 720px;
 }
 
-.formulario p {
-  margin: 4px 0 0;
+.tarjeta {
+  padding: 22px 24px;
+  border: 1px solid #e2e6f0;
+  border-radius: var(--radio-tarjeta);
+  background: var(--fondo);
+  box-shadow: 0 2px 10px rgb(16 30 141 / 5%);
+}
+
+.tituloSeccion {
+  margin: 0 0 18px;
+  color: var(--texto);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.grupoCampos {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+}
+
+.etiqueta {
+  margin-bottom: 6px;
+  color: var(--texto);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.control,
+.areaTexto {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--borde-campo);
+  border-radius: var(--radio);
+  color: var(--texto);
+  background: var(--fondo);
+  font: inherit;
+  font-size: 16px;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.control {
+  min-height: 44px;
+}
+
+.areaTexto {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.control:focus,
+.areaTexto:focus {
+  border-color: var(--azul);
+}
+
+.control:disabled {
+  color: var(--texto-suave);
+  background: var(--fondo-suave);
+  cursor: not-allowed;
+}
+
+.control[aria-invalid="true"],
+.areaTexto[aria-invalid="true"] {
+  border-color: var(--rojo);
+  background: #fff7f8;
+}
+
+.campoConPrefijo {
+  display: flex;
+  align-items: stretch;
+  min-height: 44px;
+  border: 1px solid var(--borde-campo);
+  border-radius: var(--radio);
+  background: var(--fondo);
+  overflow: hidden;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.campoConPrefijo:focus-within {
+  border-color: var(--azul);
+  outline: 2px solid var(--azul);
+  outline-offset: 2px;
+}
+
+.campoConPrefijo:has([aria-invalid="true"]) {
+  border-color: var(--rojo);
+  background: #fff7f8;
+}
+
+.prefijo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  padding: 0 10px;
+  border-right: 1px solid #e2e6f0;
+  color: var(--texto-suave);
+  background: #f6f8fc;
+  font-size: 15px;
+  font-weight: 600;
+  user-select: none;
+}
+
+.campoConPrefijo:has([aria-invalid="true"]) .prefijo {
+  border-right-color: #f4c2ca;
+  color: var(--rojo);
+  background: #fdecef;
+}
+
+.controlSinBorde {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 0;
+  color: var(--texto);
+  background: transparent;
+  font: inherit;
+  font-size: 16px;
+}
+
+.controlSinBorde:focus-visible {
+  outline: none;
 }
 
 .fila {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 20px;
+  grid-template-columns: 1fr;
+  gap: 16px;
 }
 
 .error {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin: 6px 0 0;
   color: var(--rojo);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.iconoAlerta {
+  margin-top: 1px;
+  flex-shrink: 0;
 }
 
 /* Se ve como lo guarda la API. */
 .formulario [name="sku"] {
+  font-variant-numeric: tabular-nums;
   text-transform: uppercase;
+}
+
+.cajaSku {
+  padding: 12px 14px;
+  border: 1px solid #e6eaf3;
+  border-radius: 10px;
+  background: var(--fondo-suave);
 }
 
 .interruptor {
   display: flex;
-  gap: 8px;
+  gap: 12px;
   align-items: center;
   width: fit-content;
+  margin: 0;
+  color: var(--texto);
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .interruptor input {
-  width: 20px;
-  height: 20px;
+  position: relative;
+  width: 40px;
+  height: 22px;
   margin: 0;
-  accent-color: var(--azul);
+  border: 1px solid #c5ccdc;
+  border-radius: 999px;
+  background: #dce1ee;
+  appearance: none;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.interruptor input::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--fondo);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 20%);
+  transition: transform 0.15s ease;
+}
+
+.interruptor input:checked {
+  border-color: var(--azul);
+  background: var(--azul);
+}
+
+.interruptor input:checked::before {
+  transform: translateX(18px);
 }
 
 .ayuda {
+  margin: 6px 0 0;
   color: var(--texto-suave);
+  font-size: 13px;
+}
+
+.ayuda:empty {
+  margin: 0;
+}
+
+.barraAcciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border: 1px solid #e2e6f0;
+  border-radius: var(--radio-tarjeta);
+  background: var(--fondo);
+  box-shadow: 0 2px 10px rgb(16 30 141 / 5%);
+}
+
+.mensajes {
+  flex: 1 1 220px;
+}
+
+.alerta {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid #f4c2ca;
+  border-radius: 8px;
+  color: var(--rojo);
+  background: #fff5f6;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.exito {
+  display: inline-block;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  color: #255900;
+  background: #edf8d6;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.estadoVacio {
+  margin: 0;
 }
 
 .acciones {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 10px;
   align-items: center;
+}
+
+.botonCancelar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 22px;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  color: #333333;
+  background: var(--fondo);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.botonCancelar:hover {
+  border-color: var(--azul);
+  color: var(--azul);
+  background: #f1f2ff;
+}
+
+.botonGuardar {
+  min-height: 44px;
+  padding: 10px 28px;
+  border-radius: 999px;
+  font-size: 15px;
+}
+
+@media (min-width: 640px) {
+  .fila {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
