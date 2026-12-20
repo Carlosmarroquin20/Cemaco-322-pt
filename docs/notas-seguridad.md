@@ -6,6 +6,7 @@ Medidas que ya están en el código y riesgos conocidos. De aquí saldrá `SECUR
 
 ### Secretos y configuración
 - Las claves salen de `.env`, que Git ignora. `.env.example` solo tiene los nombres.
+- El comando de los productos de ejemplo recibe la cuenta por variables de entorno y nunca la muestra.
 - Si falta una clave, Docker Compose se detiene y dice cuál. La API hace lo mismo con su conexión.
 - gitleaks revisa todo el historial en cada push.
 
@@ -42,6 +43,8 @@ Las razones están en el [ADR 0004](adr/0004-sesion-del-panel.md).
   el SKU, la versión ni el inventario.
 - La regla de publicación se aplica dentro de la consulta: los productos ocultos no salen de la base.
 - La página se arma sin enviar cookies a la API: es la misma para todos, con o sin sesión del panel.
+- Lo que carga la tienda sale del mismo dominio: imágenes, letra y scripts. Los enlaces a cemaco.com solo se
+  abren si la persona los elige.
 - Si alguien del personal pide algo a la API de la tienda, la respuesta que renueva su cookie no se puede
   guardar en cachés compartidas.
 

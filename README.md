@@ -3,8 +3,8 @@
 Prueba técnica: tienda en línea con una vista pública de productos y un panel de administración con
 roles. El detalle está en [docs/alcance.md](docs/alcance.md).
 
-**Estado:** fase 3, panel de administración completo. La tienda llega en la fase 4; por ahora la página de
-inicio solo dice si la API responde.
+**Estado:** fase 4 completa. Funciona todo lo obligatorio: el panel con sus roles y la tienda con header,
+footer y listado. Faltan `SECURITY.md`, que se escribe en la revisión final, y los extras.
 
 ## Cómo levantarlo
 
@@ -18,9 +18,10 @@ Solo necesitas Docker con Compose.
    docker compose up --build
    ```
 
-3. Abre <http://localhost:3000>. Debe decir `API: disponible`.
-4. Entra en <http://localhost:3000/panel> con la cuenta de Administrador que definiste. La base empieza
-   vacía: crea un producto y agrégale una imagen.
+3. Entra en <http://localhost:3000/panel> con la cuenta de Administrador que definiste. La base empieza
+   vacía: crea productos a mano o carga los de ejemplo, como se explica abajo.
+4. Abre la tienda en <http://localhost:3000>. Un producto se publica si tiene más de 5 unidades y al menos una
+   imagen.
 
 Para detenerlo, `docker compose down`. Con `--volumes` también se borran los datos, y hace falta si
 cambias las claves después de la primera vez.
@@ -54,6 +55,7 @@ que esos casos no se publican. Se puede ejecutar otra vez sin duplicar nada. Las
 |---|---|
 | `backend/` | API en .NET 10, por capas, y sus pruebas |
 | `frontend/` | Next.js 16 con TypeScript |
+| `ejemplos/` | Doce productos de prueba y el comando que los carga |
 | `docs/` | Alcance, decisiones (`adr/`) y notas de seguridad |
 | `.github/` | Revisiones automáticas de calidad y seguridad |
 | `.claude/` | Reglas y herramientas para trabajar con Claude Code |
@@ -65,8 +67,9 @@ Navegador ──► Next.js ──► /api/* ──► API .NET ──► Postgr
 El navegador solo habla con Next.js. El porqué está en el
 [ADR 0003](docs/adr/0003-mismo-dominio-y-cookies.md), y cómo funciona la sesión, en el
 [ADR 0004](docs/adr/0004-sesion-del-panel.md). Las imágenes tienen su propio control, explicado en el
-[ADR 0005](docs/adr/0005-imagenes-de-productos.md), y las decisiones del panel están en el
-[ADR 0006](docs/adr/0006-pantallas-del-panel.md).
+[ADR 0005](docs/adr/0005-imagenes-de-productos.md). Las decisiones del panel están en el
+[ADR 0006](docs/adr/0006-pantallas-del-panel.md), y las de la tienda, en el
+[ADR 0007](docs/adr/0007-tienda.md).
 
 ## Pruebas
 

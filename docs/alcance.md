@@ -123,9 +123,9 @@ reclamos (E).
 | 1 | Autenticación y roles del panel | O |
 | 2 | API de productos e imágenes | O |
 | 3 | Pantallas del panel | O |
-| 4 | Vista pública: header, footer y listado | O |
+| 4 | Vista pública: header, footer, inicio y listado | O |
 | 5 | Primer despliegue | E |
-| 6 | Inicio, detalle y páginas de servicio | E |
+| 6 | Detalle y páginas de servicio | E |
 | 7 | Buscador | E |
 | 8 | Carrito, cuentas, pago y pedidos | E |
 | 9 | Asistente | E |
