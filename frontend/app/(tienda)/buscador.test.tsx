@@ -13,6 +13,7 @@ afterEach(() => {
   cleanup();
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  localStorage.clear();
 });
 
 function responder(...elementos: object[]) {
@@ -105,6 +106,84 @@ test("se recorren con las flechas y se cierran con Escape o al salir", async () 
   expect(screen.getAllByRole("link")).toHaveLength(2);
   fireEvent.blur(campo());
   expect(screen.queryByRole("link")).toBeNull();
+});
+
+const buscar = (texto: string) => {
+  escribir(texto);
+  fireEvent.submit(campo());
+};
+const enlaces = () => screen.queryAllByRole("link").map((enlace) => enlace.textContent);
+
+test("con el campo vacío muestra las últimas cinco búsquedas, sin repetir", () => {
+  render(<Buscador />);
+  for (const texto of ["uno", "vaso", "olla & tapa", "taza", "plato", "  ", "silla", "VASO "])
+    buscar(texto);
+
+  fireEvent.focus(campo());
+  expect(enlaces()).toEqual([]);
+
+  escribir("");
+  expect(enlaces()).toEqual(["VASO", "silla", "plato", "taza", "olla & tapa"]);
+  expect(screen.getAllByRole("link")[4]?.getAttribute("href")).toBe(
+    "/productos?buscar=olla+%26+tapa",
+  );
+
+  escribir("o");
+  expect(enlaces()).toEqual([]);
+});
+
+test("repetir una búsqueda reciente la pone de primera", () => {
+  render(<Buscador />);
+  buscar("olla");
+  buscar("vaso");
+  escribir("");
+
+  const olla = screen.getByRole("link", { name: "olla" });
+  olla.addEventListener("click", (evento) => evento.preventDefault());
+  fireEvent.click(olla);
+  expect(enlaces()).toEqual([]);
+
+  fireEvent.focus(campo());
+  expect(enlaces()).toEqual(["olla", "vaso"]);
+});
+
+test("las búsquedas recientes se pueden borrar, también con el teclado", () => {
+  render(<Buscador />);
+  buscar("olla");
+  escribir("");
+
+  const borrar = screen.getByRole("button", { name: "Borrar búsquedas recientes" });
+  screen.getByRole("link").focus();
+  fireEvent.keyDown(screen.getByRole("link"), { key: "ArrowDown" });
+  expect(document.activeElement).toBe(borrar);
+  fireEvent.click(borrar);
+
+  expect(document.activeElement).toBe(campo());
+  expect(localStorage).toHaveLength(0);
+  fireEvent.focus(campo());
+  expect(enlaces()).toEqual([]);
+});
+
+test.each(["{", '"olla"', "[1, null]"])("ignora un historial dañado: %s", (guardado) => {
+  localStorage.setItem("busquedas-recientes", guardado);
+  render(<Buscador />);
+
+  escribir("");
+
+  expect(enlaces()).toEqual([]);
+});
+
+test("busca aunque el navegador no deje guardar", () => {
+  const bloqueado = () => {
+    throw new DOMException("", "SecurityError");
+  };
+  vi.stubGlobal("localStorage", { getItem: bloqueado, setItem: bloqueado });
+  render(<Buscador />);
+
+  expect(() => buscar("olla")).not.toThrow();
+  escribir("");
+  expect(enlaces()).toEqual([]);
+  vi.unstubAllGlobals();
 });
 
 test.each([

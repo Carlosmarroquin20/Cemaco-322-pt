@@ -18,6 +18,28 @@ export function IconoLupa({ className }: PropsIcono) {
   );
 }
 
+export function IconoReloj({ className }: PropsIcono) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      width="18"
+      height="18"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+    >
+      <circle cx="10" cy="10" r="7" stroke="currentColor" strokeWidth="1.6" />
+      <path
+        d="M10 6v4.3l2.8 1.7"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function IconoFlechaAbajo({ className }: PropsIcono) {
   return (
     <svg

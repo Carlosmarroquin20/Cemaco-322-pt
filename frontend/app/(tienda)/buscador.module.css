@@ -60,6 +60,7 @@
   display: flex;
   gap: 12px;
   align-items: center;
+  min-height: 44px;
   padding: 8px 14px;
   color: var(--texto);
   font-size: 14px;
@@ -84,6 +85,32 @@
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.reloj {
+  flex-shrink: 0;
+  color: var(--texto-suave);
+}
+
+.borrar {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 0;
+  color: var(--azul);
+  background: transparent;
+  font-size: 14px;
+  text-align: left;
+}
+
+.borrar:hover,
+.borrar:focus-visible {
+  background: var(--fondo-suave);
+}
+
+.borrar:focus-visible {
+  outline-offset: -3px;
 }
 
 .precio {
