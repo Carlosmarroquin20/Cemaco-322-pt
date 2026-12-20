@@ -48,6 +48,9 @@ public class ProductoTests
     [InlineData("1234567890123456789012345678901", "El SKU acepta hasta 30 caracteres.")]
     public void Rechaza_un_SKU_invalido(string sku, string mensaje) => Rechaza(Datos with { Sku = sku }, mensaje);
 
+    [Fact]
+    public void Un_producto_siempre_tiene_SKU() => Rechaza(Datos with { Sku = null }, "Escribe el SKU.");
+
     [Theory]
     [InlineData("   ", "Escribe el nombre.")]
     [InlineData("Sartén\0", "El nombre tiene caracteres no válidos.")]

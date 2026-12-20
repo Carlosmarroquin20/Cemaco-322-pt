@@ -38,7 +38,7 @@ public sealed class ProductoService(IProductoRepository productos)
 
     public async Task<ProductoDelPanel> CrearProductoAsync(DatosDeProducto datos, CancellationToken cancelacion)
     {
-        var producto = new Producto(datos);
+        var producto = new Producto(await AsignarSkuAsync(datos, cancelacion));
         productos.Agregar(producto);
         await productos.GuardarAsync(cancelacion);
         return ProductoDelPanel.De(producto);
@@ -54,7 +54,7 @@ public sealed class ProductoService(IProductoRepository productos)
         }
 
         producto.ExigirVersion(version);
-        producto.Actualizar(datos);
+        producto.Actualizar(await AsignarSkuAsync(datos, cancelacion));
         await productos.GuardarAsync(cancelacion);
         return ProductoDelPanel.De(producto);
     }
@@ -70,5 +70,23 @@ public sealed class ProductoService(IProductoRepository productos)
         producto.Eliminar();
         await productos.GuardarAsync(cancelacion);
         return true;
+    }
+
+    private async Task<DatosDeProducto> AsignarSkuAsync(DatosDeProducto datos, CancellationToken cancelacion)
+    {
+        if (datos.Sku is not null)
+        {
+            return datos;
+        }
+
+        string sku;
+        do
+        {
+            sku = $"CEM-{await productos.TomarNumeroDeSkuAsync(cancelacion):D6}";
+        }
+        // Alguien pudo escribir ese mismo SKU a mano.
+        while (await productos.ExisteSkuAsync(sku, cancelacion));
+
+        return datos with { Sku = sku };
     }
 }

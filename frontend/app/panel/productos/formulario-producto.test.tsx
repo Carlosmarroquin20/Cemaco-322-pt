@@ -95,6 +95,55 @@ test.each([
   expect(campo.getAttribute("aria-invalid")).toBe("false");
 });
 
+const alternarSku = () =>
+  fireEvent.click(screen.getByRole("checkbox", { name: "Generar SKU automáticamente" }));
+
+test("al crear puede pedir que el SKU se genere solo", async () => {
+  const leerPeticiones = responder(Response.json(publicado, { status: 201 }));
+  render(<CrearProducto />);
+  guardar();
+  expect(screen.getByText("Escribe el SKU.")).toBeDefined();
+
+  alternarSku();
+  expect(screen.queryByText("Escribe el SKU.")).toBeNull();
+  expect(screen.getByLabelText("SKU")).toHaveProperty("disabled", true);
+  expect(screen.getByText("Se asignará al guardar.")).toBeDefined();
+
+  escribir("Nombre", "Sartén");
+  escribir("Descripción", "De 26 cm");
+  escribir("Categoría", "OllasYSartenes");
+  escribir("Precio en quetzales", "159.99");
+  escribir("Inventario", "12");
+  guardar();
+
+  await vi.waitFor(() => expect(leerPeticiones()[0]?.[2]).toMatchObject({ sku: null }));
+});
+
+test("al editar avisa qué SKU se reemplaza, y después muestra el nuevo", async () => {
+  const leerPeticiones = responder(Response.json({ ...publicado, sku: "CEM-000001", version: 2 }));
+  render(<EditarProducto inicial={publicado} />);
+
+  alternarSku();
+  expect(screen.getByText("Al guardar, un SKU nuevo reemplazará a SAR-26.")).toBeDefined();
+  guardar();
+
+  await screen.findByText("Cambios guardados.");
+  expect(leerPeticiones()[0]?.[2]).toMatchObject({ sku: null });
+  expect(screen.getByLabelText("SKU")).toMatchObject({ value: "CEM-000001", disabled: false });
+  // Si siguiera encendido, cada guardado cambiaría el SKU.
+  expect(screen.getByRole("checkbox")).toHaveProperty("checked", false);
+});
+
+test("al apagarlo vuelve el SKU que estaba escrito", () => {
+  render(<EditarProducto inicial={publicado} />);
+  escribir("SKU", "OTRO-1");
+
+  alternarSku();
+  alternarSku();
+
+  expect(screen.getByLabelText("SKU")).toMatchObject({ value: "OTRO-1", disabled: false });
+});
+
 test("avisa si lo escrito no es un número", () => {
   render(<CrearProducto />);
 

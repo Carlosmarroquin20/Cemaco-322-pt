@@ -46,6 +46,12 @@ internal sealed class ProductoRepository(CemacoDbContext db) : IProductoReposito
     public Task<Producto?> BuscarAsync(Guid id, CancellationToken cancelacion) =>
         db.Productos.SingleOrDefaultAsync(producto => producto.Id == id, cancelacion);
 
+    public Task<bool> ExisteSkuAsync(string sku, CancellationToken cancelacion) =>
+        db.Productos.AnyAsync(producto => producto.Sku == sku, cancelacion);
+
+    public Task<long> TomarNumeroDeSkuAsync(CancellationToken cancelacion) =>
+        db.Database.SqlQuery<long>($"""SELECT nextval('"NumerosDeSku"') AS "Value" """).SingleAsync(cancelacion);
+
     public void Agregar(Producto producto) => db.Add(producto);
 
     public async Task GuardarAsync(CancellationToken cancelacion)

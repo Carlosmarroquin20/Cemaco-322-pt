@@ -8,14 +8,25 @@ type Props = {
   tipo?: "texto" | "parrafo" | "numero";
   /** Si se indican, se elige una de ellas en vez de escribir: el valor que se envía y el texto que se lee. */
   opciones?: Record<string, string>;
+  /** No se puede escribir y no se envía con el formulario. */
+  bloqueado?: boolean;
 };
 
-export function Campo({ nombre, etiqueta, valor, error, tipo = "texto", opciones }: Props) {
+export function Campo({
+  nombre,
+  etiqueta,
+  valor,
+  error,
+  tipo = "texto",
+  opciones,
+  bloqueado,
+}: Props) {
   const atributos = {
     id: nombre,
     name: nombre,
     defaultValue: valor,
     required: true,
+    disabled: bloqueado,
     "aria-invalid": error !== undefined,
     "aria-describedby": error && `${nombre}-error`,
   };

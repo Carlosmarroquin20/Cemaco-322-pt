@@ -76,6 +76,11 @@ button:hover,
   background: var(--azul-oscuro);
 }
 
+input:disabled {
+  color: var(--texto-suave);
+  background: var(--fondo-suave);
+}
+
 button:disabled {
   opacity: 0.6;
   cursor: default;

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -160,6 +161,55 @@ public class ProductosDelPanelTests(ApiConBase api)
                 ["categoria", "descripcion", "inventario", "nombre", "precio", "sku"],
                 cuerpo!.Errors.Keys.Order(StringComparer.Ordinal));
         }
+    }
+
+    [Fact]
+    public async Task Genera_un_SKU_distinto_para_cada_producto_aunque_se_creen_a_la_vez()
+    {
+        var cliente = await EntrarComoAsync(ApiConBase.CorreoColaborador);
+        var datos = CrearDatos() with { Sku = null };
+
+        var creados = await Task.WhenAll(Enumerable.Range(0, 10).Select(_ => CrearAsync(cliente, datos)));
+
+        Assert.All(creados, producto => Assert.Matches("^CEM-[0-9]{6}$", producto.Sku));
+        Assert.Equal(10, creados.Select(producto => producto.Sku).Distinct().Count());
+    }
+
+    [Fact]
+    public async Task Si_alguien_ya_escribio_el_SKU_que_tocaba_genera_el_siguiente()
+    {
+        var cliente = await EntrarComoAsync(ApiConBase.CorreoColaborador);
+        var datos = CrearDatos() with { Sku = null };
+        var numero = int.Parse((await CrearAsync(cliente, datos)).Sku[4..], CultureInfo.InvariantCulture);
+        await CrearAsync(cliente, datos with { Sku = $"CEM-{numero + 1:D6}" });
+
+        var generado = await CrearAsync(cliente, datos);
+
+        Assert.Equal($"CEM-{numero + 2:D6}", generado.Sku);
+    }
+
+    [Fact]
+    public async Task Al_editar_puede_reemplazar_el_SKU_por_uno_generado()
+    {
+        var cliente = await EntrarComoAsync(ApiConBase.CorreoColaborador);
+        var datos = CrearDatos();
+        var producto = await CrearAsync(cliente, datos);
+
+        var editado = await LeerAsync(
+            await cliente.EnviarConTokenAsync(HttpMethod.Put, Ruta(producto), datos with { Sku = null }));
+
+        Assert.Matches("^CEM-[0-9]{6}$", editado.Sku);
+    }
+
+    [Fact]
+    public async Task Olvidar_el_SKU_no_genera_uno()
+    {
+        var cliente = await EntrarComoAsync(ApiConBase.CorreoColaborador);
+
+        var respuesta = await cliente.EnviarConTokenAsync(HttpMethod.Post, Productos, CrearJson(
+            """{"nombre":"A","descripcion":"A","precio":1,"inventario":1,"categoria":"Utensilios"}"""));
+
+        Assert.Equal(HttpStatusCode.BadRequest, respuesta.StatusCode);
     }
 
     [Fact]

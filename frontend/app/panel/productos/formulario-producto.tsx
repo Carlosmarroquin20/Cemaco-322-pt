@@ -20,6 +20,7 @@ export function FormularioProducto({ producto, ocupado = false, guardar }: Props
   const [errores, setErrores] = useState<Errores>({});
   const [mensaje, setMensaje] = useState<string>();
   const [estado, setEstado] = useState<"editando" | "guardando" | "guardado">("editando");
+  const [generarSku, setGenerarSku] = useState(false);
 
   function revisarCampo(evento: FormEvent<HTMLFormElement>) {
     const { name, value } = evento.target as
@@ -29,6 +30,11 @@ export function FormularioProducto({ producto, ocupado = false, guardar }: Props
     setErrores(({ [name]: _, ...otros }) => ({ ...otros, ...revisar({ [name]: value }) }));
     setMensaje(undefined);
     setEstado((actual) => (actual === "guardado" ? "editando" : actual));
+  }
+
+  function alternarSku() {
+    setGenerarSku(!generarSku);
+    setErrores(({ sku: _, ...otros }) => otros);
   }
 
   function rechazar(formulario: HTMLFormElement, problema: Problema) {
@@ -56,11 +62,16 @@ export function FormularioProducto({ producto, ocupado = false, guardar }: Props
       ...datos,
       precio: Number(datos.precio),
       inventario: Number(datos.inventario),
+      // Un campo bloqueado no viene en los datos. Nulo le pide a la API que lo genere.
+      sku: datos.sku ?? null,
     });
 
     if (problema) rechazar(formulario, problema);
     // Al crear sigue ocupado hasta que se abre la página del producto.
-    else if (producto) setEstado("guardado");
+    else if (producto) {
+      setEstado("guardado");
+      setGenerarSku(false);
+    }
   }
 
   // noValidate: los avisos del navegador salen de uno en uno y en su propio idioma.
@@ -104,7 +115,32 @@ export function FormularioProducto({ producto, ocupado = false, guardar }: Props
           error={errores.inventario}
           tipo="numero"
         />
-        <Campo nombre="sku" etiqueta="SKU" valor={producto?.sku} error={errores.sku} />
+        {/* Con key, después de guardar muestra el SKU que generó la API. */}
+        <Campo
+          key={producto?.sku}
+          nombre="sku"
+          etiqueta="SKU"
+          valor={producto?.sku}
+          error={errores.sku}
+          bloqueado={generarSku}
+        />
+      </div>
+      <div>
+        <label className={estilos.interruptor}>
+          <input
+            type="checkbox"
+            checked={generarSku}
+            onChange={alternarSku}
+            aria-describedby="generar-sku-ayuda"
+          />
+          Generar SKU automáticamente
+        </label>
+        <p id="generar-sku-ayuda" className={estilos.ayuda}>
+          {generarSku &&
+            (producto
+              ? `Al guardar, un SKU nuevo reemplazará a ${producto.sku}.`
+              : "Se asignará al guardar.")}
+        </p>
       </div>
       {mensaje && <p role="alert">{mensaje}</p>}
       <div className={estilos.acciones}>

@@ -15,6 +15,11 @@ public interface IProductoRepository
 
     Task<Producto?> BuscarAsync(Guid id, CancellationToken cancelacion);
 
+    Task<bool> ExisteSkuAsync(string sku, CancellationToken cancelacion);
+
+    /// <summary>Nunca entrega el mismo número dos veces, aunque se pida a la vez.</summary>
+    Task<long> TomarNumeroDeSkuAsync(CancellationToken cancelacion);
+
     void Agregar(Producto producto);
 
     /// <exception cref="ConflictoException">El SKU ya existe u otra persona modificó el producto.</exception>

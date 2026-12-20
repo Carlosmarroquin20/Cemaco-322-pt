@@ -23,6 +23,25 @@
   text-transform: uppercase;
 }
 
+.interruptor {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: fit-content;
+  cursor: pointer;
+}
+
+.interruptor input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--azul);
+}
+
+.ayuda {
+  color: var(--texto-suave);
+}
+
 .acciones {
   display: flex;
   flex-wrap: wrap;

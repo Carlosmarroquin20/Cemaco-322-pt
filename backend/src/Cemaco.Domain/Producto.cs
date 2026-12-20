@@ -55,12 +55,13 @@ public sealed class Producto
     public void Actualizar(DatosDeProducto datos)
     {
         Validator.ValidateObject(datos, new ValidationContext(datos), validateAllProperties: true);
+        var sku = datos.Sku ?? throw new ValidationException("Escribe el SKU.");
 
         Nombre = datos.Nombre.Trim();
         Descripcion = datos.Descripcion.Trim();
         Precio = datos.Precio;
         // En mayúsculas, para que "abc-1" y "ABC-1" no sean dos productos distintos.
-        Sku = datos.Sku.ToUpperInvariant();
+        Sku = sku.ToUpperInvariant();
         Inventario = datos.Inventario;
         Categoria = datos.Categoria;
     }

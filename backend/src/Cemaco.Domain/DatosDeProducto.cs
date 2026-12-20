@@ -27,10 +27,11 @@ public sealed record DatosDeProducto : IValidatableObject
         ErrorMessage = "El precio debe estar entre Q0.01 y Q999,999.99.")]
     public required decimal Precio { get; init; }
 
-    [Required(ErrorMessage = "Escribe el SKU.")]
+    /// <summary>Nulo pide que el sistema lo genere. Hay que decirlo: omitirlo es un error.</summary>
+    [MinLength(1, ErrorMessage = "Escribe el SKU.")]
     [MaxLength(SkuMaximo, ErrorMessage = "El SKU acepta hasta {1} caracteres.")]
     [RegularExpression("[A-Za-z0-9-]+", ErrorMessage = "El SKU solo acepta letras, números y guiones.")]
-    public required string Sku { get; init; }
+    public required string? Sku { get; init; }
 
     [Range(0, 1_000_000, ErrorMessage = "El inventario debe estar entre 0 y 1,000,000.")]
     public required int Inventario { get; init; }

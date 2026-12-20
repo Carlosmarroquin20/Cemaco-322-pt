@@ -23,6 +23,8 @@ namespace Cemaco.Infrastructure.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "unaccent");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.HasSequence("NumerosDeSku");
+
             modelBuilder.Entity("Cemaco.Domain.Producto", b =>
                 {
                     b.Property<Guid>("Id")
