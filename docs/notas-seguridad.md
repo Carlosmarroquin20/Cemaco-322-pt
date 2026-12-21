@@ -28,6 +28,23 @@ Las razones están en el [ADR 0004](adr/0004-sesion-del-panel.md).
 - Lo que modifica datos exige un token CSRF, también entrar y salir.
 - Salir invalida la sesión en el servidor: una copia de la cookie deja de servir.
 
+### Cuentas de clientes
+- Están en otra tabla y con otra cookie, `__Host-cliente`. Ninguna de las dos sesiones sirve en el lugar de la otra,
+  ni cambiándole el nombre a la cookie.
+- Crear una cuenta no revela si ese correo es del personal, y fallar en la tienda no bloquea a nadie del panel.
+- Contraseñas, bloqueo, rechazo, CSRF y cierre de sesión funcionan igual que en el panel, con el mismo código.
+- Cada visitante tiene 10 intentos por minuto y 60 por hora para entrar o crear cuentas.
+- Los datos de la cuenta se buscan con el id de la sesión, nunca con uno que venga en la petición.
+
+### Tarjeta demo
+- El número se guarda con AES-256-GCM, atado a su dueño. La base sola no basta para leerlo: la llave está en una
+  variable de entorno.
+- El CVV no se guarda. Se calcula con otra llave cuando hace falta.
+- Los datos completos exigen la contraseña, y los fallos cuentan para el bloqueo. La respuesta lleva `no-store` y la
+  pantalla los oculta a los 30 segundos.
+- Los números empiezan con 9322, que ninguna red de pago real usa.
+- El número y el CVV no se escriben en los registros.
+
 ### Productos del panel
 - Solo el Administrador elimina. El Colaborador recibe 403 aunque llame a la API directamente.
 - Cada campo se valida dos veces: en la API y en el propio producto. PostgreSQL rechaza además un
@@ -158,7 +175,7 @@ Los pasos y sus razones están en el [ADR 0005](adr/0005-imagenes-de-productos.m
 | El usuario de migraciones es administrador de PostgreSQL | La imagen oficial lo crea así. Solo lo usa el contenedor de migraciones, que termina antes de que arranque la API. En producción conviene un usuario dueño únicamente de esta base. |
 | La imagen oficial de PostgreSQL tiene vulnerabilidades conocidas en `gosu` y `busybox` | No es nuestra y la CI no la revisa. `gosu` no se ejecuta, porque el contenedor ya arranca sin root, y la base no tiene salida a internet. Se corrige al actualizar la imagen. |
 | El usuario de la API puede modificar la tabla que registra las migraciones | Recibe permisos sobre todas las tablas. Podría confundir una migración futura, pero no cambiar tablas. |
-| Detrás de otro proxy se perdería la dirección del visitante | Hoy el frontend reemplaza `X-Forwarded-For` por la dirección de la conexión ([ADR 0011](adr/0011-asistente.md)). Si en el despliegue hay un proxy delante, todas las visitas tendrían su dirección y compartirían el límite del asistente. Habrá que confiar en la cabecera de ese proxy. El bloqueo del login sigue siendo por cuenta. |
+| Detrás de otro proxy se perdería la dirección del visitante | Hoy el frontend reemplaza `X-Forwarded-For` por la dirección de la conexión ([ADR 0011](adr/0011-asistente.md)). Si en el despliegue hay un proxy delante, todas las visitas tendrían su dirección y compartirían los límites del asistente y de las cuentas. Habrá que confiar en la cabecera de ese proxy. El bloqueo del login sigue siendo por cuenta. |
 | Quien conozca el correo de un usuario puede mantener bloqueada su cuenta | Es el costo de bloquear por cuenta. No afecta a las sesiones ya abiertas y el bloqueo dura cinco minutos. |
 | Un ataque masivo al login puede demorar la entrada al panel | Los intentos se atienden de uno en uno. A cambio, la tienda sigue funcionando. En producción conviene un límite de peticiones antes de llegar a la API. |
 | Las llaves que firman las cookies están sin cifrar en la base | Quien lea la base podría fabricar una sesión. En producción se cifran con un certificado o con el gestor de llaves de la plataforma. |
@@ -166,7 +183,10 @@ Los pasos y sus razones están en el [ADR 0005](adr/0005-imagenes-de-productos.m
 | Puede quedar un archivo sin producto | Solo si la API se apaga, o se corta la petición, justo entre el cambio del archivo y el de la base. Ocupa espacio, pero nadie puede verlo. |
 | Las búsquedas recientes y el carrito quedan en el navegador | En una computadora compartida, la siguiente persona los puede ver. Las búsquedas se borran con un botón y el carrito, quitando cada producto. |
 | El carrito acepta más unidades de las que hay | La tienda no revela el inventario exacto. Se comprobará al pagar, en la fase 10. |
-| Solo el asistente tiene límite por visitante | En el resto de la tienda, alguien podría recargar la tienda o buscar miles de veces para volverla lenta. Cada búsqueda lee todo el catálogo. En producción lo frena la plataforma, antes de llegar a la aplicación. |
+| Solo el asistente y las cuentas tienen límite por visitante | En el resto de la tienda, alguien podría recargar la tienda o buscar miles de veces para volverla lenta. Cada búsqueda lee todo el catálogo. En producción lo frena la plataforma, antes de llegar a la aplicación. |
+| Crear una cuenta revela si un correo ya es cliente | Evitarlo exige confirmar por correo, y el sistema no los envía. El límite por visitante frena a quien pruebe una lista. |
+| Nadie comprueba que el correo sea de quien lo escribe | Alguien puede crear una cuenta con un correo ajeno. No recibe ni ve nada de esa persona, pero le impide usar ese correo. Tampoco se puede recuperar una contraseña. |
+| Quien tenga la llave de las tarjetas y la base puede leer los números | Son tarjetas de prueba. En producción la llave estaría en el gestor de secretos y no se cobraría con tarjetas propias. |
 | El asistente puede responder algo equivocado o fuera de lugar | Alguien puede lograrlo con instrucciones ingeniosas. Además, el modelo podría escribir un precio aunque se le pide que no lo haga. No puede actuar: las tarjetas y el carrito llevan el precio real, y el chat lo advierte. |
 | Los mensajes del chat se envían a Google | Con una llave gratuita, Google puede usarlos para mejorar sus productos. El chat pide no escribir datos personales. Con una llave de pago no se usan para eso. |
 | El tope diario se puede pasar por centavos | Se revisa antes de cada respuesta. Varias preguntas al mismo tiempo pueden pasarlo un poco. |

@@ -3,9 +3,10 @@
 Prueba técnica: tienda en línea con una vista pública de productos y un panel de administración con
 roles. El detalle está en [docs/alcance.md](docs/alcance.md).
 
-**Estado:** fase 9 completa. Está todo lo obligatorio y los primeros extras: categorías que se administran en el
-panel, página de cada producto con similares, filtro por categoría, SKU automático, buscador con sugerencias,
-carrito sin cuenta y asistente de compras. Las medidas de seguridad están en [SECURITY.md](SECURITY.md). Faltan el despliegue y los demás
+**Estado:** fase 9 completa y primera parte de la 10: cuentas de clientes con su tarjeta demo. Está todo lo
+obligatorio y los primeros extras: categorías que se administran en el panel, página de cada producto con
+similares, filtro por categoría, SKU automático, buscador con sugerencias, carrito sin cuenta y asistente de
+compras. Las medidas de seguridad están en [SECURITY.md](SECURITY.md). Faltan el despliegue y los demás
 extras.
 
 ## Cómo levantarlo
@@ -13,7 +14,8 @@ extras.
 Solo necesitas Docker con Compose.
 
 1. Copia `.env.example` con el nombre `.env` y completa los valores. El archivo explica cada uno. Ahí
-   defines también el primer Administrador y, si quieres, un Colaborador. Para el asistente, agrega
+   defines también el primer Administrador y, si quieres, un Colaborador. `TARJETAS_LLAVE` son 32 bytes al
+   azar en base64; una forma de crearla es `openssl rand -base64 32`. Para el asistente, agrega
    `GEMINI_API_KEY` con una llave de Google AI Studio. Sin ella, la tienda funciona y el asistente aparece
    como no disponible.
 2. Levanta todo:
@@ -77,7 +79,8 @@ El navegador solo habla con Next.js. El porqué está en el
 [ADR 0007](docs/adr/0007-tienda.md), las de las categorías, en el
 [ADR 0008](docs/adr/0008-categorias.md), las del buscador, en el [ADR 0009](docs/adr/0009-buscador.md), y las del
 carrito, en el [ADR 0010](docs/adr/0010-carrito.md), y las del asistente, en el
-[ADR 0011](docs/adr/0011-asistente.md).
+[ADR 0011](docs/adr/0011-asistente.md), y las de las cuentas de clientes, en el
+[ADR 0012](docs/adr/0012-cuentas-y-tarjeta-demo.md).
 
 ## Pruebas
 
