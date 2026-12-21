@@ -6,6 +6,7 @@
 !package.json
 !package-lock.json
 !proxy.ts
+!ip-del-visitante.mjs
 !public
 !tsconfig.json
 **/*.test.ts

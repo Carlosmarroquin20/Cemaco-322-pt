@@ -230,6 +230,27 @@ public class AsistenteTests(ApiConBase api)
         Assert.Equal(0, modelo.Turnos);
     }
 
+    [Fact]
+    public async Task Limita_los_mensajes_de_cada_visitante()
+    {
+        var modelo = new ModeloFalso(Texto("Hola."));
+        using var conModelo = ConModelo(modelo);
+        var visitante = Visitante(conModelo, "203.0.113.7");
+
+        for (var mensaje = 0; mensaje < 20; mensaje++)
+        {
+            Assert.Equal(HttpStatusCode.OK, (await visitante.PostAsJsonAsync(Ruta, Consulta("Busco una olla"), Cancelacion)).StatusCode);
+        }
+
+        var rechazo = await visitante.PostAsJsonAsync(Ruta, Consulta("Busco una olla"), Cancelacion);
+        var otro = await Visitante(conModelo, "203.0.113.8").PostAsJsonAsync(Ruta, Consulta("Busco una olla"), Cancelacion);
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, rechazo.StatusCode);
+        Assert.Equal("application/problem+json", rechazo.Content.Headers.ContentType?.MediaType);
+        Assert.Equal(HttpStatusCode.OK, otro.StatusCode);
+        Assert.Equal(21, modelo.Turnos);
+    }
+
     [Theory]
     [InlineData("¡Hola!")]
     [InlineData("Buenos días")]
@@ -258,6 +279,13 @@ public class AsistenteTests(ApiConBase api)
 
         Assert.Equal(1, modelo.Turnos);
         Assert.Equal("Tenemos varias ollas.", respuesta.GetProperty("texto").GetString());
+    }
+
+    private static HttpClient Visitante(WebApplicationFactory<Program> conModelo, string direccion)
+    {
+        var cliente = conModelo.CreateClient();
+        cliente.DefaultRequestHeaders.Add("X-Forwarded-For", direccion);
+        return cliente;
     }
 
     private static ConsultaAlAsistente Consulta(string texto) =>
