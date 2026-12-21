@@ -5,7 +5,6 @@ using Cemaco.Application;
 using Cemaco.Application.Carrito;
 using Cemaco.Application.Productos;
 using Cemaco.Domain;
-using Cemaco.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using SkiaSharp;
 
@@ -22,10 +21,10 @@ public class TiendaTests(ApiConBase api)
     [Fact]
     public async Task Solo_lista_los_productos_publicados()
     {
-        var visible = await CrearProductoAsync();
-        var conCinco = await CrearProductoAsync(inventario: 5);
-        var sinImagen = await CrearProductoAsync(conImagen: false);
-        var eliminado = await CrearProductoAsync(eliminado: true);
+        var visible = await api.CrearProductoAsync();
+        var conCinco = await api.CrearProductoAsync(inventario: 5);
+        var sinImagen = await api.CrearProductoAsync(conImagen: false);
+        var eliminado = await api.CrearProductoAsync(eliminado: true);
 
         var listados = (await ListarTodoAsync()).Select(producto => producto.Id).ToList();
 
@@ -38,7 +37,7 @@ public class TiendaTests(ApiConBase api)
     [Fact]
     public async Task No_revela_el_inventario_ni_otros_datos_internos()
     {
-        await CrearProductoAsync();
+        await api.CrearProductoAsync();
 
         var pagina = await api.CreateClient().GetFromJsonAsync<JsonElement>(Productos, Cancelacion);
         var campos = pagina.GetProperty("elementos")[0].EnumerateObject().Select(campo => campo.Name);
@@ -49,7 +48,7 @@ public class TiendaTests(ApiConBase api)
     [Fact]
     public async Task Muestra_la_primera_imagen_como_principal()
     {
-        var producto = await CrearProductoAsync();
+        var producto = await api.CrearProductoAsync();
 
         var listado = (await ListarTodoAsync()).Single(elemento => elemento.Id == producto.Id);
 
@@ -59,9 +58,9 @@ public class TiendaTests(ApiConBase api)
     [Fact]
     public async Task Filtra_por_categoria()
     {
-        var vajilla = await CrearProductoAsync(categoria: CategoriasIniciales.MesaYVajilla);
-        var oculta = await CrearProductoAsync(inventario: 5, categoria: CategoriasIniciales.MesaYVajilla);
-        var olla = await CrearProductoAsync(categoria: CategoriasIniciales.OllasYSartenes);
+        var vajilla = await api.CrearProductoAsync(categoria: CategoriasIniciales.MesaYVajilla);
+        var oculta = await api.CrearProductoAsync(inventario: 5, categoria: CategoriasIniciales.MesaYVajilla);
+        var olla = await api.CrearProductoAsync(categoria: CategoriasIniciales.OllasYSartenes);
 
         var listados = (await ListarTodoAsync($"&categoria={CategoriasIniciales.MesaYVajilla}")).Select(producto => producto.Id).ToList();
 
@@ -84,10 +83,10 @@ public class TiendaTests(ApiConBase api)
     public async Task Busca_solo_entre_los_publicados_y_se_combina_con_la_categoria()
     {
         var nombre = $"Paella{Guid.NewGuid():N}";
-        var visible = await CrearProductoAsync(nombre: nombre);
-        await CrearProductoAsync(nombre: nombre, inventario: 5);
-        await CrearProductoAsync(nombre: nombre, conImagen: false);
-        await CrearProductoAsync(nombre: nombre, eliminado: true);
+        var visible = await api.CrearProductoAsync(nombre: nombre);
+        await api.CrearProductoAsync(nombre: nombre, inventario: 5);
+        await api.CrearProductoAsync(nombre: nombre, conImagen: false);
+        await api.CrearProductoAsync(nombre: nombre, eliminado: true);
 
         var encontrados = await ListarTodoAsync($"&buscar={nombre}");
         var enSuCategoria = await ListarTodoAsync($"&buscar={nombre}&categoria={CategoriasIniciales.OllasYSartenes}");
@@ -102,7 +101,7 @@ public class TiendaTests(ApiConBase api)
     [Fact]
     public async Task No_busca_por_SKU()
     {
-        var producto = await CrearProductoAsync();
+        var producto = await api.CrearProductoAsync();
 
         Assert.Empty(await ListarTodoAsync($"&buscar={producto.Sku}"));
     }
@@ -113,7 +112,7 @@ public class TiendaTests(ApiConBase api)
         var nombre = $"Wok{Guid.NewGuid():N}";
         for (var i = 0; i < 21; i++)
         {
-            await CrearProductoAsync(nombre: nombre);
+            await api.CrearProductoAsync(nombre: nombre);
         }
 
         var segunda = await api.CreateClient()
@@ -138,7 +137,7 @@ public class TiendaTests(ApiConBase api)
     [Fact]
     public async Task El_detalle_muestra_el_producto_sin_datos_internos()
     {
-        var producto = await CrearProductoAsync();
+        var producto = await api.CrearProductoAsync();
 
         var detalle = await api.CreateClient().GetFromJsonAsync<JsonElement>($"{Productos}/{producto.Id}", Cancelacion);
 
@@ -159,7 +158,7 @@ public class TiendaTests(ApiConBase api)
     public async Task El_detalle_de_un_producto_sin_publicar_responde_igual_que_uno_inexistente(
         int inventario, bool conImagen, bool eliminado)
     {
-        var producto = await CrearProductoAsync(inventario, conImagen, eliminado);
+        var producto = await api.CrearProductoAsync(inventario, conImagen, eliminado);
 
         var sinPublicar = await api.CreateClient().GetAsync($"{Productos}/{producto.Id}", Cancelacion);
         var inexistente = await api.CreateClient().GetAsync($"{Productos}/{Guid.NewGuid()}", Cancelacion);
@@ -174,14 +173,14 @@ public class TiendaTests(ApiConBase api)
     {
         // Es la única prueba que publica electrodomésticos, así que nada más aparece entre los similares.
         var electrodomesticos = CategoriasIniciales.Electrodomesticos;
-        var producto = await CrearProductoAsync(categoria: electrodomesticos, precio: 500);
-        await CrearProductoAsync(inventario: 5, categoria: electrodomesticos, precio: 500);
-        await CrearProductoAsync(conImagen: false, categoria: electrodomesticos, precio: 500);
-        await CrearProductoAsync(eliminado: true, categoria: electrodomesticos, precio: 500);
-        await CrearProductoAsync(categoria: CategoriasIniciales.Utensilios, precio: 500);
+        var producto = await api.CrearProductoAsync(categoria: electrodomesticos, precio: 500);
+        await api.CrearProductoAsync(inventario: 5, categoria: electrodomesticos, precio: 500);
+        await api.CrearProductoAsync(conImagen: false, categoria: electrodomesticos, precio: 500);
+        await api.CrearProductoAsync(eliminado: true, categoria: electrodomesticos, precio: 500);
+        await api.CrearProductoAsync(categoria: CategoriasIniciales.Utensilios, precio: 500);
         foreach (var precio in (decimal[])[100, 540, 490, 530, 480, 501])
         {
-            await CrearProductoAsync(categoria: electrodomesticos, precio: precio);
+            await api.CrearProductoAsync(categoria: electrodomesticos, precio: precio);
         }
 
         var detalle = await api.CreateClient()
@@ -195,7 +194,7 @@ public class TiendaTests(ApiConBase api)
     [InlineData("?miniatura=true", 20)]
     public async Task Entrega_las_imagenes_de_un_producto_publicado(string consulta, int ancho)
     {
-        var producto = await CrearProductoAsync();
+        var producto = await api.CrearProductoAsync();
 
         var respuesta = await VerImagenAsync(producto, consulta);
 
@@ -213,7 +212,7 @@ public class TiendaTests(ApiConBase api)
     public async Task La_imagen_de_un_producto_sin_publicar_responde_igual_que_una_inexistente(
         int inventario, bool eliminado, string consulta)
     {
-        var producto = await CrearProductoAsync(inventario, eliminado: eliminado);
+        var producto = await api.CrearProductoAsync(inventario, eliminado: eliminado);
 
         var sinPublicar = await VerImagenAsync(producto, consulta);
         var inexistente = await api.CreateClient()
@@ -230,7 +229,7 @@ public class TiendaTests(ApiConBase api)
     [InlineData("?miniatura=true")]
     public async Task No_entrega_la_imagen_de_un_producto_sin_publicar_usando_otro_que_si_lo_esta(string consulta)
     {
-        var (publicado, oculto) = (await CrearProductoAsync(), await CrearProductoAsync(inventario: 5));
+        var (publicado, oculto) = (await api.CrearProductoAsync(), await api.CrearProductoAsync(inventario: 5));
 
         var respuesta = await api.CreateClient()
             .GetAsync($"{Productos}/{publicado.Id}/imagenes/{oculto.Imagenes[0]}{consulta}", Cancelacion);
@@ -241,7 +240,7 @@ public class TiendaTests(ApiConBase api)
     [Fact]
     public async Task Una_respuesta_que_renueva_la_sesion_del_personal_no_se_guarda_en_caches_compartidas()
     {
-        var producto = await CrearProductoAsync();
+        var producto = await api.CrearProductoAsync();
         var cliente = api.CrearClienteDelPanel();
         await cliente.EntrarAsync(ApiConBase.CorreoAdministrador, ApiConBase.Contrasena);
 
@@ -284,7 +283,7 @@ public class TiendaTests(ApiConBase api)
     [Fact]
     public async Task El_carrito_usa_el_precio_actual_sin_revelar_el_inventario()
     {
-        var producto = await CrearProductoAsync(precio: 100.50m);
+        var producto = await api.CrearProductoAsync(precio: 100.50m);
 
         var carrito = await RevisarCarritoAsync(new LineaDeCarrito(producto.Id, 3));
 
@@ -300,10 +299,10 @@ public class TiendaTests(ApiConBase api)
     [Fact]
     public async Task El_carrito_separa_lo_que_ya_no_se_vende_sin_dar_su_nombre()
     {
-        var visible = await CrearProductoAsync(precio: 10m);
-        var conCinco = await CrearProductoAsync(inventario: 5);
-        var sinImagen = await CrearProductoAsync(conImagen: false);
-        var eliminado = await CrearProductoAsync(eliminado: true);
+        var visible = await api.CrearProductoAsync(precio: 10m);
+        var conCinco = await api.CrearProductoAsync(inventario: 5);
+        var sinImagen = await api.CrearProductoAsync(conImagen: false);
+        var eliminado = await api.CrearProductoAsync(eliminado: true);
         var inexistente = Guid.NewGuid();
 
         var carrito = await RevisarCarritoAsync(
@@ -321,7 +320,7 @@ public class TiendaTests(ApiConBase api)
     [Fact]
     public async Task El_carrito_cuenta_una_sola_vez_un_producto_repetido()
     {
-        var producto = await CrearProductoAsync(precio: 10m);
+        var producto = await api.CrearProductoAsync(precio: 10m);
 
         var carrito = await RevisarCarritoAsync(new(producto.Id, 2), new(producto.Id, 5));
 
@@ -371,45 +370,5 @@ public class TiendaTests(ApiConBase api)
         var respuesta = await api.CreateClient().PostAsJsonAsync("/api/carrito", new { lineas }, Cancelacion);
         Assert.Equal(HttpStatusCode.OK, respuesta.StatusCode);
         return await respuesta.Content.ReadFromJsonAsync<JsonElement>(Cancelacion);
-    }
-
-    private async Task<Producto> CrearProductoAsync(
-        int inventario = 6,
-        bool conImagen = true,
-        bool eliminado = false,
-        Guid? categoria = null,
-        decimal precio = 159.99m,
-        string? nombre = null)
-    {
-        var producto = new Producto(ProductoTests.Datos with
-        {
-            Sku = $"T-{Guid.NewGuid():N}"[..20],
-            Inventario = inventario,
-            CategoriaId = categoria ?? CategoriasIniciales.OllasYSartenes,
-            Precio = precio,
-            Nombre = nombre ?? ProductoTests.Datos.Nombre,
-        });
-        if (conImagen)
-        {
-            producto.AgregarImagen(Guid.NewGuid());
-            producto.AgregarImagen(Guid.NewGuid());
-        }
-
-        if (eliminado)
-        {
-            producto.Eliminar();
-        }
-
-        using var scope = api.Services.CreateScope();
-        foreach (var imagen in producto.Imagenes)
-        {
-            await scope.ServiceProvider.GetRequiredService<IImagenStorage>()
-                .GuardarAsync(imagen, new(ImagenDePrueba.Crear(40), ImagenDePrueba.Crear(20)), Cancelacion);
-        }
-
-        var db = scope.ServiceProvider.GetRequiredService<CemacoDbContext>();
-        db.Add(producto);
-        await db.SaveChangesAsync(Cancelacion);
-        return producto;
     }
 }
