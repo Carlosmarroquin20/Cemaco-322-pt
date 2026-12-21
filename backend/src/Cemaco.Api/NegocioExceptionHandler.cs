@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
+using Cemaco.Application.Asistente;
 using Cemaco.Domain;
 using Microsoft.AspNetCore.Diagnostics;
 
@@ -15,6 +16,8 @@ internal sealed class NegocioExceptionHandler : IExceptionHandler
         {
             ConflictoException => TypedResults.Problem(exception.Message, statusCode: StatusCodes.Status409Conflict),
             ValidationException => TypedResults.Problem(exception.Message, statusCode: StatusCodes.Status400BadRequest),
+            AsistenteNoDisponibleException =>
+                TypedResults.Problem(exception.Message, statusCode: StatusCodes.Status503ServiceUnavailable),
             // El JSON trae un dato de otro tipo, como un precio vacío: la ruta "$.precio" dice cuál es.
             BadHttpRequestException { InnerException: JsonException { Path: ['$', '.', .. var campo] } } =>
                 TypedResults.ValidationProblem(new Dictionary<string, string[]> { [campo] = ["El valor no es válido."] }),

@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Cemaco.Application;
+using Cemaco.Application.Asistente;
 using Cemaco.Application.Busqueda;
 using Cemaco.Application.Carrito;
 using Cemaco.Application.Categorias;
@@ -20,7 +21,20 @@ internal static class TiendaEndpoints
         app.MapGet("/api/categorias", ListarCategoriasAsync).AllowAnonymous();
         // POST porque la lista va en el cuerpo, pero no guarda nada: por eso no pide sesión ni token CSRF.
         app.MapPost("/api/carrito", RevisarCarritoAsync).AllowAnonymous();
+
+        var asistente = app.MapGroup("/api/asistente").AllowAnonymous();
+        asistente.MapGet("/", VerEstadoDelAsistenteAsync);
+        // Como el carrito: no guarda nada del visitante, así que no pide sesión ni token CSRF.
+        asistente.MapPost("/", ConsultarAlAsistenteAsync);
     }
+
+    private static async Task<Ok<EstadoDelAsistente>> VerEstadoDelAsistenteAsync(
+        AsistenteService asistente, CancellationToken cancelacion) =>
+        TypedResults.Ok(await asistente.VerEstadoAsync(cancelacion));
+
+    private static async Task<Ok<RespuestaDelAsistente>> ConsultarAlAsistenteAsync(
+        ConsultaAlAsistente consulta, AsistenteService asistente, CancellationToken cancelacion) =>
+        TypedResults.Ok(await asistente.ResponderAsync(consulta, cancelacion));
 
     private static async Task<Ok<CarritoRevisado>> RevisarCarritoAsync(
         RevisionDeCarrito revision, CarritoService carrito, CancellationToken cancelacion) =>

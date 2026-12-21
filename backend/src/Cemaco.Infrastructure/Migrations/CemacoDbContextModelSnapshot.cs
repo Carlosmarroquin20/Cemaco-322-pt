@@ -108,6 +108,20 @@ namespace Cemaco.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Cemaco.Infrastructure.Asistente.GastoDelAsistente", b =>
+                {
+                    b.Property<DateOnly>("Dia")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("Dolares")
+                        .HasPrecision(12, 6)
+                        .HasColumnType("numeric(12,6)");
+
+                    b.HasKey("Dia");
+
+                    b.ToTable("GastosDelAsistente", (string)null);
+                });
+
             modelBuilder.Entity("Cemaco.Infrastructure.Usuarios.Usuario", b =>
                 {
                     b.Property<Guid>("Id")

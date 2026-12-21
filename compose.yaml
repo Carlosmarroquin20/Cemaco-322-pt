@@ -55,6 +55,8 @@ services:
     environment:
       Database__ConnectionString: Host=db;Database=cemaco;GSS Encryption Mode=Disable;Username=cemaco_api;Password=${DB_API_PASSWORD}
       Imagenes__Carpeta: /imagenes
+      # Opcional: sin la llave de Gemini, el asistente aparece como no disponible.
+      Asistente__LlaveApi: ${GEMINI_API_KEY:-}
     # Lo único que la API puede escribir, además de /tmp.
     volumes: ["imagenes:/imagenes"]
     tmpfs: [/tmp]

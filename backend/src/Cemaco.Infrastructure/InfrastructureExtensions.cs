@@ -1,6 +1,8 @@
+using Cemaco.Application.Asistente;
 using Cemaco.Application.Carrito;
 using Cemaco.Application.Categorias;
 using Cemaco.Application.Productos;
+using Cemaco.Infrastructure.Asistente;
 using Cemaco.Infrastructure.Categorias;
 using Cemaco.Infrastructure.Productos;
 using Cemaco.Infrastructure.Usuarios;
@@ -8,6 +10,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 
 namespace Cemaco.Infrastructure;
@@ -47,6 +50,12 @@ public static class InfrastructureExtensions
         services.AddScoped<CarritoService>();
         services.AddScoped<ICategoriaRepository, CategoriaRepository>();
         services.AddScoped<CategoriaService>();
+
+        services.AddOptions<AsistenteOptions>().BindConfiguration("Asistente");
+        services.AddSingleton<IModeloDelAsistente, ModeloGemini>();
+        services.AddScoped<IGastoDelAsistenteRepository, GastoDelAsistenteRepository>();
+        services.AddScoped<AsistenteService>();
+        services.TryAddSingleton(TimeProvider.System);
 
         services.AddOptions<ImagenesOptions>()
             .BindConfiguration("Imagenes")

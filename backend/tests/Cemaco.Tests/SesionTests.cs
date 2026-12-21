@@ -62,11 +62,13 @@ public class SesionTests(ApiConBase api)
             [
                 "Health checks",
                 "Health checks",
+                "HTTP: GET /api/asistente/",
                 "HTTP: GET /api/categorias",
                 "HTTP: GET /api/panel/csrf",
                 "HTTP: GET /api/productos/",
                 "HTTP: GET /api/productos/{id:guid}",
                 "HTTP: GET /api/productos/{id:guid}/imagenes/{imagenId:guid}",
+                "HTTP: POST /api/asistente/",
                 "HTTP: POST /api/carrito",
                 "HTTP: POST /api/panel/sesion",
             ],

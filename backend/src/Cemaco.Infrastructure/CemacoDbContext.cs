@@ -1,4 +1,5 @@
 using Cemaco.Domain;
+using Cemaco.Infrastructure.Asistente;
 using Cemaco.Infrastructure.Categorias;
 using Cemaco.Infrastructure.Productos;
 using Cemaco.Infrastructure.Usuarios;
@@ -32,6 +33,13 @@ public sealed class CemacoDbContext(DbContextOptions<CemacoDbContext> options)
             usuario.ToTable("Usuarios");
             // Como texto: un número cambiaría de significado si se reordena el enum.
             usuario.Property(u => u.Rol).HasConversion<string>().HasMaxLength(20);
+        });
+
+        builder.Entity<GastoDelAsistente>(gasto =>
+        {
+            gasto.ToTable("GastosDelAsistente");
+            gasto.HasKey(g => g.Dia);
+            gasto.Property(g => g.Dolares).HasPrecision(12, 6);
         });
 
         builder.ApplyConfiguration(new CategoriaConfiguration());

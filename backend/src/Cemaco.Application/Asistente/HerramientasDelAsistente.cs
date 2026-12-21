@@ -1,0 +1,213 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Cemaco.Application.Busqueda;
+using Cemaco.Application.Carrito;
+using Cemaco.Application.Productos;
+
+namespace Cemaco.Application.Asistente;
+
+/// <summary>
+/// Lo único que el modelo puede hacer, y todo es de lectura: aunque alguien lo convenza de otra cosa, no tiene cómo
+/// cambiar un precio, el inventario ni un pedido. Sus argumentos se revisan como cualquier entrada de afuera.
+/// </summary>
+internal sealed class HerramientasDelAsistente(ProductoService productos, CarritoService carrito)
+{
+    public const int LlamadasPorTurno = 5;
+    public const int ProductosPorPropuesta = 6;
+    public const int DescripcionMaxima = 1500;
+    private const int ResultadosDeBusqueda = 8;
+
+    private const string BuscarProductos = "buscar_productos";
+    private const string VerProducto = "ver_producto";
+    private const string MostrarProductos = "mostrar_productos";
+    private const string AbrirProducto = "abrir_producto";
+
+    private static readonly JsonSerializerOptions Lectura = new(JsonSerializerOptions.Web)
+    {
+        RespectNullableAnnotations = true,
+        RespectRequiredConstructorParameters = true,
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+    };
+
+    public static IReadOnlyList<Herramienta> Lista { get; } =
+    [
+        new(BuscarProductos, "Busca productos a la venta. Devuelve hasta 8, con su id, nombre y precio.", Esquema("""
+            {
+              "type": "object",
+              "properties": {
+                "texto": { "type": "string", "description": "Qué busca el cliente, en pocas palabras." },
+                "precioMaximo": { "type": "number", "description": "Precio máximo en quetzales, si dio un presupuesto." }
+              },
+              "required": ["texto"]
+            }
+            """)),
+        new(VerProducto, "Devuelve la descripción, la categoría y productos similares de un producto.", Esquema("""
+            {
+              "type": "object",
+              "properties": { "id": { "type": "string", "description": "El id del producto." } },
+              "required": ["id"]
+            }
+            """)),
+        new(MostrarProductos, $"Muestra al cliente hasta {ProductosPorPropuesta} productos, con precio, total y un botón para agregarlos al carrito. Reemplaza lo que mostraste antes.", Esquema($$"""
+            {
+              "type": "object",
+              "properties": {
+                "productos": {
+                  "type": "array",
+                  "maxItems": {{ProductosPorPropuesta}},
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "productoId": { "type": "string" },
+                      "cantidad": { "type": "integer", "minimum": 1, "maximum": {{CarritoService.CantidadMaxima}} }
+                    },
+                    "required": ["productoId", "cantidad"]
+                  }
+                }
+              },
+              "required": ["productos"]
+            }
+            """)),
+        new(AbrirProducto, "Abre la página de un producto publicado cuando el cliente pide ir a ella o confirma que quiere verla.", Esquema("""
+            {
+              "type": "object",
+              "properties": { "id": { "type": "string", "description": "El id del producto." } },
+              "required": ["id"]
+            }
+            """)),
+    ];
+
+    /// <summary>Lo último que el modelo pidió mostrar.</summary>
+    public CarritoRevisado? Propuesta { get; private set; }
+
+    /// <summary>El último producto publicado que el cliente pidió abrir.</summary>
+    public Guid? AbrirProductoId { get; private set; }
+
+    public async Task<IReadOnlyList<ResultadoDeHerramienta>> EjecutarAsync(
+        IReadOnlyList<LlamadaAHerramienta> llamadas, CancellationToken cancelacion)
+    {
+        var resultados = new List<ResultadoDeHerramienta>();
+        foreach (var llamada in llamadas)
+        {
+            var resultado = resultados.Count < LlamadasPorTurno
+                ? await EjecutarAsync(llamada, cancelacion)
+                : Error($"Usa como máximo {LlamadasPorTurno} herramientas a la vez.");
+            resultados.Add(new(llamada, JsonSerializer.SerializeToElement(resultado, JsonSerializerOptions.Web)));
+        }
+
+        return resultados;
+    }
+
+    private async Task<object> EjecutarAsync(LlamadaAHerramienta llamada, CancellationToken cancelacion)
+    {
+        try
+        {
+            return llamada.Nombre switch
+            {
+                BuscarProductos => await BuscarAsync(Leer<Busqueda>(llamada), cancelacion),
+                VerProducto => await VerAsync(Leer<Consulta>(llamada), cancelacion),
+                MostrarProductos => await MostrarAsync(Leer<Seleccion>(llamada), cancelacion),
+                AbrirProducto => await AbrirAsync(Leer<Consulta>(llamada), cancelacion),
+                _ => Error("No existe esa herramienta."),
+            };
+        }
+        catch (JsonException)
+        {
+            return Error("Los argumentos no tienen el formato pedido.");
+        }
+    }
+
+    private async Task<object> BuscarAsync(Busqueda busqueda, CancellationToken cancelacion)
+    {
+        if (busqueda.Texto.Length > Buscador.TextoMaximo)
+        {
+            return Error($"La búsqueda acepta hasta {Buscador.TextoMaximo} caracteres.");
+        }
+
+        var pagina = await productos.ListarProductosDeTiendaAsync(1, busqueda.Texto, null, cancelacion);
+        return pagina.Elementos
+            .Where(producto => busqueda.PrecioMaximo is not { } maximo || producto.Precio <= maximo)
+            .Take(ResultadosDeBusqueda)
+            .Select(producto => new { producto.Id, producto.Nombre, producto.Precio })
+            .ToList();
+    }
+
+    private async Task<object> VerAsync(Consulta consulta, CancellationToken cancelacion)
+    {
+        var detalle = await productos.BuscarProductoDeTiendaAsync(consulta.Id, cancelacion);
+        if (detalle is null)
+        {
+            return Error("Ese producto no está a la venta.");
+        }
+
+        return new
+        {
+            detalle.Id,
+            detalle.Nombre,
+            detalle.Precio,
+            Categoria = detalle.Categoria.Nombre,
+            Descripcion = detalle.Descripcion.Length > DescripcionMaxima
+                ? detalle.Descripcion[..DescripcionMaxima]
+                : detalle.Descripcion,
+            Similares = detalle.Similares.Select(similar => new { similar.Id, similar.Nombre, similar.Precio }),
+        };
+    }
+
+    private async Task<object> MostrarAsync(Seleccion seleccion, CancellationToken cancelacion)
+    {
+        // La lectura estricta no revisa que un elemento de la lista sea null.
+        if (seleccion.Productos.Any(linea => linea is null))
+        {
+            return Error("Falta un producto.");
+        }
+
+        if (seleccion.Productos.Count is 0 or > ProductosPorPropuesta)
+        {
+            return Error($"Muestra entre 1 y {ProductosPorPropuesta} productos.");
+        }
+
+        if (seleccion.Productos.Any(linea => linea.Cantidad is < 1 or > CarritoService.CantidadMaxima))
+        {
+            return Error($"La cantidad va de 1 a {CarritoService.CantidadMaxima}.");
+        }
+
+        var revisado = await carrito.RevisarAsync(new(seleccion.Productos), cancelacion);
+        if (revisado.Lineas.Count > 0)
+        {
+            // Lo que no se vende no se muestra, ni siquiera su id.
+            Propuesta = revisado with { NoDisponibles = [] };
+        }
+
+        return new
+        {
+            Mostrados = revisado.Lineas.Select(linea => new { linea.ProductoId, linea.Nombre, linea.Cantidad }),
+            revisado.Total,
+            NoEstanALaVenta = revisado.NoDisponibles.Count,
+        };
+    }
+
+    private async Task<object> AbrirAsync(Consulta consulta, CancellationToken cancelacion)
+    {
+        var detalle = await productos.BuscarProductoDeTiendaAsync(consulta.Id, cancelacion);
+        if (detalle is null)
+        {
+            return Error("Ese producto no está a la venta.");
+        }
+
+        AbrirProductoId = detalle.Id;
+        return new { Abierto = true, detalle.Id, detalle.Nombre };
+    }
+
+    private static T Leer<T>(LlamadaAHerramienta llamada) =>
+        llamada.Argumentos.Deserialize<T>(Lectura) ?? throw new JsonException();
+
+    private static object Error(string mensaje) => new { Error = mensaje };
+
+    private static JsonElement Esquema(string json) => JsonDocument.Parse(json).RootElement.Clone();
+
+    private sealed record Busqueda(string Texto, decimal? PrecioMaximo = null);
+
+    private sealed record Consulta(Guid Id);
+
+    private sealed record Seleccion(IReadOnlyList<LineaDeCarrito> Productos);
+}
