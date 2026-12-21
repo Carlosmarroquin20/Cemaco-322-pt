@@ -165,6 +165,27 @@ public class SesionTests(ApiConBase api)
     }
 
     [Fact]
+    public async Task Si_cambia_el_rol_en_la_base_la_sesion_pierde_permisos_de_inmediato()
+    {
+        var correo = await CrearUsuarioAsync(rol: Rol.Administrador);
+        var cliente = api.CrearClienteDelPanel();
+        await cliente.EntrarAsync(correo, ApiConBase.Contrasena);
+
+        using (var scope = api.Services.CreateScope())
+        {
+            var usuarios = scope.ServiceProvider.GetRequiredService<CemacoDbContext>().Users;
+            await usuarios.Where(u => u.Email == correo).ExecuteUpdateAsync(
+                cambio => cambio.SetProperty(u => u.Rol, Rol.Colaborador), Cancelacion);
+        }
+
+        var sesion = await cliente.GetFromJsonAsync<Dictionary<string, string>>(Sesion, Cancelacion);
+        var eliminar = await cliente.EnviarConTokenAsync(HttpMethod.Delete, $"/api/panel/productos/{Guid.NewGuid()}");
+
+        Assert.Equal("Colaborador", sesion!["rol"]);
+        Assert.Equal(HttpStatusCode.Forbidden, eliminar.StatusCode);
+    }
+
+    [Fact]
     public async Task La_sesion_sobrevive_a_un_reinicio_de_la_API()
     {
         var entrada = await api.CrearClienteDelPanel().EntrarAsync(ApiConBase.CorreoColaborador, ApiConBase.Contrasena);
@@ -244,11 +265,11 @@ public class SesionTests(ApiConBase api)
     }
 
     /// <summary>Una cuenta nueva, para que bloquearla no afecte a las demás pruebas.</summary>
-    private async Task<string> CrearUsuarioAsync(Action<Usuario>? preparar = null)
+    private async Task<string> CrearUsuarioAsync(Action<Usuario>? preparar = null, Rol rol = Rol.Colaborador)
     {
         // Con apóstrofo, porque es válido en un correo y la configuración normal de Identity lo rechaza.
         var correo = $"o'{Guid.NewGuid():N}@prueba.test";
-        var usuario = new Usuario { Rol = Rol.Colaborador, UserName = correo, Email = correo };
+        var usuario = new Usuario { Rol = rol, UserName = correo, Email = correo };
         preparar?.Invoke(usuario);
 
         using var scope = api.Services.CreateScope();

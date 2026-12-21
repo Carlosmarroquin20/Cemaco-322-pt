@@ -21,6 +21,7 @@ Medidas que ya están en el código y riesgos conocidos. El resumen está en [SE
 Las razones están en el [ADR 0004](adr/0004-sesion-del-panel.md).
 
 - Todo endpoint exige sesión, salvo los marcados como públicos. Una prueba fija cuáles son.
+- Las rutas del panel exigen además su propia cookie y uno de sus dos roles, aunque cambie la regla general.
 - Cinco fallos bloquean la cuenta cinco minutos, aunque los intentos lleguen a la vez.
 - El rechazo tiene el mismo mensaje y tarda lo mismo si el correo no existe, la contraseña es
   incorrecta o la cuenta está bloqueada.

@@ -64,6 +64,16 @@ public class ProductosDelPanelTests(ApiConBase api)
     }
 
     [Fact]
+    public async Task El_colaborador_recibe_403_antes_de_buscar_un_producto_inexistente()
+    {
+        var colaborador = await EntrarComoAsync(ApiConBase.CorreoColaborador);
+
+        var respuesta = await colaborador.EnviarConTokenAsync(HttpMethod.Delete, $"{Productos}/{Guid.NewGuid()}");
+
+        Assert.Equal(HttpStatusCode.Forbidden, respuesta.StatusCode);
+    }
+
+    [Fact]
     public async Task Un_producto_eliminado_ya_no_se_consulta_edita_ni_elimina()
     {
         var cliente = await EntrarComoAsync(ApiConBase.CorreoAdministrador);

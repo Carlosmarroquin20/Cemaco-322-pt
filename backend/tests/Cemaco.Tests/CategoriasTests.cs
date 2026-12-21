@@ -59,6 +59,16 @@ public class CategoriasTests(ApiConBase api)
         Assert.DoesNotContain(categoria, await ListarEnTiendaAsync());
     }
 
+    [Fact]
+    public async Task El_colaborador_recibe_403_antes_de_buscar_una_categoria_inexistente()
+    {
+        var colaborador = await EntrarComoAsync(ApiConBase.CorreoColaborador);
+
+        var respuesta = await colaborador.EnviarConTokenAsync(HttpMethod.Delete, $"{Categorias}/{Guid.NewGuid()}");
+
+        Assert.Equal(HttpStatusCode.Forbidden, respuesta.StatusCode);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

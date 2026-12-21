@@ -1,4 +1,5 @@
 using Cemaco.Api.Acceso;
+using Cemaco.Domain;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.CookiePolicy;
 using Microsoft.AspNetCore.Identity;
@@ -7,6 +8,13 @@ namespace Cemaco.Api.Panel;
 
 internal static class SesionDelPanel
 {
+    /// <summary>Solo acepta la cookie del panel y uno de sus dos roles, aunque cambie el esquema por defecto.</summary>
+    public static AuthorizationPolicy Politica { get; } =
+        new AuthorizationPolicyBuilder(IdentityConstants.ApplicationScheme)
+            .RequireAuthenticatedUser()
+            .RequireRole(nameof(Rol.Administrador), nameof(Rol.Colaborador))
+            .Build();
+
     public static IServiceCollection AddSesionDelPanel(this IServiceCollection services)
     {
         services.AddAuthentication(IdentityConstants.ApplicationScheme)
@@ -34,7 +42,7 @@ internal static class SesionDelPanel
 
     public static void MapPanel(this IEndpointRouteBuilder app)
     {
-        var panel = app.MapGroup("/api/panel").ConTokenCsrf();
+        var panel = app.MapGroup("/api/panel").RequireAuthorization(Politica).ConTokenCsrf();
 
         panel.MapSesion();
         panel.MapProductos();
