@@ -1,5 +1,5 @@
 import { type ChangeEvent, useId, useRef, useState } from "react";
-import type { Metodo, Problema } from "../enviar";
+import type { Metodo, Problema } from "../../enviar";
 import { ImagenDeProducto } from "../imagen-de-producto";
 import type { Producto } from "../producto";
 import estilos from "./imagenes-de-producto.module.css";

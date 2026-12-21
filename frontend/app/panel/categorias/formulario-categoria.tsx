@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { type FormEvent, useId, useState } from "react";
 import type { Categoria } from "../../categorias";
-import { enviar, leerProblema } from "../enviar";
+import { enviar, leerProblema } from "../../enviar";
 import { IconoAlerta, IconoMas } from "../iconos-panel";
 import estilos from "./categorias.module.css";
 

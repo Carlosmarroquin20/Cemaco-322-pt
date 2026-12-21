@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { type FormEvent, useState } from "react";
 import { type Categoria, nombresPorId } from "../../categorias";
-import type { Problema } from "../enviar";
+import type { Problema } from "../../enviar";
 import { IconoAlerta } from "../iconos-panel";
 import type { Producto } from "../producto";
 import { Campo } from "./campo";

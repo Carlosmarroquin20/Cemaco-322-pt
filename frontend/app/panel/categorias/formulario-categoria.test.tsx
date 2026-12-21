@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { responder } from "../api-de-prueba";
+import { responder } from "../../api-de-prueba";
 import { FormularioCategoria } from "./formulario-categoria";
 
 const refresh = vi.hoisted(() => vi.fn());

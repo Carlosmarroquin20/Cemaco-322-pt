@@ -6,7 +6,7 @@ import { vi } from "vitest";
  */
 export function responder(...respuestas: (Response | Promise<Response>)[]) {
   const fetch = vi.fn(async (ruta: string, _peticion?: RequestInit) =>
-    ruta === "/api/panel/csrf"
+    ruta.endsWith("/csrf")
       ? Response.json({ token: "token-de-prueba" })
       : (respuestas.shift() ?? Response.error()),
   );
@@ -14,7 +14,7 @@ export function responder(...respuestas: (Response | Promise<Response>)[]) {
 
   return () =>
     fetch.mock.calls
-      .filter(([ruta]) => ruta !== "/api/panel/csrf")
+      .filter(([ruta]) => !ruta.endsWith("/csrf"))
       .map(([ruta, peticion]) => {
         const cuerpo = peticion?.body;
         return [peticion?.method, ruta, typeof cuerpo === "string" ? JSON.parse(cuerpo) : cuerpo];

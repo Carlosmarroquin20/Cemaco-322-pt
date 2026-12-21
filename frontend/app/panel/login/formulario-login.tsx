@@ -1,7 +1,7 @@
 "use client";
 
 import { type FormEvent, useRef, useState } from "react";
-import { enviar } from "../enviar";
+import { enviar } from "../../enviar";
 import { IconoAlerta, IconoCandado, IconoCorreo, IconoOjo, IconoOjoTachado } from "./iconos-login";
 import estilos from "./login.module.css";
 

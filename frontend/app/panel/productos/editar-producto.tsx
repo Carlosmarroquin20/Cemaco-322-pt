@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Categoria } from "../../categorias";
-import { enviar, leerProblema, type Metodo } from "../enviar";
+import { enviar, leerProblema, type Metodo } from "../../enviar";
 import { describirPublicacion, type Producto } from "../producto";
 import estilos from "./editar-producto.module.css";
 import { FormularioProducto } from "./formulario-producto";

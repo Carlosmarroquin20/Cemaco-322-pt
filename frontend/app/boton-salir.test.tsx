@@ -19,14 +19,14 @@ function salir(status: number) {
       .mockResolvedValueOnce(Response.json({ token: "token-de-prueba" }))
       .mockResolvedValueOnce(new Response(null, { status })),
   );
-  render(<BotonSalir />);
+  render(<BotonSalir sesion="/api/cuenta/sesion" destino="/cuenta/entrar" />);
   fireEvent.click(screen.getByRole("button", { name: "Salir" }));
 }
 
 test.each([204, 401])("lleva al login si la sesión terminó (%i)", async (status) => {
   salir(status);
 
-  await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/panel/login"));
+  await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/cuenta/entrar"));
 });
 
 test("avisa si la sesión sigue abierta", async () => {

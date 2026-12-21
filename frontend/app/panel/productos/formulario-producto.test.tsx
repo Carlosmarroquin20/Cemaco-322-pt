@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { responder } from "../api-de-prueba";
+import { responder } from "../../api-de-prueba";
 import { categorias, publicado } from "../producto-de-prueba";
 import { CrearProducto } from "./crear-producto";
 import { EditarProducto } from "./editar-producto";

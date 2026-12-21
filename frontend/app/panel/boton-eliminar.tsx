@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
+import { enviar, leerProblema } from "../enviar";
 import estilos from "./boton-eliminar.module.css";
-import { enviar, leerProblema } from "./enviar";
 
 type Props = {
   ruta: string;

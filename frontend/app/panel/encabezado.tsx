@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BotonSalir } from "./boton-salir";
+import { BotonSalir } from "../boton-salir";
 import estilos from "./encabezado.module.css";
 import { IconoUsuarioPanel } from "./iconos-panel";
 import type { Sesion } from "./sesion";
@@ -40,7 +40,7 @@ export function Encabezado({
               {sesion.correo} ({sesion.rol})
             </span>
           </p>
-          <BotonSalir />
+          <BotonSalir sesion="/api/panel/sesion" destino="/panel/login" />
         </div>
       </div>
     </header>

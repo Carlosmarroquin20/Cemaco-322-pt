@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import type { Categoria } from "../../categorias";
-import { enviar, leerProblema } from "../enviar";
+import { enviar, leerProblema } from "../../enviar";
 import type { Producto } from "../producto";
 import { FormularioProducto } from "./formulario-producto";
 
