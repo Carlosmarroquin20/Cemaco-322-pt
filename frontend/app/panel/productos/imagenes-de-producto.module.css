@@ -206,3 +206,65 @@
   color: var(--fondo);
   background: var(--rojo);
 }
+
+.dialogo {
+  width: min(420px, calc(100% - 32px));
+  padding: 24px;
+  border: 0;
+  border-radius: var(--radio-tarjeta);
+  color: var(--texto);
+  background: var(--fondo);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 22%);
+}
+
+.dialogo::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+
+.dialogo h3 {
+  margin: 0 0 8px;
+  font-size: 19px;
+}
+
+.dialogo p {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 14px;
+}
+
+.accionesDialogo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 22px;
+}
+
+.botonCancelar {
+  padding: 8px 18px;
+  border: 1px solid var(--azul);
+  border-radius: 999px;
+  color: var(--azul);
+  background: var(--fondo);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.botonCancelar:hover {
+  color: var(--fondo);
+  background: var(--azul);
+}
+
+.botonConfirmar {
+  padding: 8px 18px;
+  border: 1px solid var(--rojo);
+  border-radius: 999px;
+  color: var(--fondo);
+  background: var(--rojo);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.botonConfirmar:hover:not(:disabled) {
+  background: #8f0e24;
+}

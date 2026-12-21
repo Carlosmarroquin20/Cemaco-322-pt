@@ -1,4 +1,4 @@
-import { type ChangeEvent, useState } from "react";
+import { type ChangeEvent, useId, useRef, useState } from "react";
 import type { Metodo, Problema } from "../enviar";
 import { ImagenDeProducto } from "../imagen-de-producto";
 import type { Producto } from "../producto";
@@ -15,7 +15,10 @@ type Props = {
 
 /** Cada acción se guarda al momento, sin pasar por el botón Guardar del formulario. */
 export function ImagenesDeProducto({ producto, ocupado, cambiar }: Props) {
+  const idDialogo = useId();
+  const dialogo = useRef<HTMLDialogElement>(null);
   const [mensaje, setMensaje] = useState<string>();
+  const [pendiente, setPendiente] = useState<{ imagen: string; numero: number } | null>(null);
   const { imagenes, nombre } = producto;
 
   async function intentar(...cambio: Parameters<typeof cambiar>) {
@@ -43,9 +46,22 @@ export function ImagenesDeProducto({ producto, ocupado, cambiar }: Props) {
       imagenes.filter((otra) => otra !== imagen).toSpliced(destino, 0, imagen),
     );
 
-  function quitar(imagen: string) {
-    if (confirm("¿Quitar esta imagen? No se puede deshacer."))
-      intentar("DELETE", `/imagenes/${imagen}`);
+  function pedirConfirmacion(imagen: string, numero: number) {
+    setPendiente({ imagen, numero });
+    dialogo.current?.showModal();
+  }
+
+  function cancelarQuitar() {
+    dialogo.current?.close();
+    setPendiente(null);
+  }
+
+  async function confirmarQuitar() {
+    if (!pendiente) return;
+    const { imagen } = pendiente;
+    dialogo.current?.close();
+    setPendiente(null);
+    await intentar("DELETE", `/imagenes/${imagen}`);
   }
 
   return (
@@ -146,7 +162,7 @@ export function ImagenesDeProducto({ producto, ocupado, cambiar }: Props) {
                   type="button"
                   aria-label={`Quitar ${numero}`}
                   disabled={ocupado}
-                  onClick={() => quitar(imagen)}
+                  onClick={() => pedirConfirmacion(imagen, indice + 1)}
                   className={estilos.botonQuitar}
                 >
                   Quitar
@@ -156,6 +172,29 @@ export function ImagenesDeProducto({ producto, ocupado, cambiar }: Props) {
           })}
         </ol>
       )}
+
+      <dialog
+        ref={dialogo}
+        className={estilos.dialogo}
+        aria-labelledby={idDialogo}
+        onCancel={() => setPendiente(null)}
+      >
+        <h3 id={idDialogo}>¿Quitar la imagen {pendiente?.numero ?? ""}?</h3>
+        <p>Esta acción no se puede deshacer.</p>
+        <div className={estilos.accionesDialogo}>
+          <button type="button" className={estilos.botonCancelar} onClick={cancelarQuitar}>
+            Cancelar
+          </button>
+          <button
+            type="button"
+            className={estilos.botonConfirmar}
+            disabled={ocupado}
+            onClick={confirmarQuitar}
+          >
+            Sí, quitar
+          </button>
+        </div>
+      </dialog>
     </section>
   );
 }

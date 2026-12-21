@@ -1,10 +1,19 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { responder } from "../api-de-prueba";
 import { categorias, publicado } from "../producto-de-prueba";
 import { EditarProducto } from "./editar-producto";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+
+beforeEach(() => {
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+  };
+});
 
 afterEach(() => {
   cleanup();
@@ -79,18 +88,20 @@ test("mueve una imagen y no ofrece salirse de la lista", async () => {
 
 test("pregunta antes de quitar una imagen", async () => {
   const leerPeticiones = responder(Response.json({ ...publicado, imagenes: ["a"], version: 2 }));
-  const preguntar = vi.fn().mockReturnValueOnce(false).mockReturnValueOnce(true);
-  vi.stubGlobal("confirm", preguntar);
   render(<EditarProducto inicial={publicado} categorias={categorias} />);
 
   pulsar("Quitar la imagen 2");
+  expect(screen.getByRole("dialog", { name: "¿Quitar la imagen 2?" })).toBeDefined();
+  pulsar("Cancelar");
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(leerPeticiones()).toEqual([]);
+
   pulsar("Quitar la imagen 2");
+  pulsar("Sí, quitar");
   await vi.waitFor(() => expect(leerImagenes()).toEqual(["a"]));
   expect(leerPeticiones()).toEqual([
     ["DELETE", "/api/panel/productos/7/imagenes/b?version=1", undefined],
   ]);
-  // Solo se quitó la segunda vez: si la primera no hubiera esperado la respuesta, el botón estaría bloqueado.
-  expect(preguntar).toHaveBeenCalledTimes(2);
 });
 
 test("muestra el motivo si la API rechaza la imagen", async () => {
