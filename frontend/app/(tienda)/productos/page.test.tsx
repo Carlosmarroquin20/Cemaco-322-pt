@@ -81,6 +81,7 @@ test("filtra por categoría, marca cuál es y no la pierde al cambiar de página
 
   expect(fetch.mock.calls[1]?.[0]).toBe("http://api/api/productos?pagina=1&categoria=ollas");
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Ollas y sartenes");
+  expect(screen.getByText("30 productos disponibles en Ollas y sartenes")).toBeDefined();
   const filtro = within(screen.getByRole("navigation", { name: "Categorías" }));
   expect(filtro.getAllByRole("link").map((enlace) => enlace.textContent)).toEqual([
     "Todas",

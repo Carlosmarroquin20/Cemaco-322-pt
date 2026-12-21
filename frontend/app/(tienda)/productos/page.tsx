@@ -34,7 +34,9 @@ export default async function Page({ searchParams }: PageProps<"/productos">) {
         <p className={estilos.subtitulo}>
           {texto
             ? `${total} ${total === 1 ? "producto" : "productos"}${elegida ? ` en ${elegida.nombre}` : ""}`
-            : "Artículos de cocina y mesa disponibles en esta tienda."}
+            : elegida
+              ? `${total} ${total === 1 ? "producto disponible" : "productos disponibles"} en ${elegida.nombre}`
+              : "Artículos de cocina y mesa disponibles en esta tienda."}
         </p>
       </header>
 
