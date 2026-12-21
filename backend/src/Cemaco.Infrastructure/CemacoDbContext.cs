@@ -1,7 +1,9 @@
 using Cemaco.Domain;
 using Cemaco.Infrastructure.Asistente;
 using Cemaco.Infrastructure.Categorias;
+using Cemaco.Infrastructure.Clientes;
 using Cemaco.Infrastructure.Productos;
+using Cemaco.Infrastructure.Tarjetas;
 using Cemaco.Infrastructure.Usuarios;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -43,6 +45,8 @@ public sealed class CemacoDbContext(DbContextOptions<CemacoDbContext> options)
         });
 
         builder.ApplyConfiguration(new CategoriaConfiguration());
+        builder.ApplyConfiguration(new ClienteConfiguration());
+        builder.ApplyConfiguration(new TarjetaConfiguration());
         builder.ApplyConfiguration(new ProductoConfiguration());
     }
 }

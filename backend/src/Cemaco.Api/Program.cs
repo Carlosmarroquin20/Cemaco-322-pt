@@ -23,6 +23,7 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
 builder.Services.AddInfrastructure();
 builder.Services.AddSesionDelPanel();
+builder.Services.AddSesionDeCliente();
 builder.Services.AddLimitesPorVisitante();
 
 var app = builder.Build();
@@ -52,5 +53,6 @@ app.MapHealthChecks("/api/health/live", new() { Predicate = _ => false }).AllowA
 app.MapHealthChecks("/api/health/ready").AllowAnonymous();
 app.MapPanel();
 app.MapTienda();
+app.MapCuenta();
 
 app.Run();

@@ -22,6 +22,8 @@ public sealed class ApiConBase : WebApplicationFactory<Program>, IAsyncLifetime
 
     private const string ContrasenaApi = "api-solo-de-prueba";
 
+    public static string LlaveDeTarjetas { get; } = Convert.ToBase64String(new byte[32]);
+
     public static Dictionary<string, string> Cuentas => new()
     {
         ["Administrador:Correo"] = CorreoAdministrador,
@@ -58,6 +60,7 @@ public sealed class ApiConBase : WebApplicationFactory<Program>, IAsyncLifetime
         {
             builder.UseSetting("Database:ConnectionString", Conexion(baseDeDatos, "cemaco_migraciones", PostgreSqlBuilder.DefaultPassword));
             builder.UseSetting("Imagenes:Carpeta", CarpetaDeImagenes);
+            builder.UseSetting("Tarjetas:Llave", LlaveDeTarjetas);
             foreach (var (nombre, valor) in cuentas)
             {
                 builder.UseSetting($"CuentasIniciales:{nombre}", valor);
@@ -69,7 +72,8 @@ public sealed class ApiConBase : WebApplicationFactory<Program>, IAsyncLifetime
 
     protected override void ConfigureWebHost(IWebHostBuilder builder) => builder
         .UseSetting("Database:ConnectionString", Conexion("cemaco", "cemaco_api", ContrasenaApi))
-        .UseSetting("Imagenes:Carpeta", CarpetaDeImagenes);
+        .UseSetting("Imagenes:Carpeta", CarpetaDeImagenes)
+        .UseSetting("Tarjetas:Llave", LlaveDeTarjetas);
 
     public override async ValueTask DisposeAsync()
     {

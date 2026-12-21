@@ -18,7 +18,8 @@ internal static class ClienteDelPanel
     public static async Task<HttpResponseMessage> EnviarConTokenAsync(
         this HttpClient cliente, HttpMethod metodo, string ruta, object? cuerpo = null)
     {
-        var csrf = await cliente.GetFromJsonAsync<Dictionary<string, string>>("/api/panel/csrf", Cancelacion);
+        var rutaDelToken = ruta.StartsWith("/api/cuenta") ? "/api/cuenta/csrf" : "/api/panel/csrf";
+        var csrf = await cliente.GetFromJsonAsync<Dictionary<string, string>>(rutaDelToken, Cancelacion);
         var peticion = new HttpRequestMessage(metodo, ruta)
         {
             Content = cuerpo as HttpContent ?? (cuerpo is null ? null : JsonContent.Create(cuerpo)),

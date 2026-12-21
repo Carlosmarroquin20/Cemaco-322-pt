@@ -35,6 +35,22 @@ internal static class Ingreso
         }
     }
 
+    /// <summary>Para confirmar que quien tiene la sesión es el dueño. Los fallos también cuentan para el bloqueo.</summary>
+    public static async Task<bool> ConfirmarContrasenaAsync<TCuenta>(
+        TCuenta cuenta, string contrasena, SignInManager<TCuenta> sesiones, CancellationToken cancelacion)
+        where TCuenta : class
+    {
+        await Turno<TCuenta>.Semaforo.WaitAsync(cancelacion);
+        try
+        {
+            return (await sesiones.CheckPasswordSignInAsync(cuenta, contrasena, lockoutOnFailure: true)).Succeeded;
+        }
+        finally
+        {
+            Turno<TCuenta>.Semaforo.Release();
+        }
+    }
+
     public static async Task<NoContent> SalirAsync<TCuenta>(TCuenta cuenta, SignInManager<TCuenta> sesiones)
         where TCuenta : class
     {

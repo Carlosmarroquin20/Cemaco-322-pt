@@ -2,9 +2,12 @@ using Cemaco.Application.Asistente;
 using Cemaco.Application.Carrito;
 using Cemaco.Application.Categorias;
 using Cemaco.Application.Productos;
+using Cemaco.Application.Tarjetas;
 using Cemaco.Infrastructure.Asistente;
 using Cemaco.Infrastructure.Categorias;
+using Cemaco.Infrastructure.Clientes;
 using Cemaco.Infrastructure.Productos;
+using Cemaco.Infrastructure.Tarjetas;
 using Cemaco.Infrastructure.Usuarios;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
@@ -36,6 +39,19 @@ public static class InfrastructureExtensions
             .AddEntityFrameworkStores<CemacoDbContext>()
             .AddClaimsPrincipalFactory<UsuarioClaimsFactory>()
             .AddSignInManager();
+        // Sin AddSignInManager: registraría otra vez el validador de sesiones y reemplazaría al del panel.
+        services.AddIdentityCore<Cliente>().AddEntityFrameworkStores<CemacoDbContext>();
+        services.AddScoped<SignInManager<Cliente>, SesionesDeClientes>();
+        services.AddScoped<CuentasDeClientes>();
+        // Solo se exige el largo: obligar a poner símbolos lleva a contraseñas fáciles de adivinar, como "Clave123!".
+        services.Configure<IdentityOptions>(options => options.Password = new()
+        {
+            RequiredLength = Usuario.ContrasenaMinima,
+            RequireDigit = false,
+            RequireLowercase = false,
+            RequireUppercase = false,
+            RequireNonAlphanumeric = false,
+        });
         // Lo que recomienda OWASP para PBKDF2-HMAC-SHA512; el valor de Identity es 100 000.
         services.Configure<PasswordHasherOptions>(options => options.IterationCount = 220_000);
 
@@ -50,6 +66,14 @@ public static class InfrastructureExtensions
         services.AddScoped<CarritoService>();
         services.AddScoped<ICategoriaRepository, CategoriaRepository>();
         services.AddScoped<CategoriaService>();
+
+        services.AddOptions<TarjetasOptions>()
+            .BindConfiguration("Tarjetas")
+            .Validate(options => options.EsValida(), "Falta la variable de entorno Tarjetas__Llave o no son 32 bytes en base64.")
+            .ValidateOnStart();
+        services.AddSingleton<ICifradoDeTarjetas, CifradoDeTarjetas>();
+        services.AddScoped<ITarjetaRepository, TarjetaRepository>();
+        services.AddScoped<TarjetaService>();
 
         services.AddOptions<AsistenteOptions>().BindConfiguration("Asistente");
         services.AddSingleton<IModeloDelAsistente, ModeloGemini>();

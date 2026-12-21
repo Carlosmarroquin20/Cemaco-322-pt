@@ -108,6 +108,35 @@ namespace Cemaco.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Cemaco.Domain.Tarjeta", b =>
+                {
+                    b.Property<Guid>("ClienteId")
+                        .HasColumnType("uuid");
+
+                    b.Property<byte[]>("NumeroCifrado")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<decimal>("Saldo")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<string>("UltimosCuatro")
+                        .IsRequired()
+                        .HasMaxLength(4)
+                        .HasColumnType("character varying(4)");
+
+                    b.Property<DateOnly>("Vence")
+                        .HasColumnType("date");
+
+                    b.HasKey("ClienteId");
+
+                    b.ToTable("Tarjetas", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Tarjetas_Saldo", "\"Saldo\" >= 0");
+                        });
+                });
+
             modelBuilder.Entity("Cemaco.Infrastructure.Asistente.GastoDelAsistente", b =>
                 {
                     b.Property<DateOnly>("Dia")
@@ -120,6 +149,67 @@ namespace Cemaco.Infrastructure.Migrations
                     b.HasKey("Dia");
 
                     b.ToTable("GastosDelAsistente", (string)null);
+                });
+
+            modelBuilder.Entity("Cemaco.Infrastructure.Clientes.Cliente", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("AccessFailedCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<bool>("EmailConfirmed")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("LockoutEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset?>("LockoutEnd")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("NormalizedEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("NormalizedUserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("PasswordHash")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("PhoneNumberConfirmed")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("SecurityStamp")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("TwoFactorEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("UserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedUserName")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Clientes_NormalizedUserName");
+
+                    b.ToTable("Clientes", (string)null);
                 });
 
             modelBuilder.Entity("Cemaco.Infrastructure.Usuarios.Usuario", b =>
@@ -285,6 +375,15 @@ namespace Cemaco.Infrastructure.Migrations
                         .HasConstraintName("FK_Productos_Categorias_CategoriaId");
                 });
 
+            modelBuilder.Entity("Cemaco.Domain.Tarjeta", b =>
+                {
+                    b.HasOne("Cemaco.Infrastructure.Clientes.Cliente", null)
+                        .WithOne("Tarjeta")
+                        .HasForeignKey("Cemaco.Domain.Tarjeta", "ClienteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>
                 {
                     b.HasOne("Cemaco.Infrastructure.Usuarios.Usuario", null)
@@ -310,6 +409,11 @@ namespace Cemaco.Infrastructure.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Cemaco.Infrastructure.Clientes.Cliente", b =>
+                {
+                    b.Navigation("Tarjeta");
                 });
 #pragma warning restore 612, 618
         }

@@ -15,6 +15,9 @@ public class ConfiguracionTests
     [InlineData("Database:ConnectionString", "", "Database__ConnectionString")]
     [InlineData("Imagenes:Carpeta", "", "Imagenes__Carpeta")]
     [InlineData("Imagenes:Carpeta", "/carpeta-que-no-existe", "Imagenes__Carpeta")]
+    [InlineData("Tarjetas:Llave", "", "Tarjetas__Llave")]
+    [InlineData("Tarjetas:Llave", "no es base64", "Tarjetas__Llave")]
+    [InlineData("Tarjetas:Llave", "ZGVtYXNpYWRvLWNvcnRh", "Tarjetas__Llave")]
     public void Si_falta_algo_dice_que_variable_es(string opcion, string valor, string variable)
     {
         var error = Assert.Throws<OptionsValidationException>(() => Validar(new() { [opcion] = valor }));
@@ -31,6 +34,7 @@ public class ConfiguracionTests
             {
                 ["Database:ConnectionString"] = "Host=127.0.0.1",
                 ["Imagenes:Carpeta"] = Path.GetTempPath(),
+                ["Tarjetas:Llave"] = ApiConBase.LlaveDeTarjetas,
             })
             .AddInMemoryCollection(cambios)
             .Build();

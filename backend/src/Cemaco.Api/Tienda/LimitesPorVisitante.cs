@@ -11,6 +11,9 @@ internal static class LimitesPorVisitante
     /// <summary>Cada mensaje cuesta dinero: sin límite, una sola persona podría gastar el tope del día.</summary>
     public const string Asistente = "asistente";
 
+    /// <summary>Entrar y crear cuentas: frena a quien prueba contraseñas en muchas cuentas o las crea en masa.</summary>
+    public const string Cuentas = "cuentas";
+
     public static IServiceCollection AddLimitesPorVisitante(this IServiceCollection services)
     {
         // La API solo es accesible desde el frontend, que reemplaza esta cabecera por la dirección real del
@@ -25,6 +28,7 @@ internal static class LimitesPorVisitante
         return services.AddRateLimiter(options =>
         {
             options.Agregar(Asistente, porMinuto: 20, porHora: 200);
+            options.Agregar(Cuentas, porMinuto: 10, porHora: 60);
             options.OnRejected = async (contexto, _) =>
             {
                 if (contexto.Lease.TryGetMetadata(MetadataName.RetryAfter, out var espera))
