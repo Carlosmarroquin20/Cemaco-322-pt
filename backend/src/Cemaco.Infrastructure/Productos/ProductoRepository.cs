@@ -65,6 +65,13 @@ internal sealed class ProductoRepository(CemacoDbContext db) : IProductoReposito
             .Take(cantidad)
             .ToListAsync(cancelacion);
 
+    public async Task<IReadOnlyList<Producto>> BloquearAsync(Guid[] ids, CancellationToken cancelacion) =>
+        await db.Productos
+            // Siempre en el mismo orden: si no, dos compras podrían esperarse una a la otra para siempre.
+            // xmin es la columna de Version y "*" no la incluye.
+            .FromSql($"""SELECT *, xmin FROM "Productos" WHERE "Id" = ANY({ids}) ORDER BY "Id" FOR UPDATE""")
+            .ToListAsync(cancelacion);
+
     public Task<Producto?> BuscarAsync(Guid id, CancellationToken cancelacion) =>
         db.Productos.SingleOrDefaultAsync(producto => producto.Id == id, cancelacion);
 

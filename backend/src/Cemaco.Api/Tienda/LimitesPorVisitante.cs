@@ -14,6 +14,9 @@ internal static class LimitesPorVisitante
     /// <summary>Entrar y crear cuentas: frena a quien prueba contraseñas en muchas cuentas o las crea en masa.</summary>
     public const string Cuentas = "cuentas";
 
+    /// <summary>Frena a quien, con una sesión robada, prueba a adivinar los datos de la tarjeta.</summary>
+    public const string Pagos = "pagos";
+
     public static IServiceCollection AddLimitesPorVisitante(this IServiceCollection services)
     {
         // La API solo es accesible desde el frontend, que reemplaza esta cabecera por la dirección real del
@@ -29,6 +32,7 @@ internal static class LimitesPorVisitante
         {
             options.Agregar(Asistente, porMinuto: 20, porHora: 200);
             options.Agregar(Cuentas, porMinuto: 10, porHora: 60);
+            options.Agregar(Pagos, porMinuto: 10, porHora: 60);
             options.OnRejected = async (contexto, _) =>
             {
                 if (contexto.Lease.TryGetMetadata(MetadataName.RetryAfter, out var espera))

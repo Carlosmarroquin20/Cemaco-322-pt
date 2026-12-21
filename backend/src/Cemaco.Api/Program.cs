@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Cemaco.Api;
 using Cemaco.Api.Panel;
 using Cemaco.Api.Tienda;
@@ -16,9 +15,8 @@ builder.WebHost.ConfigureKestrel(options =>
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<NegocioExceptionHandler>();
 builder.Services.AddValidation();
-// Los errores de validación nombran cada campo igual que el JSON: "precio" y no "Precio".
 builder.Services.ConfigureHttpJsonOptions(options =>
-    options.SerializerOptions.DictionaryKeyPolicy = JsonNamingPolicy.CamelCase);
+    options.SerializerOptions.DictionaryKeyPolicy = new NombresDeCampos());
 // Así NegocioExceptionHandler puede decir qué campo no se pudo leer; si no, la respuesta sería un 400 sin explicación.
 builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
 builder.Services.AddInfrastructure();

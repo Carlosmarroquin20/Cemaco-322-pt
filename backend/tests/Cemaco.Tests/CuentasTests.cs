@@ -7,6 +7,7 @@ using Cemaco.Infrastructure.Clientes;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using static Cemaco.Tests.ClienteDeLaTienda;
 
 namespace Cemaco.Tests;
 
@@ -17,10 +18,7 @@ public class CuentasTests(ApiConBase api)
     private const string Sesion = "/api/cuenta/sesion";
     private const string RutaTarjeta = "/api/cuenta/tarjeta";
     private const string RutaDatos = "/api/cuenta/tarjeta/datos";
-    private const string Contrasena = "clave-de-un-cliente";
     private const string ContrasenaIncorrecta = "clave-incorrecta";
-
-    private static int _visitantes;
 
     private static CancellationToken Cancelacion => TestContext.Current.CancellationToken;
 
@@ -28,9 +26,9 @@ public class CuentasTests(ApiConBase api)
     public async Task Crear_una_cuenta_abre_la_sesion_y_entrega_una_tarjeta_con_saldo()
     {
         var correo = CorreoNuevo();
-        var cliente = CrearVisitante();
+        var cliente = api.CrearVisitante();
 
-        var creacion = await CrearCuentaAsync(cliente, correo);
+        var creacion = await cliente.CrearCuentaAsync(correo);
         var tarjeta = await cliente.GetFromJsonAsync<JsonElement>(RutaTarjeta, Cancelacion);
 
         Assert.Equal(HttpStatusCode.NoContent, creacion.StatusCode);
@@ -44,8 +42,8 @@ public class CuentasTests(ApiConBase api)
     public async Task Sale_y_vuelve_a_entrar_sin_importar_las_mayusculas_del_correo()
     {
         var correo = CorreoNuevo();
-        var cliente = CrearVisitante();
-        await CrearCuentaAsync(cliente, correo);
+        var cliente = api.CrearVisitante();
+        await cliente.CrearCuentaAsync(correo);
 
         await cliente.EnviarConTokenAsync(HttpMethod.Delete, Sesion);
         var despuesDeSalir = await LeerCorreoAsync(cliente);
@@ -59,9 +57,9 @@ public class CuentasTests(ApiConBase api)
     [Fact]
     public async Task Al_salir_deja_de_servir_tambien_una_copia_de_la_cookie()
     {
-        var cliente = CrearVisitante();
-        var creacion = await CrearCuentaAsync(cliente, CorreoNuevo());
-        var copia = CrearVisitante(conCookies: false);
+        var cliente = api.CrearVisitante();
+        var creacion = await cliente.CrearCuentaAsync(CorreoNuevo());
+        var copia = api.CrearVisitante(conCookies: false);
         copia.DefaultRequestHeaders.Add("Cookie", LeerCookie(creacion));
 
         var antes = await copia.GetAsync(RutaTarjeta, Cancelacion);
@@ -75,7 +73,7 @@ public class CuentasTests(ApiConBase api)
     [Fact]
     public async Task La_cookie_sale_protegida()
     {
-        var creacion = await CrearCuentaAsync(CrearVisitante(), CorreoNuevo());
+        var creacion = await api.CrearVisitante().CrearCuentaAsync(CorreoNuevo());
 
         var cookie = Assert.Single(creacion.Headers.GetValues("Set-Cookie"));
         Assert.StartsWith("__Host-cliente=", cookie);
@@ -86,15 +84,15 @@ public class CuentasTests(ApiConBase api)
     public async Task Un_cliente_no_puede_entrar_al_panel_ni_el_personal_a_una_cuenta()
     {
         var correo = CorreoNuevo();
-        var cliente = CrearVisitante();
-        var creacion = await CrearCuentaAsync(cliente, correo);
-        var personal = CrearVisitante();
+        var cliente = api.CrearVisitante();
+        var creacion = await cliente.CrearCuentaAsync(correo);
+        var personal = api.CrearVisitante();
         await personal.EntrarAsync(ApiConBase.CorreoAdministrador, ApiConBase.Contrasena);
 
         // Con su sesión, con sus credenciales y con su cookie puesta en el lugar de la del panel.
         var conSesion = await cliente.GetAsync("/api/panel/sesion", Cancelacion);
-        var conCredenciales = await CrearVisitante().EntrarAsync(correo, Contrasena);
-        var disfrazado = CrearVisitante(conCookies: false);
+        var conCredenciales = await api.CrearVisitante().EntrarAsync(correo, Contrasena);
+        var disfrazado = api.CrearVisitante(conCookies: false);
         disfrazado.DefaultRequestHeaders.Add("Cookie", LeerCookie(creacion).Replace("__Host-cliente", "__Host-panel"));
 
         Assert.Equal(HttpStatusCode.Unauthorized, conSesion.StatusCode);
@@ -103,16 +101,16 @@ public class CuentasTests(ApiConBase api)
         Assert.Equal(HttpStatusCode.Unauthorized, (await personal.GetAsync(RutaTarjeta, Cancelacion)).StatusCode);
         Assert.Null(await LeerCorreoAsync(personal));
         Assert.Equal(HttpStatusCode.Unauthorized,
-            (await EntrarAsync(CrearVisitante(), ApiConBase.CorreoAdministrador, ApiConBase.Contrasena)).StatusCode);
+            (await EntrarAsync(api.CrearVisitante(), ApiConBase.CorreoAdministrador, ApiConBase.Contrasena)).StatusCode);
     }
 
     [Fact]
     public async Task Las_dos_sesiones_conviven_en_el_mismo_navegador()
     {
         var correo = CorreoNuevo();
-        var navegador = CrearVisitante();
+        var navegador = api.CrearVisitante();
         await navegador.EntrarAsync(ApiConBase.CorreoColaborador, ApiConBase.Contrasena);
-        await CrearCuentaAsync(navegador, correo);
+        await navegador.CrearCuentaAsync(correo);
 
         var salidaDelCliente = await navegador.EnviarConTokenAsync(HttpMethod.Delete, Sesion);
 
@@ -124,7 +122,7 @@ public class CuentasTests(ApiConBase api)
     [Fact]
     public async Task No_revela_que_un_correo_es_del_personal()
     {
-        var creacion = await CrearCuentaAsync(CrearVisitante(), ApiConBase.CorreoAdministrador);
+        var creacion = await api.CrearVisitante().CrearCuentaAsync(ApiConBase.CorreoAdministrador);
 
         // Crea una cuenta de cliente aparte: no dice que ese correo ya existe en el panel.
         Assert.Equal(HttpStatusCode.NoContent, creacion.StatusCode);
@@ -136,8 +134,8 @@ public class CuentasTests(ApiConBase api)
         var correo = CorreoNuevo();
 
         var respuestas = await Task.WhenAll(
-            CrearCuentaAsync(CrearVisitante(), correo),
-            CrearCuentaAsync(CrearVisitante(), correo.ToUpperInvariant()));
+            api.CrearVisitante().CrearCuentaAsync(correo),
+            api.CrearVisitante().CrearCuentaAsync(correo.ToUpperInvariant()));
 
         Assert.Equal([HttpStatusCode.NoContent, HttpStatusCode.Conflict], respuestas.Select(r => r.StatusCode).Order());
         using var scope = api.Services.CreateScope();
@@ -153,7 +151,7 @@ public class CuentasTests(ApiConBase api)
     public async Task Valida_los_datos_de_una_cuenta_nueva(
         string correo, string contrasena, string errorDelCorreo, string errorDeLaContrasena)
     {
-        var respuesta = await CrearCuentaAsync(CrearVisitante(), correo, contrasena);
+        var respuesta = await api.CrearVisitante().CrearCuentaAsync(correo, contrasena);
         var cuerpo = await respuesta.Content.ReadFromJsonAsync<HttpValidationProblemDetails>(Cancelacion);
 
         Assert.Equal(HttpStatusCode.BadRequest, respuesta.StatusCode);
@@ -164,11 +162,11 @@ public class CuentasTests(ApiConBase api)
     [Fact]
     public async Task Sin_token_CSRF_no_se_puede_crear_entrar_ni_salir()
     {
-        var cliente = CrearVisitante();
+        var cliente = api.CrearVisitante();
         var datos = new { correo = CorreoNuevo(), contrasena = Contrasena };
 
         var creacion = await cliente.PostAsJsonAsync(Cuenta, datos, Cancelacion);
-        await CrearCuentaAsync(cliente, datos.correo);
+        await cliente.CrearCuentaAsync(datos.correo);
         var entrada = await cliente.PostAsJsonAsync(Sesion, datos, Cancelacion);
         var salida = await cliente.DeleteAsync(Sesion, Cancelacion);
         var revelacion = await cliente.PostAsJsonAsync(RutaDatos, new { contrasena = Contrasena }, Cancelacion);
@@ -181,11 +179,11 @@ public class CuentasTests(ApiConBase api)
     [Fact]
     public async Task Muestra_los_datos_completos_solo_con_la_contrasena_del_dueno()
     {
-        var cliente = CrearVisitante();
-        await CrearCuentaAsync(cliente, CorreoNuevo());
+        var cliente = api.CrearVisitante();
+        await cliente.CrearCuentaAsync(CorreoNuevo());
         var resumen = await cliente.GetFromJsonAsync<JsonElement>(RutaTarjeta, Cancelacion);
 
-        var sinSesion = await CrearVisitante().EnviarConTokenAsync(HttpMethod.Post, RutaDatos, new { contrasena = Contrasena });
+        var sinSesion = await api.CrearVisitante().EnviarConTokenAsync(HttpMethod.Post, RutaDatos, new { contrasena = Contrasena });
         var incorrecta = await cliente.EnviarConTokenAsync(HttpMethod.Post, RutaDatos, new { contrasena = ContrasenaIncorrecta });
         var correcta = await cliente.EnviarConTokenAsync(HttpMethod.Post, RutaDatos, new { contrasena = Contrasena });
         var datos = await correcta.Content.ReadFromJsonAsync<JsonElement>(Cancelacion);
@@ -203,9 +201,9 @@ public class CuentasTests(ApiConBase api)
     [Fact]
     public async Task Fallar_la_contrasena_de_la_tarjeta_tambien_bloquea_la_cuenta()
     {
-        var cliente = CrearVisitante();
+        var cliente = api.CrearVisitante();
         var correo = CorreoNuevo();
-        await CrearCuentaAsync(cliente, correo);
+        await cliente.CrearCuentaAsync(correo);
 
         for (var intento = 0; intento < 5; intento++)
         {
@@ -214,15 +212,15 @@ public class CuentasTests(ApiConBase api)
 
         var correcta = await cliente.EnviarConTokenAsync(HttpMethod.Post, RutaDatos, new { contrasena = Contrasena });
         Assert.Equal(HttpStatusCode.Forbidden, correcta.StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await EntrarAsync(CrearVisitante(), correo)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await EntrarAsync(api.CrearVisitante(), correo)).StatusCode);
     }
 
     [Fact]
     public async Task En_la_base_no_quedan_el_numero_ni_el_CVV()
     {
-        var cliente = CrearVisitante();
+        var cliente = api.CrearVisitante();
         var correo = CorreoNuevo();
-        await CrearCuentaAsync(cliente, correo);
+        await cliente.CrearCuentaAsync(correo);
         var respuesta = await cliente.EnviarConTokenAsync(HttpMethod.Post, RutaDatos, new { contrasena = Contrasena });
         var datos = await respuesta.Content.ReadFromJsonAsync<JsonElement>(Cancelacion);
 
@@ -238,7 +236,7 @@ public class CuentasTests(ApiConBase api)
     [Fact]
     public async Task Limita_los_intentos_de_cada_visitante()
     {
-        var visitante = CrearVisitante();
+        var visitante = api.CrearVisitante();
 
         for (var intento = 0; intento < 10; intento++)
         {
@@ -246,29 +244,9 @@ public class CuentasTests(ApiConBase api)
         }
 
         // Crear cuentas comparte el mismo límite.
-        Assert.Equal(HttpStatusCode.TooManyRequests, (await CrearCuentaAsync(visitante, CorreoNuevo())).StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await EntrarAsync(CrearVisitante(), CorreoNuevo())).StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await visitante.CrearCuentaAsync(CorreoNuevo())).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await EntrarAsync(api.CrearVisitante(), CorreoNuevo())).StatusCode);
     }
-
-    private static string CorreoNuevo() => $"o'{Guid.NewGuid():N}@prueba.test";
-
-    /// <summary>Cada uno con su dirección, para que el límite de una prueba no afecte a las demás.</summary>
-    private HttpClient CrearVisitante(bool conCookies = true)
-    {
-        var cliente = api.CreateClient(new()
-        {
-            BaseAddress = new Uri("https://localhost"),
-            AllowAutoRedirect = false,
-            HandleCookies = conCookies,
-        });
-        var numero = Interlocked.Increment(ref _visitantes);
-        cliente.DefaultRequestHeaders.Add("X-Forwarded-For", $"198.51.{numero / 256}.{numero % 256}");
-        return cliente;
-    }
-
-    private static Task<HttpResponseMessage> CrearCuentaAsync(
-        HttpClient cliente, string correo, string contrasena = Contrasena) =>
-        cliente.EnviarConTokenAsync(HttpMethod.Post, Cuenta, new { correo, contrasena });
 
     private static Task<HttpResponseMessage> EntrarAsync(
         HttpClient cliente, string correo, string contrasena = Contrasena) =>

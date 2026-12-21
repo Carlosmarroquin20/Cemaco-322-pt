@@ -1,11 +1,13 @@
 using Cemaco.Application.Asistente;
 using Cemaco.Application.Carrito;
 using Cemaco.Application.Categorias;
+using Cemaco.Application.Pedidos;
 using Cemaco.Application.Productos;
 using Cemaco.Application.Tarjetas;
 using Cemaco.Infrastructure.Asistente;
 using Cemaco.Infrastructure.Categorias;
 using Cemaco.Infrastructure.Clientes;
+using Cemaco.Infrastructure.Pedidos;
 using Cemaco.Infrastructure.Productos;
 using Cemaco.Infrastructure.Tarjetas;
 using Cemaco.Infrastructure.Usuarios;
@@ -74,6 +76,8 @@ public static class InfrastructureExtensions
         services.AddSingleton<ICifradoDeTarjetas, CifradoDeTarjetas>();
         services.AddScoped<ITarjetaRepository, TarjetaRepository>();
         services.AddScoped<TarjetaService>();
+        services.AddScoped<IPedidoRepository, PedidoRepository>();
+        services.AddScoped<PedidoService>();
 
         services.AddOptions<AsistenteOptions>().BindConfiguration("Asistente");
         services.AddSingleton<IModeloDelAsistente, ModeloGemini>();

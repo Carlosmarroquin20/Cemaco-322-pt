@@ -32,7 +32,18 @@ public sealed class Tarjeta
     /// <summary>El último día en que sirve.</summary>
     public DateOnly Vence { get; private init; }
 
-    public decimal Saldo { get; private init; }
+    public decimal Saldo { get; private set; }
+
+    /// <exception cref="PagoRechazadoException">El saldo no alcanza.</exception>
+    public void Cobrar(decimal total)
+    {
+        if (total > Saldo)
+        {
+            throw new PagoRechazadoException("El saldo de tu tarjeta no alcanza para este pedido.");
+        }
+
+        Saldo -= total;
+    }
 
     public static DateOnly CalcularVencimiento(DateOnly emision) =>
         new DateOnly(emision.Year + AniosDeVigencia, emision.Month, 1).AddMonths(1).AddDays(-1);

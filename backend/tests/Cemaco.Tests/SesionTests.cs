@@ -66,6 +66,7 @@ public class SesionTests(ApiConBase api)
                 "HTTP: GET /api/categorias",
                 "HTTP: GET /api/cuenta/csrf",
                 "HTTP: GET /api/cuenta/sesion",
+                "HTTP: GET /api/entregas",
                 "HTTP: GET /api/panel/csrf",
                 "HTTP: GET /api/productos/",
                 "HTTP: GET /api/productos/{id:guid}",

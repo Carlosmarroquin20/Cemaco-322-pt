@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using Cemaco.Api.Acceso;
+using Cemaco.Application.Pedidos;
 using Cemaco.Application.Tarjetas;
 using Cemaco.Infrastructure.Clientes;
 using Cemaco.Infrastructure.Usuarios;
@@ -23,6 +24,8 @@ internal static class CuentaEndpoints
         cuenta.MapDelete("/sesion", SalirAsync);
         cuenta.MapGet("/tarjeta", VerTarjetaAsync);
         cuenta.MapPost("/tarjeta/datos", RevelarTarjetaAsync);
+        cuenta.MapPost("/pedidos", PagarAsync).RequireRateLimiting(LimitesPorVisitante.Pagos);
+        cuenta.MapGet("/pedidos/{id:guid}", VerPedidoAsync);
     }
 
     private static async Task<NoContent> CrearAsync(
@@ -65,7 +68,17 @@ internal static class CuentaEndpoints
         return TypedResults.Ok(await tarjetas.RevelarAsync(cliente.Id, cancelacion));
     }
 
-    // Siempre de la sesión y nunca de la petición: así nadie puede pedir la tarjeta de otro.
+    private static async Task<Ok<PedidoDelCliente>> PagarAsync(
+        PedidoNuevo pedido, ClaimsPrincipal cliente, PedidoService pedidos, CancellationToken cancelacion) =>
+        TypedResults.Ok(await pedidos.PagarAsync(LeerId(cliente), pedido, cancelacion));
+
+    private static async Task<Results<Ok<PedidoDelCliente>, NotFound>> VerPedidoAsync(
+        Guid id, ClaimsPrincipal cliente, PedidoService pedidos, CancellationToken cancelacion) =>
+        await pedidos.BuscarAsync(LeerId(cliente), id, cancelacion) is { } pedido
+            ? TypedResults.Ok(pedido)
+            : TypedResults.NotFound();
+
+    // Siempre de la sesión y nunca de la petición: así nadie puede pedir la tarjeta o el pedido de otro.
     private static Guid LeerId(ClaimsPrincipal cliente) =>
         Guid.Parse(cliente.FindFirstValue(ClaimTypes.NameIdentifier)!);
 }

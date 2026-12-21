@@ -15,6 +15,8 @@ internal sealed class NegocioExceptionHandler : IExceptionHandler
         IResult? respuesta = exception switch
         {
             ConflictoException => TypedResults.Problem(exception.Message, statusCode: StatusCodes.Status409Conflict),
+            PagoRechazadoException =>
+                TypedResults.Problem(exception.Message, statusCode: StatusCodes.Status402PaymentRequired),
             ValidationException => TypedResults.Problem(exception.Message, statusCode: StatusCodes.Status400BadRequest),
             AsistenteNoDisponibleException =>
                 TypedResults.Problem(exception.Message, statusCode: StatusCodes.Status503ServiceUnavailable),

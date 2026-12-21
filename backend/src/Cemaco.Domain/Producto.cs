@@ -105,6 +105,18 @@ public sealed class Producto
 
     public bool QuitarImagen(Guid imagen) => _imagenes.Remove(imagen);
 
+    /// <summary>Descuenta del inventario lo que se vende.</summary>
+    /// <exception cref="ConflictoException">No hay tantas unidades.</exception>
+    public void Vender(int cantidad)
+    {
+        if (cantidad > Inventario)
+        {
+            throw new ConflictoException($"No hay suficientes unidades de {Nombre}. Elige una cantidad menor.");
+        }
+
+        Inventario -= cantidad;
+    }
+
     /// <summary>El registro se conserva para no dañar los pedidos anteriores.</summary>
     public void Eliminar() => Eliminado = true;
 }

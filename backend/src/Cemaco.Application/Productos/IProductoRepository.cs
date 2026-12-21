@@ -24,6 +24,9 @@ public interface IProductoRepository
     /// <summary>Los que existen y se ven en la tienda; los demás no vienen.</summary>
     Task<IReadOnlyList<Producto>> ListarVisiblesAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancelacion);
 
+    /// <summary>Nadie más puede venderlos ni editarlos hasta que termine la transacción.</summary>
+    Task<IReadOnlyList<Producto>> BloquearAsync(Guid[] ids, CancellationToken cancelacion);
+
     Task<Producto?> BuscarAsync(Guid id, CancellationToken cancelacion);
 
     Task<bool> ExisteSkuAsync(string sku, CancellationToken cancelacion);

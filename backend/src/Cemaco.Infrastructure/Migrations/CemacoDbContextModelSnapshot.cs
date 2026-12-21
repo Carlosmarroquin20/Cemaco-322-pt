@@ -46,6 +46,68 @@ namespace Cemaco.Infrastructure.Migrations
                     b.ToTable("Categorias", (string)null);
                 });
 
+            modelBuilder.Entity("Cemaco.Domain.Pedido", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ClienteId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("CostoDeEnvio")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<DateTimeOffset>("CreadoEn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Direccion")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid>("Intento")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("Numero")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Numero"));
+
+                    b.Property<string>("Recibe")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Telefono")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
+                    b.Property<string>("Tienda")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<decimal>("Total")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<string>("UltimosCuatro")
+                        .IsRequired()
+                        .HasMaxLength(4)
+                        .HasColumnType("character varying(4)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClienteId", "Intento")
+                        .IsUnique();
+
+                    b.ToTable("Pedidos", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Pedidos_Entrega", "num_nonnulls(\"Direccion\", \"Tienda\") = 1");
+                        });
+                });
+
             modelBuilder.Entity("Cemaco.Domain.Producto", b =>
                 {
                     b.Property<Guid>("Id")
@@ -363,6 +425,53 @@ namespace Cemaco.Infrastructure.Migrations
                     b.HasKey("UserId", "LoginProvider", "Name");
 
                     b.ToTable("AspNetUserTokens", (string)null);
+                });
+
+            modelBuilder.Entity("Cemaco.Domain.Pedido", b =>
+                {
+                    b.HasOne("Cemaco.Infrastructure.Clientes.Cliente", null)
+                        .WithMany()
+                        .HasForeignKey("ClienteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.OwnsMany("Cemaco.Domain.LineaDePedido", "Lineas", b1 =>
+                        {
+                            b1.Property<Guid>("PedidoId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<Guid>("ProductoId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Cantidad")
+                                .HasColumnType("integer");
+
+                            b1.Property<string>("Nombre")
+                                .IsRequired()
+                                .HasMaxLength(150)
+                                .HasColumnType("character varying(150)");
+
+                            b1.Property<decimal>("Precio")
+                                .HasPrecision(8, 2)
+                                .HasColumnType("numeric(8,2)");
+
+                            b1.HasKey("PedidoId", "ProductoId");
+
+                            b1.HasIndex("ProductoId");
+
+                            b1.ToTable("LineasDePedido", (string)null);
+
+                            b1.WithOwner()
+                                .HasForeignKey("PedidoId");
+
+                            b1.HasOne("Cemaco.Domain.Producto", null)
+                                .WithMany()
+                                .HasForeignKey("ProductoId")
+                                .OnDelete(DeleteBehavior.Restrict)
+                                .IsRequired();
+                        });
+
+                    b.Navigation("Lineas");
                 });
 
             modelBuilder.Entity("Cemaco.Domain.Producto", b =>
