@@ -60,6 +60,10 @@ public class ConversorDeImagenesTests(ApiSinBase api) : IClassFixture<ApiSinBase
     }
 
     [Fact]
+    public Task Rechaza_una_imagen_con_dimensiones_en_cero() =>
+        RechazaAsync(CrearBomba(0, 100), Danada);
+
+    [Fact]
     public async Task Reduce_una_imagen_grande_sin_deformarla()
     {
         var imagen = await ConvertirAsync(ImagenDePrueba.Crear(3200, 1200));

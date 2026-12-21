@@ -51,6 +51,11 @@ internal sealed class ConversorDeImagenes : IConversorDeImagenes
 
         // Antes de abrirla: un archivo de pocos KB puede declarar dimensiones que ocupen varios GB.
         var (ancho, alto) = (codec.Info.Width, codec.Info.Height);
+        if (ancho <= 0 || alto <= 0)
+        {
+            throw Danada();
+        }
+
         if ((long)ancho * alto > PixelesMaximos)
         {
             throw new ValidationException("La imagen acepta hasta 25 megapíxeles.");
@@ -79,13 +84,13 @@ internal sealed class ConversorDeImagenes : IConversorDeImagenes
 
         using var lienzo = SKSurface.Create(abierta.Info.WithSize(
             Math.Max(1, (int)MathF.Round(ancho * escala)),
-            Math.Max(1, (int)MathF.Round(alto * escala))));
+            Math.Max(1, (int)MathF.Round(alto * escala)))) ?? throw Danada();
         lienzo.Canvas.Scale(escala);
         lienzo.Canvas.Concat(Enderezar(origen, ancho, alto));
         lienzo.Canvas.DrawBitmap(abierta, 0, 0, new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear));
 
         using var final = lienzo.Snapshot();
-        using var webp = final.Encode(SKEncodedImageFormat.Webp, Calidad);
+        using var webp = final.Encode(SKEncodedImageFormat.Webp, Calidad) ?? throw Danada();
         return webp.ToArray();
     }
 

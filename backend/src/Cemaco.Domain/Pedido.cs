@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Cemaco.Domain;
 
 /// <summary>Un pedido ya pagado. Guarda una copia de los nombres y precios: el producto puede cambiar después.</summary>
@@ -16,13 +18,20 @@ public sealed class Pedido
         string ultimosCuatro,
         DateTimeOffset creadoEn)
     {
+        Validator.ValidateObject(entrega, new ValidationContext(entrega), validateAllProperties: true);
+        var lista = lineas.ToList();
+        if (lista.Count == 0)
+        {
+            throw new ValidationException("El pedido debe tener al menos un producto.");
+        }
+
         ClienteId = clienteId;
         Intento = intento;
         Recibe = entrega.Recibe.Trim();
         Telefono = entrega.Telefono;
         Tienda = string.IsNullOrEmpty(entrega.Tienda) ? null : entrega.Tienda;
         Direccion = Tienda is null ? entrega.Direccion!.Trim() : null;
-        _lineas.AddRange(lineas);
+        _lineas.AddRange(lista);
         CostoDeEnvio = Tienda is null ? CostoADomicilio : 0;
         Total = _lineas.Sum(linea => linea.Subtotal) + CostoDeEnvio;
         UltimosCuatro = ultimosCuatro;

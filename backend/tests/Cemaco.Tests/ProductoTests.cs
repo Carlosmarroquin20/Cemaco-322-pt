@@ -61,6 +61,7 @@ public class ProductoTests
     [Theory]
     [InlineData("", "Escribe la descripción.")]
     [InlineData("Sartén\0", "La descripción tiene caracteres no válidos.")]
+    [InlineData("Sartén\u0007", "La descripción tiene caracteres no válidos.")]
     public void Rechaza_una_descripcion_invalida(string descripcion, string mensaje) =>
         Rechaza(Datos with { Descripcion = descripcion }, mensaje);
 

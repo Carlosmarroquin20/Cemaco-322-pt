@@ -20,7 +20,7 @@ public sealed record DatosDeProducto : IValidatableObject
 
     [Required(ErrorMessage = "Escribe la descripción.")]
     [MaxLength(DescripcionMaxima, ErrorMessage = "La descripción acepta hasta {1} caracteres.")]
-    [RegularExpression(@"[^\0]+", ErrorMessage = "La descripción tiene caracteres no válidos.")]
+    [RegularExpression(@"[\P{Cc}\r\n\t]+", ErrorMessage = "La descripción tiene caracteres no válidos.")]
     public required string Descripcion { get; init; }
 
     [Range(typeof(decimal), "0.01", "999999.99", ParseLimitsInInvariantCulture = true,

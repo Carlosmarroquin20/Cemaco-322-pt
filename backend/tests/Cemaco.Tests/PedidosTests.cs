@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -215,6 +216,18 @@ public class PedidosTests(ApiConBase api)
             Guid.NewGuid(), [new(Guid.NewGuid(), 1)], new(recibe, telefono, direccion, tienda), tarjeta, 1m)));
 
         Assert.Equal(campos, errores);
+    }
+
+    [Fact]
+    public void El_pedido_se_protege_solo_si_recibe_entrega_invalida_o_sin_lineas()
+    {
+        var linea = new LineaDePedido(Guid.NewGuid(), "Olla", 100m, 1);
+        var entregaInvalida = new DatosDeEntrega("", "123", null, null);
+
+        Assert.Throws<ValidationException>(() =>
+            new Pedido(Guid.NewGuid(), Guid.NewGuid(), entregaInvalida, [linea], "0007", DateTimeOffset.UtcNow));
+        Assert.Throws<ValidationException>(() =>
+            new Pedido(Guid.NewGuid(), Guid.NewGuid(), _enTienda, [], "0007", DateTimeOffset.UtcNow));
     }
 
     [Fact]
