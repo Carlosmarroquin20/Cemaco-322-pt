@@ -195,17 +195,9 @@ export function ContenidoDelCarrito() {
             <p className={estilos.total}>
               Total <strong>{formatearPrecio(revisado.total)}</strong>
             </p>
-            <button
-              type="button"
-              disabled
-              aria-describedby="aviso-pago"
-              className={estilos.continuar}
-            >
+            <Link href="/pago" className={estilos.continuar}>
               Continuar compra
-            </button>
-            <p id="aviso-pago" className={estilos.avisoPago}>
-              El pago estará disponible próximamente.
-            </p>
+            </Link>
           </aside>
         </div>
       </div>

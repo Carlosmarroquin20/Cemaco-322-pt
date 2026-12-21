@@ -71,7 +71,7 @@ test("muestra el precio de la API y recalcula al cambiar la cantidad", async () 
 
   expect(leerCarrito()).toEqual([{ productoId: "olla", cantidad: 5 }]);
   expect(screen.getByText(/Total/).textContent).toBe("Total Q\u00a0500.00");
-  expect(screen.getByRole("button", { name: "Continuar compra" })).toHaveProperty("disabled", true);
+  expect(screen.getByRole("link", { name: "Continuar compra" }).getAttribute("href")).toBe("/pago");
 });
 
 test("quita lo que ya no se vende y lo avisa", async () => {

@@ -2,14 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Migas } from "../../migas";
 import comunes from "../../tienda.module.css";
-import { exigirSinSesion } from "../consultar-cuenta";
+import { conDestino, exigirSinSesion, leerDestino } from "../consultar-cuenta";
 import estilos from "../cuenta.module.css";
 import { FormularioDeCuenta } from "../formulario-de-cuenta";
 
 export const metadata: Metadata = { title: "Iniciar sesión | Cemaco 322 PT" };
 
-export default async function Page() {
-  await exigirSinSesion();
+export default async function Page({ searchParams }: PageProps<"/cuenta/entrar">) {
+  const destino = leerDestino((await searchParams).continuar);
+  await exigirSinSesion(destino);
 
   return (
     <main className={`${comunes.pagina} ${estilos.paginaAcceso}`}>
@@ -26,11 +27,12 @@ export default async function Page() {
           </p>
         </div>
 
-        <FormularioDeCuenta modo="entrar" />
+        <FormularioDeCuenta modo="entrar" destino={destino} />
 
         <div className={estilos.pieAcceso}>
           <p className={estilos.cambioModo}>
-            ¿No tienes cuenta? <Link href="/cuenta/crear">Crear una cuenta</Link>
+            ¿No tienes cuenta?{" "}
+            <Link href={conDestino("/cuenta/crear", destino)}>Crear una cuenta</Link>
           </p>
           <p className={estilos.avisoOficial}>
             Prueba técnica. Este no es el sitio oficial de Cemaco.

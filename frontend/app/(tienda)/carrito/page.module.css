@@ -340,6 +340,11 @@
 }
 
 .continuar {
+  display: block;
+  color: var(--fondo);
+  background: var(--azul);
+  text-align: center;
+  text-decoration: none;
   width: 100%;
   min-height: 46px;
   padding: 12px 24px;
@@ -350,15 +355,8 @@
   text-transform: uppercase;
 }
 
-.continuar:disabled:hover {
-  background: var(--azul);
-}
-
-.avisoPago {
-  margin: 0;
-  color: var(--texto-suave);
-  font-size: 13px;
-  text-align: center;
+.continuar:hover {
+  background: var(--azul-oscuro);
 }
 
 @media (min-width: 860px) {

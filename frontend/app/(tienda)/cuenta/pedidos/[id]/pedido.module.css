@@ -1,0 +1,461 @@
+.paginaPedido {
+  padding-bottom: 56px;
+}
+
+.cabeceraPedido {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  padding: 22px 24px;
+  border: 1px solid #e2e6f0;
+  border-top: 4px solid var(--verde);
+  border-radius: var(--radio-tarjeta);
+  background: var(--fondo);
+  box-shadow: 0 2px 12px rgb(16 30 141 / 6%);
+}
+
+.resumenCabecera {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  min-width: 0;
+}
+
+.insigniaOk {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: #255900;
+  background: #edf8d6;
+}
+
+.textosCabecera {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.filaTitulo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+}
+
+.tituloPedido {
+  margin: 0;
+  color: var(--texto);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.estadoPagado {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  color: #255900;
+  background: #edf8d6;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.puntoActivo {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--verde);
+  flex-shrink: 0;
+}
+
+.mensajeGracias {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.totalCabecera {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 18px;
+  border: 1px solid #e2e8f6;
+  border-radius: 12px;
+  background: var(--fondo-suave);
+}
+
+.etiquetaTotalCabecera {
+  color: var(--texto-suave);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.montoTotalCabecera {
+  color: var(--azul);
+  font-size: 22px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+/* ---- Contenido en dos columnas ---- */
+.contenidoPedido {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.tarjetaProductos,
+.tarjetaDatos {
+  padding: 22px 20px;
+  border: 1px solid #e2e6f0;
+  border-radius: var(--radio-tarjeta);
+  background: var(--fondo);
+  box-shadow: 0 2px 12px rgb(16 30 141 / 5%);
+}
+
+.cabeceraTarjeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.tituloSeccion {
+  margin: 0;
+  color: var(--texto);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.contadorLineas {
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: var(--azul);
+  background: #f1f2ff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cabeceraTabla {
+  display: none;
+}
+
+.lineas {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.linea {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid #eef1f7;
+}
+
+.linea:last-child {
+  border-bottom: 0;
+}
+
+.producto {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.cantidadInsignia {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 34px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  color: var(--azul);
+  background: #f1f2ff;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.nombreBloque {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nombre {
+  color: var(--texto);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.precioMovil {
+  color: var(--texto-suave);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.precio {
+  display: none;
+  color: #333333;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.subtotal {
+  color: var(--texto);
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.totales {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid #e6eaf3;
+}
+
+.filaTotal,
+.filaTotalFinal {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+
+.filaTotal {
+  color: #333333;
+  font-size: 14px;
+}
+
+.etiquetaEnvio {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.etiquetaGratis {
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: #255900;
+  background: #edf8d6;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.filaTotalFinal {
+  padding-top: 12px;
+  border-top: 1px solid #e6eaf3;
+  color: var(--texto);
+  font-size: 20px;
+}
+
+/* ---- Datos de entrega y pago ---- */
+.columnaDatos {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.datos {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 18px 0 0;
+}
+
+.dato {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #f0f2f7;
+}
+
+.dato:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.iconoDato {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: var(--azul);
+  background: #f1f2ff;
+}
+
+.cuerpoDato {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.datos dt {
+  color: var(--texto-suave);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.datos dd {
+  margin: 0;
+  color: var(--texto);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.notaDemo {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid #d5dff5;
+  border-radius: 12px;
+  color: #333333;
+  background: var(--fondo-suave);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* ---- Acciones inferiores ---- */
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-top: 28px;
+}
+
+.botonPrincipal,
+.botonSecundario {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 24px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.botonPrincipal {
+  border: 1px solid var(--azul);
+  color: var(--fondo);
+  background: var(--azul);
+}
+
+.botonPrincipal:hover {
+  border-color: var(--azul-oscuro);
+  background: var(--azul-oscuro);
+}
+
+.botonSecundario {
+  border: 1px solid #d0d7e6;
+  color: #333333;
+  background: var(--fondo);
+}
+
+.botonSecundario:hover {
+  border-color: var(--azul);
+  color: var(--azul);
+  background: #f1f2ff;
+}
+
+@media (min-width: 640px) {
+  .tarjetaProductos,
+  .tarjetaDatos {
+    padding: 24px;
+  }
+
+  .cabeceraTabla {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 110px 120px;
+    gap: 16px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    color: #222222;
+    background: #f5f6f8;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .colCentrada {
+    text-align: center;
+  }
+
+  .colDerecha {
+    text-align: right;
+  }
+
+  .linea {
+    grid-template-columns: minmax(0, 1fr) 110px 120px;
+    gap: 16px;
+    padding: 16px 14px;
+  }
+
+  .precioMovil {
+    display: none;
+  }
+
+  .precio {
+    display: block;
+    text-align: center;
+  }
+
+  .subtotal {
+    text-align: right;
+  }
+}
+
+@media (min-width: 900px) {
+  .contenidoPedido {
+    grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.9fr);
+    gap: 28px;
+  }
+
+  .totalCabecera {
+    text-align: right;
+  }
+}

@@ -14,7 +14,7 @@ afterEach(() => {
 
 function enviarFormulario(modo: "entrar" | "crear", respuesta: Response) {
   const leerPeticiones = responder(respuesta);
-  render(<FormularioDeCuenta modo={modo} />);
+  render(<FormularioDeCuenta modo={modo} destino="/pago" />);
   fireEvent.change(screen.getByLabelText("Correo"), { target: { value: " ana@prueba.test " } });
   fireEvent.change(screen.getByLabelText("Contraseña"), { target: { value: "clave-de-prueba" } });
   fireEvent.click(
@@ -26,10 +26,10 @@ function enviarFormulario(modo: "entrar" | "crear", respuesta: Response) {
 test.each([
   ["entrar", "/api/cuenta/sesion"],
   ["crear", "/api/cuenta"],
-] as const)("%s envía los datos y lleva a la cuenta", async (modo, ruta) => {
+] as const)("%s envía los datos y sigue a donde se iba", async (modo, ruta) => {
   const leerPeticiones = enviarFormulario(modo, new Response(null, { status: 204 }));
 
-  await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/cuenta"));
+  await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/pago"));
   expect(leerPeticiones()).toEqual([
     ["POST", ruta, { correo: "ana@prueba.test", contrasena: "clave-de-prueba" }],
   ]);
@@ -52,7 +52,7 @@ test("muestra el error de cada campo", async () => {
 });
 
 test("no pone la contraseña en la URL si se envía antes de que cargue JavaScript", () => {
-  const { container } = render(<FormularioDeCuenta modo="entrar" />);
+  const { container } = render(<FormularioDeCuenta modo="entrar" destino="/cuenta" />);
 
   expect(container.querySelector("form")?.method).toBe("post");
 });

@@ -2,14 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Migas } from "../../migas";
 import comunes from "../../tienda.module.css";
-import { exigirSinSesion } from "../consultar-cuenta";
+import { conDestino, exigirSinSesion, leerDestino } from "../consultar-cuenta";
 import estilos from "../cuenta.module.css";
 import { FormularioDeCuenta } from "../formulario-de-cuenta";
 
 export const metadata: Metadata = { title: "Crear cuenta | Cemaco 322 PT" };
 
-export default async function Page() {
-  await exigirSinSesion();
+export default async function Page({ searchParams }: PageProps<"/cuenta/crear">) {
+  const destino = leerDestino((await searchParams).continuar);
+  await exigirSinSesion(destino);
 
   return (
     <main className={`${comunes.pagina} ${estilos.paginaAcceso}`}>
@@ -27,11 +28,12 @@ export default async function Page() {
           </p>
         </div>
 
-        <FormularioDeCuenta modo="crear" />
+        <FormularioDeCuenta modo="crear" destino={destino} />
 
         <div className={estilos.pieAcceso}>
           <p className={estilos.cambioModo}>
-            ¿Ya tienes cuenta? <Link href="/cuenta/entrar">Iniciar sesión</Link>
+            ¿Ya tienes cuenta?{" "}
+            <Link href={conDestino("/cuenta/entrar", destino)}>Iniciar sesión</Link>
           </p>
         </div>
       </section>

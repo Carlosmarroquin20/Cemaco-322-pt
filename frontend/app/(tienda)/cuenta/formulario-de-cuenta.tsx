@@ -2,6 +2,7 @@
 
 import { type FormEvent, useState } from "react";
 import { enviar, leerProblema, type Problema } from "../../enviar";
+import type { Destino } from "./consultar-cuenta";
 import estilos from "./cuenta.module.css";
 
 const MODOS = {
@@ -33,7 +34,9 @@ function IconoOjo({ visible }: { visible: boolean }) {
   );
 }
 
-export function FormularioDeCuenta({ modo }: { modo: keyof typeof MODOS }) {
+type Props = { modo: keyof typeof MODOS; destino: Destino };
+
+export function FormularioDeCuenta({ modo, destino }: Props) {
   const { ruta, boton, ocupado } = MODOS[modo];
   const [problema, setProblema] = useState<Problema>();
   const [enviando, setEnviando] = useState(false);
@@ -52,7 +55,7 @@ export function FormularioDeCuenta({ modo }: { modo: keyof typeof MODOS }) {
 
     if (respuesta?.ok) {
       // Carga completa, para que el header muestre la sesión nueva.
-      location.replace("/cuenta");
+      location.replace(destino);
       return;
     }
     setProblema(await leerProblema(respuesta, "Revisa los datos e intenta de nuevo."));

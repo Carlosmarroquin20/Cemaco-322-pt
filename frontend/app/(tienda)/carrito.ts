@@ -80,6 +80,8 @@ export function quitarDelCarrito(...productos: string[]) {
   guardar(leerCarrito().filter((linea) => !productos.includes(linea.productoId)));
 }
 
+export const vaciarCarrito = () => guardar([]);
+
 function suscribir(avisar: () => void) {
   window.addEventListener(AVISO, avisar);
   // Así se actualiza también si se cambia en otra pestaña.
