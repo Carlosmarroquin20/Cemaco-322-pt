@@ -78,13 +78,8 @@ public sealed class ImagenService(
 
     /// <summary>Para quien no tiene sesión: la de un producto sin publicar es como si no existiera.</summary>
     public async Task<Stream?> AbrirImagenPublicadaAsync(
-        Guid productoId, Guid imagenId, bool miniatura, CancellationToken cancelacion)
-    {
-        var producto = await productos.BuscarAsync(productoId, cancelacion);
-        return producto?.EsVisibleEnTienda() == true
-            ? await AbrirAsync(producto, imagenId, miniatura, cancelacion)
-            : null;
-    }
+        Guid productoId, Guid imagenId, bool miniatura, CancellationToken cancelacion) =>
+        await AbrirAsync(await productos.BuscarVisibleAsync(productoId, cancelacion), imagenId, miniatura, cancelacion);
 
     private async Task<Stream?> AbrirAsync(
         Producto? producto, Guid imagenId, bool miniatura, CancellationToken cancelacion) =>

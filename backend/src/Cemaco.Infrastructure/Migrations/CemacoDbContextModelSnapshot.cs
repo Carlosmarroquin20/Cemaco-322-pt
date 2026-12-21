@@ -160,6 +160,10 @@ namespace Cemaco.Infrastructure.Migrations
                         .HasDatabaseName("IX_Productos_Sku")
                         .HasFilter("NOT \"Eliminado\"");
 
+                    b.HasIndex("CategoriaId", "Precio", "Id")
+                        .HasDatabaseName("IX_Productos_Visibles")
+                        .HasFilter("NOT \"Eliminado\" AND \"Inventario\" > 5 AND cardinality(\"Imagenes\") > 0");
+
                     b.ToTable("Productos", null, t =>
                         {
                             t.HasCheckConstraint("CK_Productos_Imagenes", "cardinality(\"Imagenes\") <= 6");

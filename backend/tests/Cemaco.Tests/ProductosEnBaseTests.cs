@@ -1,3 +1,4 @@
+using Cemaco.Application.Productos;
 using Cemaco.Domain;
 using Cemaco.Infrastructure;
 using Microsoft.EntityFrameworkCore;
@@ -55,6 +56,44 @@ public sealed class ProductosEnBaseTests(ApiConBase api) : IDisposable
             .AnyAsync(producto => producto.Id == id, Cancelacion);
 
         Assert.Equal(visible, encontrado);
+    }
+
+    [Theory]
+    [InlineData(5, true, false, false)]
+    [InlineData(6, true, false, true)]
+    [InlineData(6, false, false, false)]
+    [InlineData(6, true, true, false)]
+    public async Task BuscarVisible_filtra_en_la_base_por_inventario_imagen_y_eliminado(
+        int inventario, bool conImagen, bool eliminado, bool esperado)
+    {
+        var id = await GuardarAsync(CrearSku(), inventario, conImagen ? 1 : 0);
+        if (eliminado)
+        {
+            var db = AbrirBase();
+            (await db.Productos.SingleAsync(producto => producto.Id == id, Cancelacion)).Eliminar();
+            await db.SaveChangesAsync(Cancelacion);
+        }
+
+        using var scope = api.Services.CreateScope();
+        var productos = scope.ServiceProvider.GetRequiredService<IProductoRepository>();
+        var encontrado = await productos.BuscarVisibleAsync(id, Cancelacion);
+
+        Assert.Equal(esperado, encontrado is not null);
+    }
+
+    [Fact]
+    public async Task Existe_el_indice_parcial_de_productos_visibles_y_conserva_el_de_categoria()
+    {
+        var definiciones = await AbrirBase().Database
+            .SqlQuery<string>(
+                $"""SELECT indexdef AS "Value" FROM pg_indexes WHERE tablename = 'Productos' AND indexname IN ('IX_Productos_Visibles', 'IX_Productos_CategoriaId') ORDER BY indexname""")
+            .ToListAsync(Cancelacion);
+
+        Assert.Equal(2, definiciones.Count);
+        Assert.Contains("IX_Productos_CategoriaId", definiciones[0]);
+        Assert.Contains("IX_Productos_Visibles", definiciones[1]);
+        Assert.Contains("\"Inventario\" > 5", definiciones[1]);
+        Assert.Contains("cardinality(\"Imagenes\") > 0", definiciones[1]);
     }
 
     [Fact]

@@ -29,6 +29,9 @@ public interface IProductoRepository
 
     Task<Producto?> BuscarAsync(Guid id, CancellationToken cancelacion);
 
+    /// <summary>Solo si existe y se ve en la tienda: los ocultos no salen de la base.</summary>
+    Task<Producto?> BuscarVisibleAsync(Guid id, CancellationToken cancelacion);
+
     Task<bool> ExisteSkuAsync(string sku, CancellationToken cancelacion);
 
     /// <summary>Nunca entrega el mismo número dos veces, aunque se pida a la vez.</summary>

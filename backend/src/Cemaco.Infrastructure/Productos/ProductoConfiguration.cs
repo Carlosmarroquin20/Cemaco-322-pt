@@ -7,6 +7,7 @@ namespace Cemaco.Infrastructure.Productos;
 internal sealed class ProductoConfiguration : IEntityTypeConfiguration<Producto>
 {
     public const string IndiceDeSku = "IX_Productos_Sku";
+    public const string IndiceDeVisibles = "IX_Productos_Visibles";
     public const string LlaveDeCategoria = "FK_Productos_Categorias_CategoriaId";
 
     public void Configure(EntityTypeBuilder<Producto> producto)
@@ -31,8 +32,14 @@ internal sealed class ProductoConfiguration : IEntityTypeConfiguration<Producto>
         producto.PrimitiveCollection(p => p.Imagenes);
         producto.Property(p => p.Version).IsRowVersion();
 
+        // Conserva el índice completo para la llave foránea al intentar eliminar una categoría.
+        producto.HasIndex(p => p.CategoriaId);
         // Los eliminados no cuentan, así que su SKU se puede volver a usar.
         producto.HasIndex(p => p.Sku).HasDatabaseName(IndiceDeSku).IsUnique().HasFilter("NOT \"Eliminado\"");
+        // Solo los publicados: acelera el catálogo público y los productos similares.
+        producto.HasIndex(p => new { p.CategoriaId, p.Precio, p.Id })
+            .HasDatabaseName(IndiceDeVisibles)
+            .HasFilter($"NOT \"Eliminado\" AND \"Inventario\" > {Producto.InventarioOculto} AND cardinality(\"Imagenes\") > 0");
         producto.HasQueryFilter(p => !p.Eliminado);
     }
 }

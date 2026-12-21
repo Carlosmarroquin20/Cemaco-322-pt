@@ -30,8 +30,8 @@ public sealed class ProductoService(IProductoRepository productos, ICategoriaRep
     /// <returns>Nada si no existe o no está publicado: la tienda no distingue un caso del otro.</returns>
     public async Task<DetalleDeTienda?> BuscarProductoDeTiendaAsync(Guid id, CancellationToken cancelacion)
     {
-        var producto = await productos.BuscarAsync(id, cancelacion);
-        if (producto is null || !producto.EsVisibleEnTienda())
+        var producto = await productos.BuscarVisibleAsync(id, cancelacion);
+        if (producto is null)
         {
             return null;
         }
