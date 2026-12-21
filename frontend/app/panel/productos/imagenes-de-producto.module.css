@@ -53,7 +53,7 @@
     background-color 0.15s ease;
 }
 
-.zonaSubida:hover {
+.zonaSubida:hover:not([data-bloqueado="true"]) {
   border-color: var(--azul);
   background: #edf1ff;
 }
@@ -85,6 +85,10 @@
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
+}
+
+.zonaSubida[data-bloqueado="true"] .etiquetaSubida {
+  cursor: default;
 }
 
 .iconoSubida {

@@ -1,4 +1,4 @@
-import { type ChangeEvent, useId, useRef, useState } from "react";
+import { type ChangeEvent, useEffect, useId, useRef, useState } from "react";
 import type { Metodo, Problema } from "../../enviar";
 import { ImagenDeProducto } from "../imagen-de-producto";
 import type { Producto } from "../producto";
@@ -17,9 +17,26 @@ type Props = {
 export function ImagenesDeProducto({ producto, ocupado, cambiar }: Props) {
   const idDialogo = useId();
   const dialogo = useRef<HTMLDialogElement>(null);
+  const listaRef = useRef<HTMLOListElement>(null);
+  const focoTrasMover = useRef<{ imagen: string; direccion: "antes" | "despues" } | null>(null);
   const [mensaje, setMensaje] = useState<string>();
   const [pendiente, setPendiente] = useState<{ imagen: string; numero: number } | null>(null);
   const { imagenes, nombre } = producto;
+  const lleno = imagenes.length >= maximoDeImagenes;
+
+  // Al bloquear el botón mientras guarda, quien navega con teclado pierde el lugar: se devuelve al terminar.
+  useEffect(() => {
+    if (ocupado || !focoTrasMover.current || !listaRef.current) return;
+    const { imagen, direccion } = focoTrasMover.current;
+    focoTrasMover.current = null;
+    const otra = direccion === "antes" ? "despues" : "antes";
+    const selector = (dir: "antes" | "despues") =>
+      `button[data-imagen="${imagen}"][data-direccion="${dir}"]:not(:disabled)`;
+    const destino =
+      listaRef.current.querySelector<HTMLButtonElement>(selector(direccion)) ??
+      listaRef.current.querySelector<HTMLButtonElement>(selector(otra));
+    destino?.focus();
+  }, [ocupado]);
 
   async function intentar(...cambio: Parameters<typeof cambiar>) {
     setMensaje(undefined);
@@ -39,12 +56,14 @@ export function ImagenesDeProducto({ producto, ocupado, cambiar }: Props) {
     campo.value = "";
   }
 
-  const mover = (imagen: string, destino: number) =>
-    intentar(
+  const mover = (imagen: string, destino: number, direccion: "antes" | "despues") => {
+    focoTrasMover.current = { imagen, direccion };
+    return intentar(
       "PUT",
       "/imagenes",
       imagenes.filter((otra) => otra !== imagen).toSpliced(destino, 0, imagen),
     );
+  };
 
   function pedirConfirmacion(imagen: string, numero: number) {
     setPendiente({ imagen, numero });
@@ -76,12 +95,12 @@ export function ImagenesDeProducto({ producto, ocupado, cambiar }: Props) {
         La primera es la principal. Hasta 6 imágenes JPG, PNG o WebP, de 5 MB cada una.
       </p>
 
-      <div className={estilos.zonaSubida} data-bloqueado={ocupado ? "true" : undefined}>
+      <div className={estilos.zonaSubida} data-bloqueado={ocupado || lleno ? "true" : undefined}>
         <input
           id="imagen-nueva"
           type="file"
           accept="image/jpeg,image/png,image/webp"
-          disabled={ocupado}
+          disabled={ocupado || lleno}
           onChange={agregar}
           className={estilos.entradaArchivo}
         />
@@ -110,7 +129,11 @@ export function ImagenesDeProducto({ producto, ocupado, cambiar }: Props) {
           </svg>
           <span>Agregar imagen</span>
         </label>
-        <p className={estilos.ayudaSubida}>Haz clic para elegir un archivo (JPG, PNG o WebP)</p>
+        <p className={estilos.ayudaSubida}>
+          {lleno
+            ? "Llegaste al máximo de 6 imágenes. Quita una para subir otra."
+            : "Haz clic para elegir un archivo (JPG, PNG o WebP)"}
+        </p>
       </div>
 
       {/* Siempre el mismo elemento: un lector de pantalla solo avisa si cambia el texto de uno que ya estaba. */}
@@ -124,7 +147,7 @@ export function ImagenesDeProducto({ producto, ocupado, cambiar }: Props) {
       )}
 
       {imagenes.length > 0 && (
-        <ol className={estilos.lista}>
+        <ol ref={listaRef} className={estilos.lista}>
           {imagenes.map((imagen, indice) => {
             const numero = `la imagen ${indice + 1}`;
             return (
@@ -142,8 +165,10 @@ export function ImagenesDeProducto({ producto, ocupado, cambiar }: Props) {
                   <button
                     type="button"
                     aria-label={`Mover antes ${numero}`}
+                    data-imagen={imagen}
+                    data-direccion="antes"
                     disabled={ocupado || indice === 0}
-                    onClick={() => mover(imagen, indice - 1)}
+                    onClick={() => mover(imagen, indice - 1, "antes")}
                     className={estilos.botonOrden}
                   >
                     Antes
@@ -151,8 +176,10 @@ export function ImagenesDeProducto({ producto, ocupado, cambiar }: Props) {
                   <button
                     type="button"
                     aria-label={`Mover después ${numero}`}
+                    data-imagen={imagen}
+                    data-direccion="despues"
                     disabled={ocupado || indice === imagenes.length - 1}
-                    onClick={() => mover(imagen, indice + 1)}
+                    onClick={() => mover(imagen, indice + 1, "despues")}
                     className={estilos.botonOrden}
                   >
                     Después

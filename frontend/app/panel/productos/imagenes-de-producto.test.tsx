@@ -148,7 +148,37 @@ test("marca solo la primera imagen como principal y muestra el contador", () => 
 
   expect(screen.getAllByText("Principal")).toHaveLength(1);
   expect(screen.getByText("2 / 6")).toBeDefined();
-  expect(screen.getByRole("link", { name: "Ver en tienda" }).getAttribute("href")).toBe(
-    "/productos/7",
+  const verEnTienda = screen.getByRole("link", { name: "Ver en tienda" });
+  expect(verEnTienda.getAttribute("href")).toBe("/productos/7");
+  expect(verEnTienda.getAttribute("target")).toBe("_blank");
+  expect(verEnTienda.getAttribute("rel")).toBe("noopener noreferrer");
+});
+
+test("al reordenar devuelve el foco a la imagen movida y bloquea la subida al llegar a 6", async () => {
+  responder(Response.json({ ...publicado, imagenes: ["b", "a", "c"], version: 2 }));
+  render(
+    <EditarProducto
+      inicial={{ ...publicado, imagenes: ["a", "b", "c"] }}
+      categorias={categorias}
+    />,
   );
+
+  pulsar("Mover antes la imagen 2");
+  await vi.waitFor(() => expect(leerImagenes()).toEqual(["b", "a", "c"]));
+  // Al llegar al inicio, el botón "Antes" queda deshabilitado y el foco pasa a "Después" de esa misma imagen.
+  expect(document.activeElement).toBe(
+    screen.getByRole("button", { name: "Mover después la imagen 1" }),
+  );
+
+  cleanup();
+  render(
+    <EditarProducto
+      inicial={{ ...publicado, imagenes: ["a", "b", "c", "d", "e", "f"] }}
+      categorias={categorias}
+    />,
+  );
+  expect(screen.getByLabelText("Agregar imagen")).toHaveProperty("disabled", true);
+  expect(
+    screen.getByText("Llegaste al máximo de 6 imágenes. Quita una para subir otra."),
+  ).toBeDefined();
 });

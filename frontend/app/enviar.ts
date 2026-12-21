@@ -33,6 +33,9 @@ export async function leerProblema(respuesta: Response | null, general: string):
       campos: {},
     };
 
+  if (respuesta?.status === 403 && !problema?.detail)
+    return { mensaje: "No tienes permiso para realizar esta acción.", campos: {} };
+
   if (respuesta?.status === 404)
     return { mensaje: "Ya no existe. Puede que otra persona lo haya eliminado.", campos: {} };
 

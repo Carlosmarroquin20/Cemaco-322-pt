@@ -33,26 +33,37 @@ export function BotonEliminar({ ruta, nombre, consecuencia }: Props) {
     }
   }
 
+  function abrir() {
+    setError(undefined);
+    dialogo.current?.showModal();
+  }
+
+  function cerrar() {
+    setError(undefined);
+    dialogo.current?.close();
+  }
+
   return (
     <>
       <button
         type="button"
         className={estilos.peligro}
         aria-label={`Eliminar ${nombre}`}
-        onClick={() => dialogo.current?.showModal()}
+        onClick={abrir}
       >
         Eliminar
       </button>
-      <dialog ref={dialogo} className={estilos.dialogo} aria-labelledby={id}>
+      <dialog
+        ref={dialogo}
+        className={estilos.dialogo}
+        aria-labelledby={id}
+        onCancel={() => setError(undefined)}
+      >
         <h2 id={id}>¿Eliminar {nombre}?</h2>
         <p>{consecuencia}</p>
         {error && <p role="alert">{error}</p>}
         <div className={estilos.acciones}>
-          <button
-            type="button"
-            className={estilos.secundario}
-            onClick={() => dialogo.current?.close()}
-          >
+          <button type="button" className={estilos.secundario} onClick={cerrar}>
             Cancelar
           </button>
           <button

@@ -100,4 +100,16 @@ test("muestra las cifras de resumen y conserva el filtro junto con la búsqueda 
   expect(screen.getByRole("link", { name: "Siguiente" }).getAttribute("href")).toBe(
     "?buscar=sarten&filtro=stockBajo&pagina=2",
   );
+  const verTienda = screen.getByRole("link", { name: "Ver tienda" });
+  expect(verTienda.getAttribute("href")).toBe("/productos");
+  expect(verTienda.getAttribute("target")).toBe("_blank");
+  expect(verTienda.getAttribute("rel")).toBe("noopener noreferrer");
+});
+
+test("muestra el rango exacto de la página actual", async () => {
+  responder({ elementos: [publicado], numero: 2, total: 21, paginas: 2 });
+
+  render(await abrir({ pagina: "2" }));
+
+  expect(screen.getByText("Mostrando 21–21 de 21 productos")).toBeDefined();
 });

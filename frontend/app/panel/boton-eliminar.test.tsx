@@ -55,8 +55,9 @@ test.each([204, 404])("al confirmar elimina y actualiza la lista (%i)", async (s
 });
 
 test.each([
-  [403, "No se pudo eliminar"],
+  [403, "No tienes permiso para realizar esta acción."],
   [401, "Tu sesión terminó"],
+  [500, "No se pudo eliminar"],
 ])("si la API responde %i lo dice y no actualiza la lista", async (status, mensaje) => {
   abrir(Response.json({}, { status }));
 
@@ -64,4 +65,15 @@ test.each([
 
   expect((await screen.findByRole("alert")).textContent).toContain(mensaje);
   expect(refresh).not.toHaveBeenCalled();
+});
+
+test("al cancelar limpia el error anterior si se vuelve a abrir", async () => {
+  abrir(Response.json({ detail: "Tiene productos." }, { status: 409 }));
+
+  confirmar();
+  expect((await screen.findByRole("alert")).textContent).toBe("Tiene productos.");
+
+  fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+  fireEvent.click(screen.getByRole("button", { name: "Eliminar Sartén" }));
+  expect(screen.queryByRole("alert")).toBeNull();
 });

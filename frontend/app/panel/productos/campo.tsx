@@ -37,6 +37,7 @@ export function Campo({
     "aria-describedby": error && `${nombre}-error`,
   };
 
+  const esDecimal = nombre === "precio";
   const controlNumero = (
     // Sin soltar el campo, girar la rueda para mover la página cambiaría el número sin avisar.
     <input
@@ -44,6 +45,8 @@ export function Campo({
       placeholder={ejemplo}
       type="number"
       min={0}
+      step={esDecimal ? "0.01" : "1"}
+      inputMode={esDecimal ? "decimal" : "numeric"}
       className={prefijo ? estilos.controlSinBorde : estilos.control}
       onWheel={(evento) => evento.currentTarget.blur()}
     />

@@ -31,13 +31,27 @@ export function Encabezado({
           >
             Categorías
           </Link>
+          <Link
+            href="/productos"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={estilos.verTienda}
+          >
+            Ver tienda
+          </Link>
         </nav>
 
         <div className={estilos.cuenta}>
           <p className={estilos.usuario}>
             <IconoUsuarioPanel className={estilos.iconoUsuario} />
-            <span>
-              {sesion.correo} ({sesion.rol})
+            <span className={estilos.correo}>{sesion.correo}</span>
+            <span
+              className={sesion.rol === "Administrador" ? estilos.rolAdmin : estilos.rolColaborador}
+            >
+              {sesion.rol === "Administrador" && (
+                <span className={estilos.puntoAdmin} aria-hidden="true" />
+              )}
+              {sesion.rol}
             </span>
           </p>
           <BotonSalir sesion="/api/panel/sesion" destino="/panel/login" />

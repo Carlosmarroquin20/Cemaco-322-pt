@@ -43,6 +43,10 @@ export default async function Page({ searchParams }: PageProps<"/panel">) {
   if (productos.numero > 1 && productos.numero > productos.paginas)
     redirect(`/panel?${armarConsulta(String(Math.max(1, productos.paginas)))}`);
 
+  const porPagina = 20;
+  const desde = (productos.numero - 1) * porPagina + 1;
+  const hasta = desde + productos.elementos.length - 1;
+
   function enlaceFiltro(valor: string) {
     const parametros = new URLSearchParams();
     if (texto) parametros.set("buscar", texto);
@@ -146,7 +150,8 @@ export default async function Page({ searchParams }: PageProps<"/panel">) {
           {productos.total > 0 && (
             <div className={estilos.pieTabla}>
               <p className={estilos.conteoMostrado}>
-                Mostrando {productos.elementos.length} de {productos.total} productos
+                Mostrando {desde}–{hasta} de {productos.total}{" "}
+                {productos.total === 1 ? "producto" : "productos"}
               </p>
               <div className={estilos.zonaPaginacion}>
                 <Paginacion

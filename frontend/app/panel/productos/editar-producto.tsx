@@ -61,7 +61,12 @@ export function EditarProducto({ inicial, categorias }: Props) {
           <div className={estilos.cabeceraEstado}>
             <h2 id="titulo-publicacion">Publicación en tienda</h2>
             {producto.visibleEnTienda && (
-              <Link href={`/productos/${producto.id}`} className={estilos.verEnTienda}>
+              <Link
+                href={`/productos/${producto.id}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={estilos.verEnTienda}
+              >
                 Ver en tienda
               </Link>
             )}
