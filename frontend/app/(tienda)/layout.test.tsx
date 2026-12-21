@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { agregarAlCarrito } from "./carrito";
 import TiendaLayout from "./layout";
@@ -72,6 +72,12 @@ test("el carrito del header lleva a su página y cuenta lo que hay", () => {
 
   expect(carrito().getAttribute("aria-label")).toBe("Carrito, 3 en total");
   expect(carrito().textContent).toBe("3Carrito");
+
+  // Al pulsar Carrito en el header se abre la barra lateral Mi Carreta (con enlace a /carrito).
+  fireEvent.click(carrito());
+  expect(screen.getByRole("dialog", { name: "Mi Carreta" })).toBeDefined();
+  fireEvent.keyDown(window, { key: "Escape" });
+  expect(screen.queryByRole("dialog")).toBeNull();
   localStorage.clear();
 });
 

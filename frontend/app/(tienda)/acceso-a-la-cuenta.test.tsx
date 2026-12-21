@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { AccesoALaCuenta } from "./acceso-a-la-cuenta";
 
@@ -30,4 +30,23 @@ test.each([
   expect(screen.getByRole("link", { name: "Iniciar sesión" }).getAttribute("href")).toBe(
     "/cuenta/entrar",
   );
+});
+
+test("vuelve a comprobar la sesión al regresar del historial del navegador", async () => {
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json({ correo: null }))
+    .mockResolvedValueOnce(Response.json({ correo: "ana@prueba.test" }));
+  vi.stubGlobal("fetch", fetch);
+  render(<AccesoALaCuenta />);
+
+  await new Promise((listo) => setTimeout(listo));
+  expect(screen.getByRole("link", { name: "Iniciar sesión" })).toBeDefined();
+
+  act(() => {
+    window.dispatchEvent(new Event("pageshow"));
+  });
+
+  const enlace = await screen.findByRole("link", { name: "Mi cuenta" });
+  expect(enlace.getAttribute("href")).toBe("/cuenta");
 });

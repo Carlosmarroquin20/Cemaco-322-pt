@@ -73,9 +73,11 @@ test("se cierra con el botón cerrar o con Escape", async () => {
   });
   await esperar();
   expect(screen.getByRole("dialog", { name: "Mi Carreta" })).toBeDefined();
+  expect(document.documentElement.classList.contains("sin-scroll")).toBe(true);
 
   fireEvent.keyDown(window, { key: "Escape" });
   expect(screen.queryByRole("dialog")).toBeNull();
+  expect(document.documentElement.classList.contains("sin-scroll")).toBe(false);
 
   act(() => abrirPanelDelCarrito());
   await esperar();

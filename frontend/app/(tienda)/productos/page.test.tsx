@@ -46,6 +46,7 @@ test("muestra el nombre, el precio y la miniatura de cada producto", async () =>
   expect(primera && within(primera).getByRole("presentation").getAttribute("src")).toBe(
     "/api/productos/7/imagenes/a?miniatura=true",
   );
+  expect(screen.getByText("2 productos disponibles de cocina y mesa.")).toBeDefined();
 });
 
 // Con la sesión del panel, la respuesta podría cambiar según quién mire.
@@ -117,6 +118,14 @@ test("si no encuentra nada lo dice y ofrece ver todo", async () => {
   render(await abrir({ buscar: "perro" }));
 
   expect(screen.getByText(/No encontramos productos/)).toBeDefined();
+  expect(screen.getByRole("link", { name: "Ver todos los productos" }).getAttribute("href")).toBe(
+    "/productos",
+  );
+
+  cleanup();
+  render(await abrir({ categoria: "jardin" }));
+
+  expect(screen.getByText(/no hay productos disponibles en esta categoría/)).toBeDefined();
   expect(screen.getByRole("link", { name: "Ver todos los productos" }).getAttribute("href")).toBe(
     "/productos",
   );

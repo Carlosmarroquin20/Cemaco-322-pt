@@ -36,7 +36,9 @@ export default async function Page({ searchParams }: PageProps<"/productos">) {
             ? `${total} ${total === 1 ? "producto" : "productos"}${elegida ? ` en ${elegida.nombre}` : ""}`
             : elegida
               ? `${total} ${total === 1 ? "producto disponible" : "productos disponibles"} en ${elegida.nombre}`
-              : "Artículos de cocina y mesa disponibles en esta tienda."}
+              : total > 0
+                ? `${total} ${total === 1 ? "producto disponible" : "productos disponibles"} de cocina y mesa.`
+                : "Artículos de cocina y mesa disponibles en esta tienda."}
         </p>
       </header>
 
@@ -49,8 +51,8 @@ export default async function Page({ searchParams }: PageProps<"/productos">) {
               ? `No encontramos productos${elegida ? " en esta categoría" : ""}. Prueba con otra palabra.`
               : `Por ahora no hay productos disponibles${elegida ? " en esta categoría" : ""}. Vuelve pronto.`}
           </p>
-          <Link href={texto ? "/productos" : "/"} className={estilos.volverInicio}>
-            {texto ? "Ver todos los productos" : "Volver al inicio"}
+          <Link href={texto || elegida ? "/productos" : "/"} className={estilos.volverInicio}>
+            {texto || elegida ? "Ver todos los productos" : "Volver al inicio"}
           </Link>
         </section>
       ) : (

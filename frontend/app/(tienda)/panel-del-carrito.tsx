@@ -57,12 +57,16 @@ export function PanelDelCarrito() {
   useEffect(() => {
     if (!abierto) return;
     botonCerrar.current?.focus();
+    document.documentElement.classList.add("sin-scroll");
 
     const cerrarConEscape = (evento: KeyboardEvent) => {
       if (evento.key === "Escape") setAbierto(false);
     };
     window.addEventListener("keydown", cerrarConEscape);
-    return () => window.removeEventListener("keydown", cerrarConEscape);
+    return () => {
+      document.documentElement.classList.remove("sin-scroll");
+      window.removeEventListener("keydown", cerrarConEscape);
+    };
   }, [abierto]);
 
   if (!abierto) return null;

@@ -1,9 +1,14 @@
+:global(html.sin-scroll) {
+  overflow: hidden;
+}
+
 .capa {
   position: fixed;
   inset: 0;
   z-index: 60;
   display: flex;
   justify-content: flex-end;
+  overscroll-behavior: contain;
 }
 
 .fondo {
@@ -94,6 +99,7 @@
   flex: 1;
   padding: 8px 20px 20px;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .aviso {
