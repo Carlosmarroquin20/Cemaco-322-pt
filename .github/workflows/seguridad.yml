@@ -73,6 +73,8 @@ jobs:
           PANEL_CORREO="$ADMIN_CORREO" PANEL_CONTRASENA="$ADMIN_CONTRASENA" node ejemplos/cargar.mjs
           curl --fail --silent --show-error http://127.0.0.1:3000/api/productos | jq --exit-status '.total == 10'
           curl --fail --silent --show-error http://127.0.0.1:3000/productos | grep --only-matching 'Vajilla blanca'
+          # Un loading.tsx haría que un producto inexistente respondiera 200.
+          curl --silent --show-error --head http://127.0.0.1:3000/productos/00000000-0000-0000-0000-000000000000 | grep '404 Not Found'
       - name: Buscar vulnerabilidades en las imágenes
         # Trivy recibe cada imagen como archivo: así no necesita controlar Docker.
         run: |
