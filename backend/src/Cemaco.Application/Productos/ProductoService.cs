@@ -27,6 +27,44 @@ public sealed class ProductoService(IProductoRepository productos, ICategoriaRep
         return new([.. pagina.Elementos.Select(ProductoDeTienda.De)], pagina.Numero, pagina.Total);
     }
 
+    /// <summary>Busca en todo el catálogo publicado aplicando rango de precio y orden antes de recortar.</summary>
+    public async Task<IReadOnlyList<ProductoDeTienda>> BuscarParaAsistenteAsync(
+        string busqueda,
+        decimal? precioMinimo,
+        decimal? precioMaximo,
+        string? ordenarPor,
+        int maximo,
+        CancellationToken cancelacion)
+    {
+        var visibles = await productos.ListarTodosLosVisiblesAsync(categoriaId: null, cancelacion);
+        IEnumerable<Producto> encontrados = visibles;
+        if (!string.IsNullOrWhiteSpace(busqueda))
+        {
+            var nombres = (await categorias.ListarAsync(cancelacion))
+                .ToDictionary(categoria => categoria.Id, categoria => categoria.Nombre);
+            encontrados = Buscador.Buscar(busqueda, visibles, nombres);
+        }
+
+        if (precioMinimo is { } minimo)
+        {
+            encontrados = encontrados.Where(producto => producto.Precio >= minimo);
+        }
+
+        if (precioMaximo is { } limite)
+        {
+            encontrados = encontrados.Where(producto => producto.Precio <= limite);
+        }
+
+        encontrados = ordenarPor switch
+        {
+            "precio_asc" => encontrados.OrderBy(producto => producto.Precio).ThenBy(producto => producto.Id),
+            "precio_desc" => encontrados.OrderByDescending(producto => producto.Precio).ThenBy(producto => producto.Id),
+            _ => encontrados,
+        };
+
+        return [.. encontrados.Take(maximo).Select(ProductoDeTienda.De)];
+    }
+
     /// <returns>Nada si no existe o no está publicado: la tienda no distingue un caso del otro.</returns>
     public async Task<DetalleDeTienda?> BuscarProductoDeTiendaAsync(Guid id, CancellationToken cancelacion)
     {

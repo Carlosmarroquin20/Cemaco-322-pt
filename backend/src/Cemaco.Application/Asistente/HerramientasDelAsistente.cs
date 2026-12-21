@@ -31,12 +31,14 @@ internal sealed class HerramientasDelAsistente(ProductoService productos, Carrit
 
     public static IReadOnlyList<Herramienta> Lista { get; } =
     [
-        new(BuscarProductos, "Busca productos a la venta. Devuelve hasta 8, con su id, nombre y precio.", Esquema("""
+        new(BuscarProductos, "Busca productos a la venta en todo el catálogo publicado. Devuelve hasta 8, con su id, nombre y precio en quetzales.", Esquema("""
             {
               "type": "object",
               "properties": {
-                "texto": { "type": "string", "description": "Qué busca el cliente, en pocas palabras." },
-                "precioMaximo": { "type": "number", "description": "Precio máximo en quetzales, si dio un presupuesto." }
+                "texto": { "type": "string", "description": "Qué busca el cliente, en pocas palabras. Puede ser vacío para listar por precio." },
+                "precioMinimo": { "type": "number", "description": "Precio mínimo en quetzales, opcional." },
+                "precioMaximo": { "type": "number", "description": "Precio máximo en quetzales, si dio un presupuesto." },
+                "ordenarPor": { "type": "string", "enum": ["relevancia", "precio_asc", "precio_desc"], "description": "Orden opcional: precio_asc para los más baratos, precio_desc para los más caros." }
               },
               "required": ["texto"]
             }
@@ -124,10 +126,29 @@ internal sealed class HerramientasDelAsistente(ProductoService productos, Carrit
             return Error($"La búsqueda acepta hasta {Buscador.TextoMaximo} caracteres.");
         }
 
-        var pagina = await productos.ListarProductosDeTiendaAsync(1, busqueda.Texto, null, cancelacion);
-        return pagina.Elementos
-            .Where(producto => busqueda.PrecioMaximo is not { } maximo || producto.Precio <= maximo)
-            .Take(ResultadosDeBusqueda)
+        if (busqueda.PrecioMinimo is < 0 || busqueda.PrecioMaximo is < 0)
+        {
+            return Error("El precio no puede ser negativo.");
+        }
+
+        if (busqueda.PrecioMinimo is { } min && busqueda.PrecioMaximo is { } max && min > max)
+        {
+            return Error("El precio mínimo no puede ser mayor que el máximo.");
+        }
+
+        if (busqueda.OrdenarPor is not (null or "relevancia" or "precio_asc" or "precio_desc"))
+        {
+            return Error("El orden solo puede ser relevancia, precio_asc o precio_desc.");
+        }
+
+        var encontrados = await productos.BuscarParaAsistenteAsync(
+            busqueda.Texto,
+            busqueda.PrecioMinimo,
+            busqueda.PrecioMaximo,
+            busqueda.OrdenarPor,
+            ResultadosDeBusqueda,
+            cancelacion);
+        return encontrados
             .Select(producto => new { producto.Id, producto.Nombre, producto.Precio })
             .ToList();
     }
@@ -205,7 +226,11 @@ internal sealed class HerramientasDelAsistente(ProductoService productos, Carrit
 
     private static JsonElement Esquema(string json) => JsonDocument.Parse(json).RootElement.Clone();
 
-    private sealed record Busqueda(string Texto, decimal? PrecioMaximo = null);
+    private sealed record Busqueda(
+        string Texto,
+        decimal? PrecioMinimo = null,
+        decimal? PrecioMaximo = null,
+        string? OrdenarPor = null);
 
     private sealed record Consulta(Guid Id);
 

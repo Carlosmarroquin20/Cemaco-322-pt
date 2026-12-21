@@ -89,6 +89,27 @@ public class AsistenteTests(ApiConBase api)
     }
 
     [Fact]
+    public async Task Filtra_por_rango_de_precio_y_ordena_de_menor_a_mayor()
+    {
+        var nombre = $"Freidora {Guid.NewGuid():N}"[..30];
+        var barata = await api.CrearProductoAsync(nombre: $"{nombre} A", precio: 250m);
+        var media = await api.CrearProductoAsync(nombre: $"{nombre} B", precio: 420m);
+        var cara = await api.CrearProductoAsync(nombre: $"{nombre} C", precio: 890m);
+        var modelo = new ModeloFalso(
+            Llamada("buscar_productos", new { texto = nombre, precioMinimo = 200, precioMaximo = 500, ordenarPor = "precio_asc" }),
+            Llamada("buscar_productos", new { texto = nombre, ordenarPor = "precio_desc" }),
+            Texto("Aquí tienes las opciones."));
+        using var conModelo = ConModelo(modelo);
+
+        await ConsultarAsync(conModelo, Consulta("Quiero ver freidoras por precio"));
+
+        var ascendente = modelo.Resultados[0][0].Resultado.EnumerateArray().Select(p => p.GetProperty("id").GetGuid());
+        var descendente = modelo.Resultados[1][0].Resultado.EnumerateArray().Select(p => p.GetProperty("id").GetGuid());
+        Assert.Equal([barata.Id, media.Id], ascendente);
+        Assert.Equal([cara.Id, media.Id, barata.Id], descendente);
+    }
+
+    [Fact]
     public async Task Abre_solo_un_producto_publicado_cuando_el_modelo_lo_pide()
     {
         var visible = await api.CrearProductoAsync();
@@ -119,6 +140,9 @@ public class AsistenteTests(ApiConBase api)
     [InlineData("ver_producto", """{ "id": "00000000-0000-0000-0000-000000000001", "precio": 1 }""")]
     [InlineData("abrir_producto", """{ "id": "no-es-un-id" }""")]
     [InlineData("buscar_productos", """{ "precioMaximo": 10 }""")]
+    [InlineData("buscar_productos", """{ "texto": "olla", "precioMaximo": -5 }""")]
+    [InlineData("buscar_productos", """{ "texto": "olla", "precioMinimo": 500, "precioMaximo": 100 }""")]
+    [InlineData("buscar_productos", """{ "texto": "olla", "ordenarPor": "azar" }""")]
     [InlineData("cambiar_precio", """{ "id": "00000000-0000-0000-0000-000000000001", "precio": 1 }""")]
     public async Task Rechaza_argumentos_invalidos_de_las_herramientas(string herramienta, string argumentos)
     {
@@ -164,7 +188,7 @@ public class AsistenteTests(ApiConBase api)
     [Fact]
     public async Task Conoce_el_producto_publicado_que_el_cliente_esta_viendo()
     {
-        var visible = await api.CrearProductoAsync(nombre: "Olla \"especial\" de prueba");
+        var visible = await api.CrearProductoAsync(nombre: "Olla \"especial\" de prueba", precio: 345.50m);
         var sinPublicar = await api.CrearProductoAsync(nombre: "Producto que no se vende", inventario: 5);
         var modelo = new ModeloFalso(Texto("Hola."));
         using var conModelo = ConModelo(modelo);
@@ -174,6 +198,7 @@ public class AsistenteTests(ApiConBase api)
         await ConsultarAsync(conModelo, Consulta("¿Sirve para inducción?") with { ProductoId = sinPublicar.Id });
 
         Assert.Contains(JsonSerializer.Serialize(visible.Nombre), conVisible);
+        Assert.Contains("\"precio\":345.5", conVisible);
         Assert.DoesNotContain(sinPublicar.Nombre, modelo.Instrucciones);
     }
 

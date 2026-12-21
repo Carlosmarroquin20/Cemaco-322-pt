@@ -23,7 +23,9 @@ llave de API. Los puntos 22 a 27 de `docs/alcance.md` lo describen.
 
   No existe ninguna que escriba. Sus argumentos se revisan como cualquier entrada de afuera: formato exacto, ids
   válidos, de 1 a 10 unidades y hasta 6 productos.
-- **Los precios salen de la base.** El modelo no escribe precios ni totales. Las tarjetas vienen de
+- **La búsqueda filtra y ordena por precio en el backend.** Recorre todo lo publicado antes de quedarse con 8, así
+  que "el más barato" es de verdad el más barato.
+- **Los precios salen de la base.** El modelo los usa para comparar, pero no los escribe. Las tarjetas vienen de
   `CarritoService`, con el precio actual. El cliente agrega cada producto con un botón, que usa el carrito de la
   fase 8.
 - **Los saludos y agradecimientos se responden sin llamar al modelo.** Una lista fija de frases cortas ahorra dinero

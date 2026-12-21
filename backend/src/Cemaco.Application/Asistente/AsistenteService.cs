@@ -78,7 +78,8 @@ public sealed class AsistenteService(
         }
 
         // En JSON, para que un nombre con comillas o saltos de línea no se confunda con las instrucciones.
-        var visto = JsonSerializer.Serialize(new { producto.Id, producto.Nombre }, JsonSerializerOptions.Web);
+        var visto = JsonSerializer.Serialize(
+            new { producto.Id, producto.Nombre, producto.Precio }, JsonSerializerOptions.Web);
         return $"{Instrucciones.Base}\nEl cliente está viendo este producto: {visto}";
     }
 
