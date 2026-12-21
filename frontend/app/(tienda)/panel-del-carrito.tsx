@@ -3,31 +3,12 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { formatearPrecio } from "../precio";
-import {
-  cambiarCantidad,
-  interpretarCarrito,
-  quitarDelCarrito,
-  useCarritoGuardado,
-} from "./carrito";
+import { cambiarCantidad, interpretarCarrito, quitarDelCarrito } from "./carrito";
+import { useCarritoRevisado } from "./carrito-revisado";
 import estilos from "./panel-del-carrito.module.css";
 import { SelectorDeCantidad } from "./selector-de-cantidad";
 
 const EVENTO_ABRIR = "carrito-abrir";
-
-type LineaRevisada = {
-  productoId: string;
-  nombre: string;
-  precio: number;
-  imagen: string;
-  cantidad: number;
-  subtotal: number;
-};
-
-type CarritoRevisado = {
-  lineas: LineaRevisada[];
-  noDisponibles: string[];
-  total: number;
-};
 
 /** Abre la barra lateral «Mi Carreta» desde cualquier botón que agregue un producto. */
 export function abrirPanelDelCarrito() {
@@ -62,20 +43,13 @@ function IconoBasurero() {
 }
 
 export function PanelDelCarrito() {
-  const guardado = useCarritoGuardado();
   const [abierto, setAbierto] = useState(false);
-  const [revisado, setRevisado] = useState<CarritoRevisado>();
-  const [fallo, setFallo] = useState(false);
-  const [intento, setIntento] = useState(0);
-  const [quitados, setQuitados] = useState(0);
+  // Solo consulta la API cuando el panel está abierto.
+  const { guardado, revisado, fallo, quitados, revisarDeNuevo } = useCarritoRevisado(abierto);
   const botonCerrar = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const abrir = () => {
-      setFallo(false);
-      setQuitados(0);
-      setAbierto(true);
-    };
+    const abrir = () => setAbierto(true);
     window.addEventListener(EVENTO_ABRIR, abrir);
     return () => window.removeEventListener(EVENTO_ABRIR, abrir);
   }, []);
@@ -90,35 +64,6 @@ export function PanelDelCarrito() {
     window.addEventListener("keydown", cerrarConEscape);
     return () => window.removeEventListener("keydown", cerrarConEscape);
   }, [abierto]);
-
-  // Solo consulta la API cuando el panel está abierto y hay productos guardados.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: intento solo sirve para reintentar.
-  useEffect(() => {
-    if (!abierto) return;
-    const lineas = interpretarCarrito(guardado);
-    if (lineas.length === 0) return;
-
-    const consulta = new AbortController();
-    fetch("/api/carrito", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ lineas }),
-      signal: consulta.signal,
-    })
-      .then((respuesta) => (respuesta.ok ? respuesta.json() : Promise.reject()))
-      .then((carrito: CarritoRevisado) => {
-        setFallo(false);
-        setRevisado(carrito);
-        if (carrito.noDisponibles.length > 0) {
-          setQuitados((antes) => antes + carrito.noDisponibles.length);
-          quitarDelCarrito(...carrito.noDisponibles);
-        }
-      })
-      .catch(() => {
-        if (!consulta.signal.aborted) setFallo(true);
-      });
-    return () => consulta.abort();
-  }, [abierto, guardado, intento]);
 
   if (!abierto) return null;
 
@@ -176,11 +121,7 @@ export function PanelDelCarrito() {
           ) : fallo ? (
             <div role="alert" className={estilos.estado}>
               <p>No pudimos cargar los precios del carrito.</p>
-              <button
-                type="button"
-                className={estilos.reintentar}
-                onClick={() => setIntento((antes) => antes + 1)}
-              >
+              <button type="button" className={estilos.reintentar} onClick={revisarDeNuevo}>
                 Intentar de nuevo
               </button>
             </div>

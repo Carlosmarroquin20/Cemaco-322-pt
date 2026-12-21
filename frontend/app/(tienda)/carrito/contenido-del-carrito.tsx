@@ -1,14 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { formatearPrecio } from "../../precio";
-import {
-  cambiarCantidad,
-  interpretarCarrito,
-  quitarDelCarrito,
-  useCarritoGuardado,
-} from "../carrito";
+import { cambiarCantidad, interpretarCarrito, quitarDelCarrito } from "../carrito";
+import { useCarritoRevisado } from "../carrito-revisado";
 import { SITIO_CEMACO } from "../enlaces-de-cemaco";
 import {
   IconoAutoservicio,
@@ -18,17 +13,6 @@ import {
 } from "../ilustraciones-inicio";
 import { SelectorDeCantidad } from "../selector-de-cantidad";
 import estilos from "./page.module.css";
-
-type LineaRevisada = {
-  productoId: string;
-  nombre: string;
-  precio: number;
-  imagen: string;
-  cantidad: number;
-  subtotal: number;
-};
-
-type CarritoRevisado = { lineas: LineaRevisada[]; noDisponibles: string[]; total: number };
 
 const SERVICIOS_CARRITO = [
   {
@@ -66,41 +50,9 @@ function IconoBasurero() {
 }
 
 export function ContenidoDelCarrito() {
-  const guardado = useCarritoGuardado();
-  const [revisado, setRevisado] = useState<CarritoRevisado>();
-  const [fallo, setFallo] = useState(false);
-  const [intento, setIntento] = useState(0);
-  const [quitados, setQuitados] = useState(0);
+  const { guardado, revisado, fallo, quitados, revisarDeNuevo } = useCarritoRevisado();
   const lineas = interpretarCarrito(guardado);
   const cantidades = new Map(lineas.map((linea) => [linea.productoId, linea.cantidad]));
-
-  // Cada cambio vuelve a pedir los precios: así siempre son los de ahora y no los de cuando se agregó.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: intento solo sirve para reintentar.
-  useEffect(() => {
-    const lineas = interpretarCarrito(guardado);
-    if (lineas.length === 0) return;
-
-    const consulta = new AbortController();
-    fetch("/api/carrito", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ lineas }),
-      signal: consulta.signal,
-    })
-      .then((respuesta) => (respuesta.ok ? respuesta.json() : Promise.reject()))
-      .then((carrito: CarritoRevisado) => {
-        setFallo(false);
-        setRevisado(carrito);
-        if (carrito.noDisponibles.length > 0) {
-          setQuitados((antes) => antes + carrito.noDisponibles.length);
-          quitarDelCarrito(...carrito.noDisponibles);
-        }
-      })
-      .catch(() => {
-        if (!consulta.signal.aborted) setFallo(true);
-      });
-    return () => consulta.abort();
-  }, [guardado, intento]);
 
   // En el servidor no se sabe qué hay guardado: sin esto, se vería un instante "vacío".
   if (guardado === undefined) return null;
@@ -134,11 +86,7 @@ export function ContenidoDelCarrito() {
     return (
       <div role="alert" className={estilos.vacio}>
         <p className={estilos.textoVacio}>No pudimos cargar los precios del carrito.</p>
-        <button
-          type="button"
-          className={estilos.botonReintentar}
-          onClick={() => setIntento((antes) => antes + 1)}
-        >
+        <button type="button" className={estilos.botonReintentar} onClick={revisarDeNuevo}>
           Intentar de nuevo
         </button>
       </div>
