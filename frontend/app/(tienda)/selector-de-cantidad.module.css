@@ -1,0 +1,18 @@
+.marco {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.marco .select {
+  padding-right: 28px;
+  appearance: none;
+  cursor: pointer;
+}
+
+.flecha {
+  position: absolute;
+  right: 9px;
+  color: #595959;
+  pointer-events: none;
+}

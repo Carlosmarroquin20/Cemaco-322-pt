@@ -56,6 +56,25 @@
   min-height: 44px;
 }
 
+.marcoSelect {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.select {
+  padding-right: 38px;
+  appearance: none;
+  cursor: pointer;
+}
+
+.flechaSelect {
+  position: absolute;
+  right: 12px;
+  color: var(--texto-suave);
+  pointer-events: none;
+}
+
 .areaTexto {
   min-height: 120px;
   resize: vertical;

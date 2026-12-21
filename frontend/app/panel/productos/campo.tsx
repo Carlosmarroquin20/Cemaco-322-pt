@@ -55,14 +55,32 @@ export function Campo({
         {etiqueta}
       </label>
       {opciones && (
-        <select {...atributos} className={estilos.control}>
-          <option value="">Elige una</option>
-          {Object.entries(opciones).map(([clave, texto]) => (
-            <option key={clave} value={clave}>
-              {texto}
-            </option>
-          ))}
-        </select>
+        <div className={estilos.marcoSelect}>
+          <select {...atributos} className={`${estilos.control} ${estilos.select}`}>
+            <option value="">Elige una</option>
+            {Object.entries(opciones).map(([clave, texto]) => (
+              <option key={clave} value={clave}>
+                {texto}
+              </option>
+            ))}
+          </select>
+          <svg
+            viewBox="0 0 16 16"
+            width="16"
+            height="16"
+            fill="none"
+            aria-hidden="true"
+            className={estilos.flechaSelect}
+          >
+            <path
+              d="m4 6 4 4 4-4"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </div>
       )}
       {!opciones && tipo === "texto" && (
         <input {...atributos} placeholder={ejemplo} className={estilos.control} />
