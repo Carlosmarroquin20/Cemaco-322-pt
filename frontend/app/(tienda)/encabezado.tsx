@@ -1,14 +1,12 @@
 import Link from "next/link";
+import { AccesoALaCuenta } from "./acceso-a-la-cuenta";
 import { Buscador } from "./buscador";
 import { ContadorDelCarrito } from "./contador-del-carrito";
 import estilos from "./encabezado.module.css";
 import { EnlacesDeCemaco, SITIO_CEMACO } from "./enlaces-de-cemaco";
-import { IconoUsuario } from "./iconos";
 import { MenuDesplegable } from "./menu-desplegable";
 import menu from "./menu-desplegable.module.css";
 import { DEPARTAMENTOS, SERVICIOS } from "./menus-de-cemaco";
-
-const pendiente = "Disponible próximamente";
 
 const ENLACES_DE_CEMACO = [
   { texto: "Lo más nuevo", destino: "/novedades", clase: estilos.pildoraNovedades },
@@ -45,10 +43,7 @@ export function Encabezado() {
         <Buscador />
 
         <div className={estilos.acciones}>
-          <button type="button" title={pendiente} disabled className={estilos.accion}>
-            <IconoUsuario className={estilos.iconoAccion} />
-            <span>Iniciar sesión</span>
-          </button>
+          <AccesoALaCuenta />
           <ContadorDelCarrito />
         </div>
       </div>

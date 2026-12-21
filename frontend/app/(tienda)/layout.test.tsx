@@ -54,11 +54,10 @@ test.each([
   );
 });
 
-// Activarlos sin que hagan nada engañaría a quien los use.
-test("lo que todavía no existe se ve, pero no se puede usar", () => {
-  const boton = screen.getByRole("button", { name: "Iniciar sesión" });
-  expect(boton).toHaveProperty("disabled", true);
-  expect(boton.title).toBe("Disponible próximamente");
+test("sin sesión, el header lleva a iniciarla", () => {
+  expect(screen.getByRole("link", { name: "Iniciar sesión" }).getAttribute("href")).toBe(
+    "/cuenta/entrar",
+  );
 });
 
 test("el carrito del header lleva a su página y cuenta lo que hay", () => {
