@@ -1,10 +1,13 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, expect, test } from "vitest";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, expect, test, vi } from "vitest";
 import { CarruselPortada } from "./carrusel-portada";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
-test("muestra 4 banners con cambio solo manual y enlaces correctos", () => {
+test("muestra 4 banners con controles manuales y enlaces correctos", () => {
   render(<CarruselPortada />);
 
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Todo para tu cocina y mesa");
@@ -31,6 +34,38 @@ test("muestra 4 banners con cambio solo manual y enlaces correctos", () => {
   );
 
   fireEvent.click(screen.getByRole("button", { name: "Diapositiva anterior" }));
+  expect(
+    screen.getByRole("button", { name: "Diapositiva 3 de 4" }).getAttribute("aria-current"),
+  ).toBe("true");
+});
+
+test("avanza solo cada 4 segundos y permite pausar o detener al pasar el puntero", () => {
+  vi.useFakeTimers();
+  render(<CarruselPortada />);
+
+  act(() => vi.advanceTimersByTime(4000));
+  expect(
+    screen.getByRole("button", { name: "Diapositiva 2 de 4" }).getAttribute("aria-current"),
+  ).toBe("true");
+
+  // Pausar detiene el avance automático.
+  fireEvent.click(screen.getByRole("button", { name: "Pausar carrusel" }));
+  act(() => vi.advanceTimersByTime(8000));
+  expect(
+    screen.getByRole("button", { name: "Diapositiva 2 de 4" }).getAttribute("aria-current"),
+  ).toBe("true");
+
+  // Al reanudar vuelve a avanzar cada 4 s (y se detiene al pasar el puntero).
+  fireEvent.click(screen.getByRole("button", { name: "Reanudar carrusel" }));
+  const seccion = screen.getByRole("region", { name: "Banners principales de inicio" });
+  fireEvent.mouseEnter(seccion);
+  act(() => vi.advanceTimersByTime(4000));
+  expect(
+    screen.getByRole("button", { name: "Diapositiva 2 de 4" }).getAttribute("aria-current"),
+  ).toBe("true");
+
+  fireEvent.mouseLeave(seccion);
+  act(() => vi.advanceTimersByTime(4000));
   expect(
     screen.getByRole("button", { name: "Diapositiva 3 de 4" }).getAttribute("aria-current"),
   ).toBe("true");

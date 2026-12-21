@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import estilos from "./carrusel-portada.module.css";
 import { IconoChevron } from "./ilustraciones-inicio";
+
+const INTERVALO_MS = 4000;
 
 type Diapositiva = {
   id: string;
@@ -69,9 +71,24 @@ const DIAPOSITIVAS: [Diapositiva, ...Diapositiva[]] = [
   },
 ];
 
-/** Carrusel manual de 4 banners con diseño adaptado a escritorio y celular (sin cambio automático). */
+function IconoPausa({ pausado }: { pausado: boolean }) {
+  return pausado ? (
+    <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true">
+      <path d="M4.5 3.2 12.5 8l-8 4.8V3.2Z" />
+    </svg>
+  ) : (
+    <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true">
+      <rect x="3.5" y="3" width="3.2" height="10" rx="0.8" />
+      <rect x="9.3" y="3" width="3.2" height="10" rx="0.8" />
+    </svg>
+  );
+}
+
+/** Carrusel de 4 banners con avance automático cada 4 segundos, pausa accesible y vista adaptada a celular. */
 export function CarruselPortada() {
   const [indice, setIndice] = useState(0);
+  const [pausado, setPausado] = useState(false);
+  const [interactuando, setInteractuando] = useState(false);
   const actual = DIAPOSITIVAS[indice] ?? DIAPOSITIVAS[0];
 
   const irAnterior = () =>
@@ -79,8 +96,20 @@ export function CarruselPortada() {
   const irSiguiente = () =>
     setIndice((valor) => (valor === DIAPOSITIVAS.length - 1 ? 0 : valor + 1));
 
+  // Con setTimeout dependiente de indice, cada clic manual reinicia los 4 s completos.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: indice reinicia la espera tras cada cambio.
+  useEffect(() => {
+    if (pausado || interactuando) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+
+    const temporizador = setTimeout(() => {
+      setIndice((valor) => (valor === DIAPOSITIVAS.length - 1 ? 0 : valor + 1));
+    }, INTERVALO_MS);
+    return () => clearTimeout(temporizador);
+  }, [indice, pausado, interactuando]);
+
   const contenido = (
-    <>
+    <span key={actual.id} className={estilos.diapositiva}>
       {/* biome-ignore lint/performance/noImgElement: next/image inyecta estilos en línea que bloquea la CSP. */}
       <img
         src={actual.imagen}
@@ -106,7 +135,7 @@ export function CarruselPortada() {
           <span className={estilos.botonMovil}>{actual.textoBoton}</span>
         </span>
       </span>
-    </>
+    </span>
   );
 
   return (
@@ -114,6 +143,12 @@ export function CarruselPortada() {
       className={estilos.carrusel}
       aria-roledescription="carrusel"
       aria-label="Banners principales de inicio"
+      onMouseEnter={() => setInteractuando(true)}
+      onMouseLeave={() => setInteractuando(false)}
+      onFocus={() => setInteractuando(true)}
+      onBlur={(evento) => {
+        if (!evento.currentTarget.contains(evento.relatedTarget)) setInteractuando(false);
+      }}
     >
       <h1 className={estilos.soloLectores}>Todo para tu cocina y mesa</h1>
 
@@ -158,6 +193,15 @@ export function CarruselPortada() {
             className={i === indice ? estilos.puntoActivo : estilos.punto}
           />
         ))}
+        <button
+          type="button"
+          onClick={() => setPausado((actualPausa) => !actualPausa)}
+          aria-label={pausado ? "Reanudar carrusel" : "Pausar carrusel"}
+          title={pausado ? "Reanudar carrusel" : "Pausar carrusel"}
+          className={estilos.botonPausa}
+        >
+          <IconoPausa pausado={pausado} />
+        </button>
       </div>
     </section>
   );

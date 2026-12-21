@@ -27,6 +27,20 @@
   text-decoration: none;
 }
 
+.diapositiva {
+  display: block;
+  animation: aparecerDiapositiva 0.35s ease;
+}
+
+@keyframes aparecerDiapositiva {
+  from {
+    opacity: 0.72;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 /* En celular se usa la tarjeta vertical (foto grande + texto legible) en lugar del banner panorámico. */
 .imagenEscritorio {
   display: none;
@@ -117,8 +131,28 @@
 .indicadores {
   display: flex;
   gap: 8px;
+  align-items: center;
   justify-content: center;
   margin-top: 10px;
+}
+
+.botonPausa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-left: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--azul-oscuro);
+  background: #e7ebff;
+}
+
+.botonPausa:hover {
+  color: var(--fondo);
+  background: var(--azul);
 }
 
 .punto,
@@ -194,8 +228,19 @@
   }
 
   .punto,
-  .puntoActivo {
+  .puntoActivo,
+  .botonPausa {
     pointer-events: auto;
+  }
+
+  .botonPausa {
+    color: var(--fondo);
+    background: rgb(3 4 78 / 55%);
+  }
+
+  .botonPausa:hover {
+    color: var(--azul-oscuro);
+    background: var(--fondo);
   }
 
   .punto {
@@ -204,5 +249,11 @@
 
   .punto:hover {
     background: var(--fondo);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .diapositiva {
+    animation: none;
   }
 }
