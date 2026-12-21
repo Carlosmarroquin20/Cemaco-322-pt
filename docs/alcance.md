@@ -109,7 +109,7 @@ justifica.
 24. No puede cambiar precios, crear descuentos, modificar inventario, pagar ni ver el panel.
 25. Precios, totales y disponibilidad salen del backend, nunca del texto del modelo.
 26. Si no tiene un dato, lo dice. En fallas con gas o electricidad, remite a servicio técnico.
-27. Límite de mensajes por usuario y tope de gasto diario. Sin llave de API, la tienda funciona y el
+27. Límite de mensajes por usuario (20 por minuto y 200 por hora) y tope de gasto diario (US$1). Sin llave de API, la tienda funciona y el
     asistente aparece como no disponible.
 
 ## 4. Pantallas

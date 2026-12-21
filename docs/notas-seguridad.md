@@ -62,6 +62,40 @@ Las razones están en el [ADR 0004](adr/0004-sesion-del-panel.md).
 - Si alguien del personal pide algo a la API de la tienda, la respuesta que renueva su cookie no se puede
   guardar en cachés compartidas.
 
+### Asistente
+- **Llave y llamadas**
+  - Solo el backend llama a Gemini.
+  - La llave va en el archivo de variables, no llega al navegador y no se escribe en los registros.
+- **Herramientas**
+  - El modelo solo tiene herramientas de lectura.
+  - Aunque alguien lo convenza, no tiene cómo cambiar un precio, el inventario o un pedido, ni cómo entrar al
+    panel.
+  - Sus argumentos se validan con formato exacto y límites, como cualquier entrada de afuera.
+- **Precios:** los precios y totales de las tarjetas salen de la base, no del texto del modelo.
+- **Inyección de instrucciones**
+  - Las instrucciones piden tratar como datos lo que devuelven las herramientas, incluidas las descripciones.
+  - El nombre del producto que se está viendo va en JSON.
+  - Se rechazan caracteres de control y de etiqueta Unicode, que no se ven pero el modelo lee.
+  - La defensa principal es otra: lo peor que logra un ataque es una respuesta rara, porque el modelo solo lee lo
+    que ya es público.
+- **Respuesta:** se muestra como texto plano. React no interpreta HTML ni Markdown. Los enlaces de las
+  tarjetas y la página que abre el asistente se arman con el id de un producto publicado, nunca con una dirección
+  escrita por el modelo.
+- **ReDoS**
+  - El texto del chat no pasa por expresiones regulares.
+  - El largo se revisa antes que nada: cuerpo de hasta 64 KB, 12 mensajes y 500 caracteres por mensaje del
+    cliente.
+  - La única expresión regular nueva lee la ruta del producto en el frontend. Es fija y no tiene repeticiones
+    anidadas.
+- **Gasto**
+  - Cada visitante puede enviar 20 mensajes por minuto y 200 por hora. Si se pasa, recibe 429.
+  - Cada mensaje permite hasta 4 llamadas al modelo, 5 herramientas por turno y 2048 tokens de salida.
+  - El tope es de US$1 al día. Al llegar, la API responde 503 y la tienda sigue.
+- **Dirección del visitante:** no se puede falsificar. El frontend reemplaza `X-Forwarded-For` por la dirección
+  de la conexión, y una prueba lo comprueba.
+- **Datos:** no se guardan conversaciones ni se registran mensajes. La base solo guarda cuánto se gastó cada día.
+- **Fallas:** si el proveedor falla, la API responde 503 sin detalles. El registro anota solo el tipo de error.
+
 ### Imágenes
 Los pasos y sus razones están en el [ADR 0005](adr/0005-imagenes-de-productos.md).
 
@@ -124,7 +158,7 @@ Los pasos y sus razones están en el [ADR 0005](adr/0005-imagenes-de-productos.m
 | El usuario de migraciones es administrador de PostgreSQL | La imagen oficial lo crea así. Solo lo usa el contenedor de migraciones, que termina antes de que arranque la API. En producción conviene un usuario dueño únicamente de esta base. |
 | La imagen oficial de PostgreSQL tiene vulnerabilidades conocidas en `gosu` y `busybox` | No es nuestra y la CI no la revisa. `gosu` no se ejecuta, porque el contenedor ya arranca sin root, y la base no tiene salida a internet. Se corrige al actualizar la imagen. |
 | El usuario de la API puede modificar la tabla que registra las migraciones | Recibe permisos sobre todas las tablas. Podría confundir una migración futura, pero no cambiar tablas. |
-| El cliente puede falsificar `X-Forwarded-For` | Ver [ADR 0003](adr/0003-mismo-dominio-y-cookies.md). Por eso el bloqueo es por cuenta y no por IP. |
+| Detrás de otro proxy se perdería la dirección del visitante | Hoy el frontend reemplaza `X-Forwarded-For` por la dirección de la conexión ([ADR 0011](adr/0011-asistente.md)). Si en el despliegue hay un proxy delante, todas las visitas tendrían su dirección y compartirían el límite del asistente. Habrá que confiar en la cabecera de ese proxy. El bloqueo del login sigue siendo por cuenta. |
 | Quien conozca el correo de un usuario puede mantener bloqueada su cuenta | Es el costo de bloquear por cuenta. No afecta a las sesiones ya abiertas y el bloqueo dura cinco minutos. |
 | Un ataque masivo al login puede demorar la entrada al panel | Los intentos se atienden de uno en uno. A cambio, la tienda sigue funcionando. En producción conviene un límite de peticiones antes de llegar a la API. |
 | Las llaves que firman las cookies están sin cifrar en la base | Quien lea la base podría fabricar una sesión. En producción se cifran con un certificado o con el gestor de llaves de la plataforma. |
@@ -132,7 +166,12 @@ Los pasos y sus razones están en el [ADR 0005](adr/0005-imagenes-de-productos.m
 | Puede quedar un archivo sin producto | Solo si la API se apaga, o se corta la petición, justo entre el cambio del archivo y el de la base. Ocupa espacio, pero nadie puede verlo. |
 | Las búsquedas recientes y el carrito quedan en el navegador | En una computadora compartida, la siguiente persona los puede ver. Las búsquedas se borran con un botón y el carrito, quitando cada producto. |
 | El carrito acepta más unidades de las que hay | La tienda no revela el inventario exacto. Se comprobará al pagar, en la fase 10. |
-| No hay límite de peticiones por visitante | Alguien podría recargar la tienda o buscar miles de veces para volverla lenta. Cada búsqueda lee todo el catálogo. En producción lo frena la plataforma, antes de llegar a la aplicación. |
+| Solo el asistente tiene límite por visitante | En el resto de la tienda, alguien podría recargar la tienda o buscar miles de veces para volverla lenta. Cada búsqueda lee todo el catálogo. En producción lo frena la plataforma, antes de llegar a la aplicación. |
+| El asistente puede responder algo equivocado o fuera de lugar | Alguien puede lograrlo con instrucciones ingeniosas. Además, el modelo podría escribir un precio aunque se le pide que no lo haga. No puede actuar: las tarjetas y el carrito llevan el precio real, y el chat lo advierte. |
+| Los mensajes del chat se envían a Google | Con una llave gratuita, Google puede usarlos para mejorar sus productos. El chat pide no escribir datos personales. Con una llave de pago no se usan para eso. |
+| El tope diario se puede pasar por centavos | Se revisa antes de cada respuesta. Varias preguntas al mismo tiempo pueden pasarlo un poco. |
+| Los límites por visitante viven en la memoria de la API | Se reinician al reiniciarla y no se comparten si hubiera varias copias. El tope diario sí está en la base. |
+| La API sale a internet para llamar a Gemini | Está en la red `web`, que tiene salida. La base sigue en una red sin salida. |
 | No queda registro de quién cambió o eliminó algo | Se hará con el historial de cambios, en la fase 11. |
 | Los bloqueos no generan ningún aviso | Se ven en la base, pero nadie se entera de un ataque en curso. En producción conviene una alerta. |
 | Las claves llegan a los contenedores como variables de entorno | Quien controle Docker puede leerlas. En producción se usará el gestor de secretos de la plataforma. |

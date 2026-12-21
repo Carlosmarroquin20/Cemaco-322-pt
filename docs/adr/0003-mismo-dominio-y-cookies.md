@@ -38,4 +38,5 @@ La sesión irá en una cookie con tres protecciones:
   y en el despliegue habrá que revisar este punto.
 - Los navegadores aceptan cookies `Secure` en `http://localhost`, pero no en otra dirección sin HTTPS.
 - Next.js reenvía la cabecera `X-Forwarded-For` tal como la manda el cliente. La API no debe confiar
-  en ella para identificar a nadie.
+  en ella para identificar a nadie. Desde la fase 9, el frontend la reemplaza por la dirección real
+  ([ADR 0011](0011-asistente.md)).
