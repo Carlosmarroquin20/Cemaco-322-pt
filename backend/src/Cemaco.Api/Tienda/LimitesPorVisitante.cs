@@ -1,20 +1,17 @@
 using System.Globalization;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Cemaco.Api.Tienda;
 
-/// <summary>
-/// Cada mensaje al asistente cuesta dinero. Este límite reparte el tope diario entre visitantes: sin él, una sola
-/// persona podría gastarlo y dejar a los demás sin asistente.
-/// </summary>
-internal static class LimiteDelAsistente
+/// <summary>Frenan a quien repite una petición costosa, sin afectar a los demás.</summary>
+internal static class LimitesPorVisitante
 {
-    public const string Politica = "asistente";
-    public const int MensajesPorMinuto = 20;
-    public const int MensajesPorHora = 200;
+    /// <summary>Cada mensaje cuesta dinero: sin límite, una sola persona podría gastar el tope del día.</summary>
+    public const string Asistente = "asistente";
 
-    public static IServiceCollection AddLimiteDelAsistente(this IServiceCollection services)
+    public static IServiceCollection AddLimitesPorVisitante(this IServiceCollection services)
     {
         // La API solo es accesible desde el frontend, que reemplaza esta cabecera por la dirección real del
         // visitante. Por eso se acepta de cualquier origen, y la conexión no sirve: siempre es el frontend.
@@ -27,19 +24,7 @@ internal static class LimiteDelAsistente
 
         return services.AddRateLimiter(options =>
         {
-            options.AddPolicy(Politica, contexto => RateLimitPartition.Get(
-                contexto.Connection.RemoteIpAddress?.ToString() ?? "",
-                _ => RateLimiter.CreateChained(
-                    new FixedWindowRateLimiter(new()
-                    {
-                        PermitLimit = MensajesPorMinuto,
-                        Window = TimeSpan.FromMinutes(1),
-                    }),
-                    new FixedWindowRateLimiter(new()
-                    {
-                        PermitLimit = MensajesPorHora,
-                        Window = TimeSpan.FromHours(1),
-                    }))));
+            options.Agregar(Asistente, porMinuto: 20, porHora: 200);
             options.OnRejected = async (contexto, _) =>
             {
                 if (contexto.Lease.TryGetMetadata(MetadataName.RetryAfter, out var espera))
@@ -49,9 +34,19 @@ internal static class LimiteDelAsistente
                 }
 
                 await TypedResults.Problem(
-                    "Enviaste muchos mensajes seguidos. Espera un momento y vuelve a intentarlo.",
+                    "Hiciste muchos intentos seguidos. Espera un momento y vuelve a intentarlo.",
                     statusCode: StatusCodes.Status429TooManyRequests).ExecuteAsync(contexto.HttpContext);
             };
         });
     }
+
+    private static void Agregar(this RateLimiterOptions options, string politica, int porMinuto, int porHora) =>
+        options.AddPolicy(politica, contexto => RateLimitPartition.Get(
+            contexto.Connection.RemoteIpAddress?.ToString() ?? "",
+            _ => RateLimiter.CreateChained(
+                CrearVentana(porMinuto, TimeSpan.FromMinutes(1)),
+                CrearVentana(porHora, TimeSpan.FromHours(1)))));
+
+    private static FixedWindowRateLimiter CrearVentana(int peticiones, TimeSpan duracion) =>
+        new(new() { PermitLimit = peticiones, Window = duracion });
 }

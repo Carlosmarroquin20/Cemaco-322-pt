@@ -23,7 +23,7 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
 builder.Services.AddInfrastructure();
 builder.Services.AddSesionDelPanel();
-builder.Services.AddLimiteDelAsistente();
+builder.Services.AddLimitesPorVisitante();
 
 var app = builder.Build();
 

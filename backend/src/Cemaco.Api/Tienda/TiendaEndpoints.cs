@@ -25,7 +25,7 @@ internal static class TiendaEndpoints
         var asistente = app.MapGroup("/api/asistente").AllowAnonymous();
         asistente.MapGet("/", VerEstadoDelAsistenteAsync);
         // Como el carrito: no guarda nada del visitante, así que no pide sesión ni token CSRF.
-        asistente.MapPost("/", ConsultarAlAsistenteAsync).RequireRateLimiting(LimiteDelAsistente.Politica);
+        asistente.MapPost("/", ConsultarAlAsistenteAsync).RequireRateLimiting(LimitesPorVisitante.Asistente);
     }
 
     private static async Task<Ok<EstadoDelAsistente>> VerEstadoDelAsistenteAsync(
