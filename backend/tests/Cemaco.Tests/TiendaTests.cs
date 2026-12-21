@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text;
 using System.Text.Json;
 using Cemaco.Application;
 using Cemaco.Application.Carrito;
@@ -356,10 +357,13 @@ public class TiendaTests(ApiConBase api)
         }
     }
 
-    [Fact]
-    public async Task El_carrito_exige_la_lista()
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("{\"lineas\":[null]}")]
+    public async Task El_carrito_exige_la_lista_con_sus_productos(string cuerpo)
     {
-        var respuesta = await api.CreateClient().PostAsJsonAsync("/api/carrito", new { }, Cancelacion);
+        var respuesta = await api.CreateClient().PostAsync(
+            "/api/carrito", new StringContent(cuerpo, Encoding.UTF8, "application/json"), Cancelacion);
 
         Assert.Equal(HttpStatusCode.BadRequest, respuesta.StatusCode);
     }
