@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Asistente } from "./asistente/asistente";
 import { Encabezado } from "./encabezado";
 import { PanelDelCarrito } from "./panel-del-carrito";
 import { PieDePagina } from "./pie-de-pagina";
@@ -16,6 +17,7 @@ export default function TiendaLayout({ children }: { children: ReactNode }) {
       </div>
       <PieDePagina />
       <PanelDelCarrito />
+      <Asistente />
     </div>
   );
 }
