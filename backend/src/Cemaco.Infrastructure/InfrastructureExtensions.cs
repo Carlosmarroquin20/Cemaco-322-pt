@@ -30,7 +30,10 @@ public static class InfrastructureExtensions
             .ValidateOnStart();
 
         services.AddDbContext<CemacoDbContext>((provider, options) => options
-            .UseNpgsql(provider.GetRequiredService<IOptions<DatabaseOptions>>().Value.ConnectionString)
+            .UseNpgsql(
+                provider.GetRequiredService<IOptions<DatabaseOptions>>().Value.ConnectionString,
+                // Un pedido trae pocas líneas y pocos cambios: no hace falta una consulta para cada lista.
+                npgsql => npgsql.UseQuerySplittingBehavior(QuerySplittingBehavior.SingleQuery))
             .UseSeeding((db, _) => provider.GetRequiredService<CuentasIniciales>().Crear(db)));
 
         services.AddHealthChecks().AddDbContextCheck<CemacoDbContext>();

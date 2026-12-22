@@ -65,6 +65,11 @@ namespace Cemaco.Infrastructure.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
                     b.Property<Guid>("Intento")
                         .HasColumnType("uuid");
 
@@ -98,6 +103,9 @@ namespace Cemaco.Infrastructure.Migrations
                         .HasColumnType("character varying(4)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Numero")
+                        .IsUnique();
 
                     b.HasIndex("ClienteId", "Intento")
                         .IsUnique();
@@ -439,6 +447,30 @@ namespace Cemaco.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.OwnsMany("Cemaco.Domain.CambioDeEstado", "Cambios", b1 =>
+                        {
+                            b1.Property<Guid>("PedidoId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("Estado")
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)");
+
+                            b1.Property<DateTimeOffset>("Fecha")
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.Property<string>("Responsable")
+                                .HasMaxLength(256)
+                                .HasColumnType("character varying(256)");
+
+                            b1.HasKey("PedidoId", "Estado");
+
+                            b1.ToTable("CambiosDePedido", (string)null);
+
+                            b1.WithOwner()
+                                .HasForeignKey("PedidoId");
+                        });
+
                     b.OwnsMany("Cemaco.Domain.LineaDePedido", "Lineas", b1 =>
                         {
                             b1.Property<Guid>("PedidoId")
@@ -474,6 +506,8 @@ namespace Cemaco.Infrastructure.Migrations
                                 .OnDelete(DeleteBehavior.Restrict)
                                 .IsRequired();
                         });
+
+                    b.Navigation("Cambios");
 
                     b.Navigation("Lineas");
                 });

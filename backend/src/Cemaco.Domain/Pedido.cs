@@ -9,6 +9,7 @@ public sealed class Pedido
     public const decimal CostoADomicilio = 35m;
 
     private readonly List<LineaDePedido> _lineas = [];
+    private readonly List<CambioDeEstado> _cambios = [];
 
     public Pedido(
         Guid clienteId,
@@ -36,6 +37,7 @@ public sealed class Pedido
         Total = _lineas.Sum(linea => linea.Subtotal) + CostoDeEnvio;
         UltimosCuatro = ultimosCuatro;
         CreadoEn = creadoEn;
+        Registrar(EstadoDePedido.Recibido, creadoEn, responsable: null);
     }
 
     // Lo usa EF Core al leer de la base.
@@ -73,6 +75,29 @@ public sealed class Pedido
 
     /// <summary>De la tarjeta con la que se pagó.</summary>
     public string UltimosCuatro { get; private init; } = "";
+
+    public EstadoDePedido Estado { get; private set; }
+
+    /// <summary>Quién hizo cada cambio y cuándo.</summary>
+    public IReadOnlyList<CambioDeEstado> Cambios => _cambios;
+
+    /// <summary>Los estados que le faltan, en orden. Vacío si ya se entregó o se canceló.</summary>
+    public IEnumerable<EstadoDePedido> Pendientes =>
+        new[]
+        {
+            EstadoDePedido.Recibido,
+            EstadoDePedido.Preparando,
+            Tienda is null ? EstadoDePedido.EnCamino : EstadoDePedido.ListoParaRecoger,
+            EstadoDePedido.Entregado,
+        }
+        .SkipWhile(estado => estado != Estado)
+        .Skip(1);
+
+    private void Registrar(EstadoDePedido estado, DateTimeOffset fecha, string? responsable)
+    {
+        Estado = estado;
+        _cambios.Add(new(estado, fecha, responsable));
+    }
 }
 
 public sealed record LineaDePedido(Guid ProductoId, string Nombre, decimal Precio, int Cantidad)
