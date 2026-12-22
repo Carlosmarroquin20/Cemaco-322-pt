@@ -71,6 +71,7 @@ public class SesionTests(ApiConBase api)
                 "HTTP: GET /api/productos/",
                 "HTTP: GET /api/productos/{id:guid}",
                 "HTTP: GET /api/productos/{id:guid}/imagenes/{imagenId:guid}",
+                "HTTP: GET /api/servicios/{id}",
                 "HTTP: POST /api/asistente/",
                 "HTTP: POST /api/carrito",
                 "HTTP: POST /api/cuenta/",
