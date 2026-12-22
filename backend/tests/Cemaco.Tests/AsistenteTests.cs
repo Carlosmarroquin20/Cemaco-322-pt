@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Cemaco.Application.Asistente;
+using Cemaco.Application.Servicios;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
@@ -200,6 +201,19 @@ public class AsistenteTests(ApiConBase api)
         Assert.Contains(JsonSerializer.Serialize(visible.Nombre), conVisible);
         Assert.Contains("\"precio\":345.5", conVisible);
         Assert.DoesNotContain(sinPublicar.Nombre, modelo.Instrucciones);
+    }
+
+    [Fact]
+    public async Task Conoce_los_mismos_textos_que_muestran_las_paginas_de_servicio()
+    {
+        var modelo = new ModeloFalso(Texto("Hola."));
+        using var conModelo = ConModelo(modelo);
+
+        await ConsultarAsync(conModelo, Consulta("¿Cuánto dura la garantía?"));
+
+        Assert.All(
+            PaginaDeServicio.Todas.SelectMany(pagina => pagina.Secciones),
+            seccion => Assert.Contains($"{seccion.Titulo}: {seccion.Texto}", modelo.Instrucciones));
     }
 
     [Fact]
