@@ -54,6 +54,10 @@ Las razones están en el [ADR 0004](adr/0004-sesion-del-panel.md).
 - Cobro, pedido e inventario van en una transacción. La base rechaza además un saldo o un inventario negativo.
 - Cada visitante tiene 10 intentos de pago por minuto y 60 por hora.
 - El pedido de otro cliente responde 404, igual que uno que no existe.
+- Solo el Administrador cancela: un Colaborador recibe 403 aunque llame a la API directamente.
+- La API rechaza saltarse un estado y cancelar un pedido que ya salió de la tienda.
+- Cancelar dos veces al mismo tiempo devuelve el dinero una sola vez. Lo aseguran un bloqueo y una llave en la base.
+- Cada cambio guarda quién lo hizo y cuándo. El cliente ve la fecha, pero no el correo del empleado.
 - El formulario no se autocompleta con tarjetas y pide no escribir una real.
 - Después de entrar solo se puede volver a la cuenta o al pago. Una dirección escrita en el enlace se ignora.
 
@@ -194,19 +198,19 @@ Los pasos y sus razones están en el [ADR 0005](adr/0005-imagenes-de-productos.m
 | Una imagen que aproveche una falla de SkiaSharp podría ejecutar código en la API | Es código nativo. Solo puede subir archivos quien tiene cuenta, el contenedor no tiene root ni puede modificar sus archivos, y Trivy avisa si se publica una vulnerabilidad. |
 | Puede quedar un archivo sin producto | Solo si la API se apaga, o se corta la petición, justo entre el cambio del archivo y el de la base. Ocupa espacio, pero nadie puede verlo. |
 | Las búsquedas recientes y el carrito quedan en el navegador | En una computadora compartida, la siguiente persona los puede ver. Las búsquedas se borran con un botón y el carrito, quitando cada producto. |
-| El carrito acepta más unidades de las que hay | La tienda no revela el inventario exacto. Se comprobará al pagar, en la fase 10. |
+| El carrito acepta más unidades de las que hay | La tienda no revela el inventario exacto. Se comprueba al pagar. |
 | Solo el asistente, las cuentas y el pago tienen límite por visitante | En el resto de la tienda, alguien podría recargar la tienda o buscar miles de veces para volverla lenta. Cada búsqueda lee todo el catálogo. En producción lo frena la plataforma, antes de llegar a la aplicación. |
 | Crear una cuenta revela si un correo ya es cliente | Evitarlo exige confirmar por correo, y el sistema no los envía. El límite por visitante frena a quien pruebe una lista. |
 | Nadie comprueba que el correo sea de quien lo escribe | Alguien puede crear una cuenta con un correo ajeno. No recibe ni ve nada de esa persona, pero le impide usar ese correo. Tampoco se puede recuperar una contraseña. |
 | Quien tenga la llave de las tarjetas y la base puede leer los números | Son tarjetas de prueba. En producción la llave estaría en el gestor de secretos y no se cobraría con tarjetas propias. |
-| Los pedidos guardan nombre, teléfono y dirección sin cifrar | Hacen falta para entregarlos y solo los ve su dueño. En producción habría que definir cuánto tiempo se conservan. |
+| Los pedidos guardan nombre, teléfono y dirección sin cifrar | Hacen falta para entregarlos. Los ven su dueño y cualquier persona con cuenta en el panel. En producción habría que definir cuánto tiempo se conservan. |
 | Al pagar se puede averiguar cuántas unidades quedan, probando cantidades | Es difícil de evitar en cualquier tienda. Solo se puede hasta 10 unidades y con el límite de intentos. |
 | El asistente puede responder algo equivocado o fuera de lugar | Alguien puede lograrlo con instrucciones ingeniosas. Además, el modelo podría escribir un precio aunque se le pide que no lo haga. No puede actuar: las tarjetas y el carrito llevan el precio real, y el chat lo advierte. |
 | Los mensajes del chat se envían a Google | Con una llave gratuita, Google puede usarlos para mejorar sus productos. El chat pide no escribir datos personales. Con una llave de pago no se usan para eso. |
 | El tope diario se puede pasar por centavos | Se revisa antes de cada respuesta. Varias preguntas al mismo tiempo pueden pasarlo un poco. |
 | Los límites por visitante viven en la memoria de la API | Se reinician al reiniciarla y no se comparten si hubiera varias copias. El tope diario sí está en la base. |
 | La API sale a internet para llamar a Gemini | Está en la red `web`, que tiene salida. La base sigue en una red sin salida. |
-| No queda registro de quién cambió o eliminó algo | Se hará con el historial de cambios, en la fase 11. |
+| No queda registro de quién cambió o eliminó un producto o una categoría | Los pedidos sí lo tienen. El resto se hará con el historial de cambios, en la fase 11. |
 | Los bloqueos no generan ningún aviso | Se ven en la base, pero nadie se entera de un ataque en curso. En producción conviene una alerta. |
 | Las claves llegan a los contenedores como variables de entorno | Quien controle Docker puede leerlas. En producción se usará el gestor de secretos de la plataforma. |
 | La API y la base se comunican sin TLS | Ocurre dentro de una red privada de Docker. En la nube la conexión debe exigir TLS. |
