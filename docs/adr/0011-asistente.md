@@ -19,7 +19,8 @@ llave de API. Los puntos 22 a 27 de `docs/alcance.md` lo describen.
   - `buscar_productos`;
   - `ver_producto`;
   - `mostrar_productos`;
-  - `abrir_producto`, que lleva al cliente a la página de un producto publicado cuando él lo pide.
+  - `abrir_producto`, que lleva al cliente a la página de un producto publicado cuando él lo pide;
+  - `preparar_reclamo`, que deja escrito un reclamo para que el cliente lo revise y lo envíe.
 
   No existe ninguna que escriba. Sus argumentos se revisan como cualquier entrada de afuera: formato exacto, ids
   válidos, de 1 a 10 unidades y hasta 6 productos.
@@ -65,7 +66,7 @@ llave de API. Los puntos 22 a 27 de `docs/alcance.md` lo describen.
   datos personales.
 - **La garantía y las devoluciones son condiciones de demostración,** escritas para este proyecto. Las páginas lo
   dicen y el asistente debe aclararlo, para no presentarlas como las oficiales de Cemaco.
-- **Todavía no abre reclamos.** Es parte de la fase 11.
+- **Prepara el texto de un reclamo, pero no lo envía.** Las razones están en el [ADR 0016](0016-reclamos.md).
 - **Cambiar un texto de servicio exige publicar una versión nueva.** Casi nunca cambian y nadie los edita desde el
   panel.
 - **Ninguna prueba automática mide qué tan buenas son las respuestas,** porque dependen del modelo. Se revisan a

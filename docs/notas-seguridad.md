@@ -59,7 +59,7 @@ Las razones están en el [ADR 0004](adr/0004-sesion-del-panel.md).
 - Cancelar dos veces al mismo tiempo devuelve el dinero una sola vez. Lo aseguran un bloqueo y una llave en la base.
 - Cada cambio guarda quién lo hizo y cuándo. El cliente ve la fecha, pero no el correo del empleado.
 - El formulario no se autocompleta con tarjetas y pide no escribir una real.
-- Después de entrar solo se puede volver a la cuenta o al pago. Una dirección escrita en el enlace se ignora.
+- Después de entrar solo se puede volver a la cuenta, al pago o al reclamo. Una dirección escrita en el enlace se ignora.
 
 ### Productos del panel
 - Solo el Administrador elimina. El Colaborador recibe 403 aunque llame a la API directamente.
@@ -82,6 +82,13 @@ Las razones están en el [ADR 0004](adr/0004-sesion-del-panel.md).
 - Cada cambio de un producto o una categoría guarda quién lo hizo, cuándo y qué cambió, en la misma transacción.
 - El usuario de la API puede agregar y leer registros, pero la base no le permite cambiarlos ni borrarlos.
 - Solo lo ve el Administrador; un Colaborador recibe 403.
+
+### Reclamos
+- El pedido se busca siempre con el cliente de la sesión. Reclamar sobre el de otro responde igual que si no existiera.
+- La base impide que un pedido tenga dos reclamos sin cerrar. Eso también frena a quien quiera llenar el sistema: no
+  puede abrir más que uno por cada compra pagada.
+- El cliente no ve qué persona lo atendió.
+- Los textos aceptan hasta 1000 caracteres, sin caracteres de control, y se muestran siempre como texto.
 
 ### Tienda
 - Sin sesión solo se ve el nombre, el precio y la imagen principal de los productos publicados. No salen
@@ -108,6 +115,7 @@ Las razones están en el [ADR 0004](adr/0004-sesion-del-panel.md).
   - El modelo solo tiene herramientas de lectura.
   - Aunque alguien lo convenza, no tiene cómo cambiar un precio, el inventario o un pedido, ni cómo entrar al
     panel.
+  - Puede preparar el texto de un reclamo, pero no enviarlo. El cliente elige el pedido, lo revisa y lo envía.
   - Sus argumentos se validan con formato exacto y límites, como cualquier entrada de afuera.
 - **Precios:** los precios y totales de las tarjetas salen de la base, no del texto del modelo.
 - **Inyección de instrucciones**
@@ -208,6 +216,7 @@ Los pasos y sus razones están en el [ADR 0005](adr/0005-imagenes-de-productos.m
 | Crear una cuenta revela si un correo ya es cliente | Evitarlo exige confirmar por correo, y el sistema no los envía. El límite por visitante frena a quien pruebe una lista. |
 | Nadie comprueba que el correo sea de quien lo escribe | Alguien puede crear una cuenta con un correo ajeno. No recibe ni ve nada de esa persona, pero le impide usar ese correo. Tampoco se puede recuperar una contraseña. |
 | Quien tenga la llave de las tarjetas y la base puede leer los números | Son tarjetas de prueba. En producción la llave estaría en el gestor de secretos y no se cobraría con tarjetas propias. |
+| Un cliente puede escribir datos personales en un reclamo | El formulario pide no escribir contraseñas ni datos de la tarjeta, pero no lo puede impedir. Lo lee cualquier persona con cuenta en el panel. |
 | Los pedidos guardan nombre, teléfono y dirección sin cifrar | Hacen falta para entregarlos. Los ven su dueño y cualquier persona con cuenta en el panel. En producción habría que definir cuánto tiempo se conservan. |
 | Al pagar se puede averiguar cuántas unidades quedan, probando cantidades | Es difícil de evitar en cualquier tienda. Solo se puede hasta 10 unidades y con el límite de intentos. |
 | El asistente puede responder algo equivocado o fuera de lugar | Alguien puede lograrlo con instrucciones ingeniosas. Además, el modelo podría escribir un precio aunque se le pide que no lo haga. No puede actuar: las tarjetas y el carrito llevan el precio real, y el chat lo advierte. |
