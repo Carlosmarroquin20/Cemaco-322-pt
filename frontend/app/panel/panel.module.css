@@ -303,3 +303,10 @@
     padding: 18px 22px;
   }
 }
+
+/* Evita que la sub-barra fija del panel tape elementos al navegar con teclado. */
+@media (min-width: 900px) {
+  .contenido :is(a, button, input, select, textarea, h1, h2, section, tr) {
+    scroll-margin-top: 68px;
+  }
+}
