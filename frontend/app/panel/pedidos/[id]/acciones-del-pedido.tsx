@@ -9,6 +9,35 @@ import estilos from "../pedidos.module.css";
 
 type Props = { id: string; siguiente: EstadoDePedido | null; puedeCancelar: boolean };
 
+function IconoAvanzar() {
+  return (
+    <svg viewBox="0 0 16 16" width="15" height="15" fill="none" aria-hidden="true">
+      <path
+        d="M3.5 8h9m0 0L9 4.5M12.5 8 9 11.5"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function IconoFinalizado() {
+  return (
+    <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+      <circle cx="10" cy="10" r="8" stroke="currentColor" strokeWidth="1.6" />
+      <path
+        d="M6.8 10.2 9 12.4l4.4-4.6"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function AccionesDelPedido({ id, siguiente, puedeCancelar }: Props) {
   const router = useRouter();
   const dialogo = useRef<HTMLDialogElement>(null);
@@ -36,20 +65,25 @@ export function AccionesDelPedido({ id, siguiente, puedeCancelar }: Props) {
       {siguiente && (
         <button
           type="button"
+          className={estilos.botonAvanzar}
           disabled={enviando}
           // Se envía el estado que esta persona vio como siguiente, para no saltar un paso sin querer.
           onClick={() => cambiar("PUT", "estado", { estado: siguiente })}
         >
-          Pasar a «{ESTADOS[siguiente]}»
+          <span>Pasar a «{ESTADOS[siguiente]}»</span>
+          <IconoAvanzar />
         </button>
       )}
       {puedeCancelar && (
         <>
           <button
             type="button"
-            className={ventana.peligro}
+            className={`${ventana.peligro} ${estilos.botonCancelar}`}
             disabled={enviando}
-            onClick={() => dialogo.current?.showModal()}
+            onClick={() => {
+              setError(undefined);
+              dialogo.current?.showModal();
+            }}
           >
             Cancelar pedido
           </button>
@@ -62,7 +96,10 @@ export function AccionesDelPedido({ id, siguiente, puedeCancelar }: Props) {
               <button
                 type="button"
                 className={ventana.secundario}
-                onClick={() => dialogo.current?.close()}
+                onClick={() => {
+                  setError(undefined);
+                  dialogo.current?.close();
+                }}
               >
                 No, volver
               </button>
@@ -78,8 +115,19 @@ export function AccionesDelPedido({ id, siguiente, puedeCancelar }: Props) {
           </dialog>
         </>
       )}
-      {!siguiente && <p>Este pedido ya terminó.</p>}
-      {error && <p role="alert">{error}</p>}
+      {!siguiente && (
+        <div className={estilos.finalizado}>
+          <span className={estilos.iconoFinalizado} aria-hidden="true">
+            <IconoFinalizado />
+          </span>
+          <p>Este pedido ya terminó.</p>
+        </div>
+      )}
+      {error && (
+        <p role="alert" className={estilos.alertaError}>
+          {error}
+        </p>
+      )}
     </div>
   );
 }

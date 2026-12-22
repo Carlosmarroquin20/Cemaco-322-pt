@@ -63,6 +63,12 @@ test("sin cambios lo explica", async () => {
   expect(screen.getByText("No hay cambios registrados.")).toBeDefined();
 });
 
+test("una página sin cambios no muestra un conteo", async () => {
+  await abrir({ pagina: "10" }, { numero: 10, total: 5, paginas: 1 });
+
+  expect(screen.queryByText(/^Mostrando/)).toBeNull();
+});
+
 test("para un colaborador no existe, ni se pide a la API", async () => {
   await expect(abrir({}, {}, "Colaborador")).rejects.toThrow("no existe");
 
