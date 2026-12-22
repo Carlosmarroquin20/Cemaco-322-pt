@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import type { Pagina } from "../../paginacion";
 import type { EstadoDePedido, LineaDePedido, PedidoEnLista } from "../../pedidos";
+import type { Reclamo } from "../../reclamos";
 
 export type TarjetaDelCliente = { ultimosCuatro: string; vence: string; saldo: number };
 
@@ -16,15 +17,22 @@ export type Pedido = PedidoEnLista & {
   pasos: { estado: EstadoDePedido; fecha: string | null }[];
 };
 
-/** A dónde ir después de entrar. Son solo dos: una dirección escrita en el enlace podría llevar a otro sitio. */
-export type Destino = "/cuenta" | "/pago";
+/** A dónde ir después de entrar. Es una lista: una dirección escrita en el enlace podría llevar a otro sitio. */
+export type Destino = "/cuenta" | "/pago" | "/cuenta/reclamos/nuevo";
 
-/** Para que entrar o crear una cuenta en medio de una compra regrese al pago. */
-export const conDestino = (ruta: "/cuenta/entrar" | "/cuenta/crear", destino: Destino) =>
-  destino === "/pago" ? `${ruta}?continuar=pago` : ruta;
+const DESTINOS: [clave: string, destino: Destino][] = [
+  ["pago", "/pago"],
+  ["reclamo", "/cuenta/reclamos/nuevo"],
+];
+
+/** Para que entrar o crear una cuenta en medio de una compra o de un reclamo regrese ahí. */
+export function conDestino(ruta: "/cuenta/entrar" | "/cuenta/crear", destino: Destino) {
+  const [clave] = DESTINOS.find(([, otro]) => otro === destino) ?? [];
+  return clave ? `${ruta}?continuar=${clave}` : ruta;
+}
 
 export const leerDestino = (continuar: unknown): Destino =>
-  continuar === "pago" ? "/pago" : "/cuenta";
+  DESTINOS.find(([clave]) => clave === continuar)?.[1] ?? "/cuenta";
 
 async function consultar(ruta: string, destino: Destino = "/cuenta") {
   const respuesta = await fetch(`${process.env.API_URL}/api/cuenta${ruta}`, {
@@ -45,11 +53,14 @@ export const leerCorreo = async (): Promise<string | null> =>
 export const leerTarjeta = (destino?: Destino): Promise<TarjetaDelCliente> =>
   consultar("/tarjeta", destino);
 
-export const leerPedidos = (pagina: string): Promise<Pagina<PedidoEnLista>> =>
-  consultar(`/pedidos?${new URLSearchParams({ pagina })}`);
+export const leerPedidos = (pagina: string, destino?: Destino): Promise<Pagina<PedidoEnLista>> =>
+  consultar(`/pedidos?${new URLSearchParams({ pagina })}`, destino);
 
-export const leerPedido = (id: string): Promise<Pedido> =>
-  consultar(`/pedidos/${encodeURIComponent(id)}`);
+export const leerPedido = (id: string, destino?: Destino): Promise<Pedido> =>
+  consultar(`/pedidos/${encodeURIComponent(id)}`, destino);
+
+export const leerReclamos = (pagina: string): Promise<Pagina<Reclamo>> =>
+  consultar(`/reclamos?${new URLSearchParams({ pagina })}`);
 
 /** Para entrar o crear una cuenta: quien ya tiene sesión no necesita esas páginas. */
 export async function exigirSinSesion(destino: Destino) {

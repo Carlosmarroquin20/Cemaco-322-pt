@@ -264,6 +264,13 @@ export default async function Page({ params }: PageProps<"/cuenta/pedidos/[id]">
         <Link href="/cuenta/pedidos" className={estilos.botonSecundario}>
           Ver mis pedidos
         </Link>
+        <Link
+          href={`/cuenta/reclamos/nuevo?pedido=${pedido.id}`}
+          prefetch={false}
+          className={estilos.botonSecundario}
+        >
+          Tengo un problema con este pedido
+        </Link>
       </div>
     </main>
   );

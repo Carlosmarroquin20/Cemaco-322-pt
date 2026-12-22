@@ -58,6 +58,20 @@ function IconoPedidos() {
   );
 }
 
+function IconoReclamos() {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+      <path
+        d="M4 5h16v11h-8l-5 4v-4H4V5Zm8 3v4m0 2v.01"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export default async function Page() {
   // La tarjeta exige sesión: sin ella, lleva a iniciarla.
   const [tarjeta, correo] = await Promise.all([leerTarjeta(), leerCorreo()]);
@@ -104,6 +118,18 @@ export default async function Page() {
                   <span className={estilos.tituloAcceso}>Mis pedidos</span>
                   <span className={estilos.descripcionAcceso}>
                     Mira tus compras y en qué va cada una.
+                  </span>
+                </span>
+              </Link>
+
+              <Link href="/cuenta/reclamos" className={estilos.acceso}>
+                <span className={estilos.iconoAcceso} aria-hidden="true">
+                  <IconoReclamos />
+                </span>
+                <span className={estilos.textoAcceso}>
+                  <span className={estilos.tituloAcceso}>Mis reclamos</span>
+                  <span className={estilos.descripcionAcceso}>
+                    Cuéntanos un problema con una compra y mira la respuesta.
                   </span>
                 </span>
               </Link>

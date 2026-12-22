@@ -1,0 +1,83 @@
+.titulo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.lista {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reclamo,
+.tarjeta {
+  padding: 20px;
+  border: 1px solid #e2e6f0;
+  border-radius: var(--radio-tarjeta);
+  background: var(--fondo);
+}
+
+.tarjeta {
+  max-width: 640px;
+}
+
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+}
+
+.cabecera h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.detalle {
+  margin: 4px 0 0;
+  color: var(--texto-suave);
+  font-size: 13px;
+}
+
+/* Conserva los saltos de línea que escribió la persona. */
+.texto {
+  margin: 12px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.respuesta {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-left: 4px solid var(--verde);
+  background: #f7faf0;
+}
+
+.respuesta h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.estado {
+  padding: 4px 11px;
+  border-radius: 999px;
+  color: var(--azul);
+  background: #f1f2ff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.estado[data-estado="Cerrado"] {
+  color: #255900;
+  background: #edf8d6;
+}
+
+.area {
+  min-height: 140px;
+  resize: vertical;
+}

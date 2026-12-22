@@ -50,6 +50,9 @@ test("señala el paso actual y los que faltan", async () => {
 
   expect(screen.getByRole("listitem", { current: "step" }).textContent).toContain("Preparando");
   expect(screen.getAllByText("Pendiente")).toHaveLength(2);
+  expect(
+    screen.getByRole("link", { name: "Tengo un problema con este pedido" }).getAttribute("href"),
+  ).toBe("/cuenta/reclamos/nuevo?pedido=7");
 });
 
 test("se actualiza cada 15 segundos mientras le falten pasos", async () => {
