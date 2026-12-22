@@ -30,6 +30,9 @@ llave de API. Los puntos 22 a 27 de `docs/alcance.md` lo describen.
   fase 8.
 - **Los saludos y agradecimientos se responden sin llamar al modelo.** Una lista fija de frases cortas ahorra dinero
   en lo que no necesita inteligencia. Si el mensaje trae algo más, va al modelo.
+- **Los textos de envíos, garantía, devoluciones y tiendas están una sola vez,** en `PaginaDeServicio`. Los leen las
+  páginas y el asistente, así que los dos dicen lo mismo. El costo del envío y las tiendas son los que usa el pago.
+  Van en las instrucciones y no en una herramienta: son cortos, y pedirlos costaría una llamada más al modelo.
 - **La conversación vive en el navegador.** Cada consulta trae hasta 12 mensajes, y los del cliente tienen hasta 500
   caracteres. La base no guarda conversaciones, solo cuánto se gastó cada día.
 - **Límites:**
@@ -60,7 +63,10 @@ llave de API. Los puntos 22 a 27 de `docs/alcance.md` lo describen.
   centavos.
 - **Con una llave gratuita, Google puede usar los mensajes para mejorar sus productos.** El chat pide no escribir
   datos personales.
-- **Todavía no hay páginas de garantía, envíos ni devoluciones.** El asistente dice que no tiene esos datos; llegan
-  en la fase 10. Los reclamos son de la fase 11.
+- **La garantía y las devoluciones son condiciones de demostración,** escritas para este proyecto. Las páginas lo
+  dicen y el asistente debe aclararlo, para no presentarlas como las oficiales de Cemaco.
+- **Todavía no abre reclamos.** Es parte de la fase 11.
+- **Cambiar un texto de servicio exige publicar una versión nueva.** Casi nunca cambian y nadie los edita desde el
+  panel.
 - **Ninguna prueba automática mide qué tan buenas son las respuestas,** porque dependen del modelo. Se revisan a
   mano.

@@ -3,11 +3,11 @@
 Prueba técnica: tienda en línea con una vista pública de productos y un panel de administración con
 roles. El detalle está en [docs/alcance.md](docs/alcance.md).
 
-**Estado:** fase 9 completa y parte de la 10: cuentas de clientes con su tarjeta demo, pago y seguimiento de
-pedidos. Está todo lo obligatorio y los primeros extras: categorías que se administran en el panel, página de
-cada producto con similares, filtro por categoría, SKU automático, buscador con sugerencias, carrito sin
-cuenta y asistente de compras. Las medidas de seguridad están en [SECURITY.md](SECURITY.md). Faltan el
-despliegue y los demás extras.
+**Estado:** fase 10 completa. Está todo lo obligatorio y los primeros extras: categorías que se administran en
+el panel, página de cada producto con similares, filtro por categoría, SKU automático, buscador con
+sugerencias, carrito sin cuenta, asistente de compras, cuentas de clientes con su tarjeta demo, pago,
+seguimiento de pedidos y páginas de servicio. Las medidas de seguridad están en [SECURITY.md](SECURITY.md).
+Faltan el despliegue y los demás extras.
 
 ## Cómo levantarlo
 

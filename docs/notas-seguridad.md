@@ -110,7 +110,7 @@ Las razones están en el [ADR 0004](adr/0004-sesion-del-panel.md).
   - El nombre del producto que se está viendo va en JSON.
   - Se rechazan caracteres de control y de etiqueta Unicode, que no se ven pero el modelo lee.
   - La defensa principal es otra: lo peor que logra un ataque es una respuesta rara, porque el modelo solo lee lo
-    que ya es público.
+    que ya es público. Los textos de envíos, garantía, devoluciones y tiendas también lo son.
 - **Respuesta:** se muestra como texto plano. React no interpreta HTML ni Markdown. Los enlaces de las
   tarjetas y la página que abre el asistente se arman con el id de un producto publicado, nunca con una dirección
   escrita por el modelo.
