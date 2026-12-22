@@ -45,6 +45,8 @@ public sealed class Tarjeta
         Saldo -= total;
     }
 
+    public void Reembolsar(decimal total) => Saldo += total;
+
     public static DateOnly CalcularVencimiento(DateOnly emision) =>
         new DateOnly(emision.Year + AniosDeVigencia, emision.Month, 1).AddMonths(1).AddDays(-1);
 }

@@ -93,6 +93,32 @@ public sealed class Pedido
         .SkipWhile(estado => estado != Estado)
         .Skip(1);
 
+    /// <summary>Solo mientras los productos sigan en la tienda: así se pueden devolver al inventario.</summary>
+    public bool SePuedeCancelar =>
+        Estado is EstadoDePedido.Recibido or EstadoDePedido.Preparando or EstadoDePedido.ListoParaRecoger;
+
+    /// <exception cref="ConflictoException">No es el estado que sigue, o alguien ya lo cambió.</exception>
+    public void Avanzar(EstadoDePedido nuevo, string responsable, DateTimeOffset fecha)
+    {
+        if (!Pendientes.Take(1).Contains(nuevo))
+        {
+            throw new ConflictoException("El pedido ya cambió o no puede pasar a ese estado. Revisa en qué estado está.");
+        }
+
+        Registrar(nuevo, fecha, responsable);
+    }
+
+    /// <exception cref="ConflictoException">Ya salió de la tienda, se entregó o se canceló.</exception>
+    public void Cancelar(string responsable, DateTimeOffset fecha)
+    {
+        if (!SePuedeCancelar)
+        {
+            throw new ConflictoException("Este pedido ya no se puede cancelar. Revisa en qué estado está.");
+        }
+
+        Registrar(EstadoDePedido.Cancelado, fecha, responsable);
+    }
+
     private void Registrar(EstadoDePedido estado, DateTimeOffset fecha, string? responsable)
     {
         Estado = estado;

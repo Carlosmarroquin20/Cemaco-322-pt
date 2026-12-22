@@ -81,6 +81,7 @@ public static class InfrastructureExtensions
         services.AddScoped<TarjetaService>();
         services.AddScoped<IPedidoRepository, PedidoRepository>();
         services.AddScoped<PedidoService>();
+        services.AddScoped<SeguimientoService>();
 
         services.AddOptions<AsistenteOptions>().BindConfiguration("Asistente");
         services.AddSingleton<IModeloDelAsistente, ModeloGemini>();

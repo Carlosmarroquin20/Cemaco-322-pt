@@ -117,6 +117,9 @@ public sealed class Producto
         Inventario -= cantidad;
     }
 
+    /// <summary>Regresa al inventario lo de un pedido cancelado.</summary>
+    public void Devolver(int cantidad) => Inventario += cantidad;
+
     /// <summary>El registro se conserva para no dañar los pedidos anteriores.</summary>
     public void Eliminar() => Eliminado = true;
 }
