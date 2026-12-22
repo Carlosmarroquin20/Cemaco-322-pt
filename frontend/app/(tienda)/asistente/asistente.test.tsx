@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
+import { leerBorrador } from "../borrador-de-reclamo";
 import { leerCarrito } from "../carrito";
 import { Asistente } from "./asistente";
 
@@ -15,6 +16,7 @@ vi.mock("next/navigation", () => ({
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  sessionStorage.clear();
   vi.unstubAllGlobals();
   push.mockReset();
 });
@@ -70,6 +72,22 @@ test("agrega al carrito solo cuando el cliente pulsa el botón", async () => {
 
   expect(leerCarrito()).toEqual([{ productoId: PRODUCTO, cantidad: 2 }]);
   expect(screen.getByRole("button", { name: "Agregado" })).toHaveProperty("disabled", true);
+});
+
+test("un reclamo preparado no se envía: lleva al formulario con el texto", async () => {
+  const reclamo = { motivo: "Garantia", descripcion: "La olla llegó rota." };
+  const fetch = responder(Response.json({ texto: "Revísalo", propuesta: null, reclamo }));
+  await preguntar("Mi olla llegó rota");
+  const llamadas = fetch.mock.calls.length;
+
+  const enlace = screen.getByRole("link", { name: "Revisar y enviar" });
+  expect(enlace.getAttribute("href")).toBe("/cuenta/reclamos/nuevo");
+  // jsdom no sabe cambiar de página.
+  enlace.addEventListener("click", (evento) => evento.preventDefault());
+  fireEvent.click(enlace);
+
+  expect(leerBorrador()).toEqual(reclamo);
+  expect(fetch.mock.calls.length).toBe(llamadas);
 });
 
 test("si llega al límite, avisa y devuelve la pregunta al campo", async () => {

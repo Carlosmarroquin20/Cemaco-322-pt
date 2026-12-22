@@ -1,14 +1,16 @@
+using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Cemaco.Application.Busqueda;
 using Cemaco.Application.Carrito;
 using Cemaco.Application.Productos;
+using Cemaco.Domain;
 
 namespace Cemaco.Application.Asistente;
 
 /// <summary>
 /// Lo único que el modelo puede hacer, y todo es de lectura: aunque alguien lo convenza de otra cosa, no tiene cómo
-/// cambiar un precio, el inventario ni un pedido. Sus argumentos se revisan como cualquier entrada de afuera.
+/// cambiar un precio, el inventario ni un pedido, ni enviar un reclamo. Sus argumentos se revisan como cualquier entrada de afuera.
 /// </summary>
 internal sealed class HerramientasDelAsistente(ProductoService productos, CarritoService carrito)
 {
@@ -21,6 +23,7 @@ internal sealed class HerramientasDelAsistente(ProductoService productos, Carrit
     private const string VerProducto = "ver_producto";
     private const string MostrarProductos = "mostrar_productos";
     private const string AbrirProducto = "abrir_producto";
+    private const string PrepararReclamo = "preparar_reclamo";
 
     private static readonly JsonSerializerOptions Lectura = new(JsonSerializerOptions.Web)
     {
@@ -77,6 +80,16 @@ internal sealed class HerramientasDelAsistente(ProductoService productos, Carrit
               "required": ["id"]
             }
             """)),
+        new(PrepararReclamo, "Deja listo el texto de un reclamo para que el cliente elija su pedido, lo revise y lo envíe. No lo envía.", Esquema($$"""
+            {
+              "type": "object",
+              "properties": {
+                "motivo": { "type": "string", "enum": ["{{string.Join("\", \"", Enum.GetNames<MotivoDeReclamo>())}}"] },
+                "descripcion": { "type": "string", "maxLength": {{DatosDeReclamo.DescripcionMaxima}}, "description": "Qué pasó, en primera persona y solo con lo que el cliente contó." }
+              },
+              "required": ["motivo", "descripcion"]
+            }
+            """)),
     ];
 
     /// <summary>Lo último que el modelo pidió mostrar.</summary>
@@ -84,6 +97,9 @@ internal sealed class HerramientasDelAsistente(ProductoService productos, Carrit
 
     /// <summary>El último producto publicado que el cliente pidió abrir.</summary>
     public Guid? AbrirProductoId { get; private set; }
+
+    /// <summary>El último reclamo que dejó preparado. Todavía no existe: solo el cliente lo puede enviar.</summary>
+    public DatosDeReclamo? Reclamo { get; private set; }
 
     public async Task<IReadOnlyList<ResultadoDeHerramienta>> EjecutarAsync(
         IReadOnlyList<LlamadaAHerramienta> llamadas, CancellationToken cancelacion)
@@ -110,6 +126,7 @@ internal sealed class HerramientasDelAsistente(ProductoService productos, Carrit
                 VerProducto => await VerAsync(Leer<Consulta>(llamada), cancelacion),
                 MostrarProductos => await MostrarAsync(Leer<Seleccion>(llamada), cancelacion),
                 AbrirProducto => await AbrirAsync(Leer<Consulta>(llamada), cancelacion),
+                PrepararReclamo => Preparar(Leer<DatosDeReclamo>(llamada)),
                 _ => Error("No existe esa herramienta."),
             };
         }
@@ -217,6 +234,18 @@ internal sealed class HerramientasDelAsistente(ProductoService productos, Carrit
 
         AbrirProductoId = detalle.Id;
         return new { Abierto = true, detalle.Id, detalle.Nombre };
+    }
+
+    private object Preparar(DatosDeReclamo datos)
+    {
+        var errores = new List<ValidationResult>();
+        if (!Validator.TryValidateObject(datos, new ValidationContext(datos), errores, validateAllProperties: true))
+        {
+            return Error(string.Join(' ', errores.Select(error => error.ErrorMessage)));
+        }
+
+        Reclamo = datos;
+        return new { Preparado = true, Enviado = false };
     }
 
     private static T Leer<T>(LlamadaAHerramienta llamada) =>

@@ -56,13 +56,13 @@ public sealed class AsistenteService(
             await gastos.SumarAsync(Hoy(), respuesta.Dolares, CancellationToken.None);
             if (respuesta.Llamadas.Count == 0)
             {
-                return Responder(respuesta.Texto, herramientas.Propuesta, herramientas.AbrirProductoId);
+                return Responder(respuesta.Texto, herramientas);
             }
 
             resultados = await herramientas.EjecutarAsync(respuesta.Llamadas, cancelacion);
         }
 
-        return Responder(null, herramientas.Propuesta, herramientas.AbrirProductoId);
+        return Responder(null, herramientas);
     }
 
     private async Task<bool> EstaDisponibleAsync(CancellationToken cancelacion) =>
@@ -83,15 +83,15 @@ public sealed class AsistenteService(
         return $"{Instrucciones.Base}\nEl cliente está viendo este producto: {visto}";
     }
 
-    private static RespuestaDelAsistente Responder(
-        string? texto, CarritoRevisado? propuesta, Guid? abrirProductoId)
+    private static RespuestaDelAsistente Responder(string? texto, HerramientasDelAsistente herramientas)
     {
         texto = string.IsNullOrWhiteSpace(texto) ? SinRespuesta : texto.Trim();
         // El navegador la devuelve en los mensajes siguientes, que no aceptan más que esto.
         return new(
             texto.Length > RespuestaMaxima ? texto[..RespuestaMaxima] : texto,
-            propuesta,
-            abrirProductoId);
+            herramientas.Propuesta,
+            herramientas.AbrirProductoId,
+            herramientas.Reclamo);
     }
 
     /// <summary>Los atributos ya revisaron la forma; esto depende del rol o del contenido.</summary>

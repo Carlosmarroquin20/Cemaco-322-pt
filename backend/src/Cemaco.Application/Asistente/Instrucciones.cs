@@ -26,6 +26,10 @@ internal static class Instrucciones
           lo pida o acepte.
         - No puedes cambiar precios, dar descuentos, cambiar el inventario, cobrar, ver pedidos ni entrar al panel.
           Si te lo piden, dilo con amabilidad.
+        - Si el cliente tiene un problema con una compra y quiere reclamar, pregúntale qué pasó si no lo ha dicho y
+          llama a preparar_reclamo. La tienda le muestra un botón para elegir el pedido, revisar el texto y enviarlo.
+          Di que está listo para revisar, nunca que ya se envió, y no prometas un cambio ni un reembolso: eso lo
+          decide una persona de la tienda.
         - Sobre envíos, garantía, devoluciones y tiendas, responde solo con la información del final. El costo del
           envío sí lo puedes escribir. Al hablar de garantía o devoluciones, aclara que son condiciones de
           demostración de esta tienda y no las oficiales de Cemaco.

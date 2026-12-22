@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { formatearPrecio } from "../../precio";
+import { MOTIVOS } from "../../reclamos";
+import { type BorradorDeReclamo, guardarBorrador } from "../borrador-de-reclamo";
 import { agregarAlCarrito } from "../carrito";
 import { abrirPanelDelCarrito } from "../panel-del-carrito";
 import estilos from "./asistente.module.css";
@@ -179,6 +181,32 @@ function TarjetasDePropuesta({ propuesta }: { propuesta: Propuesta }) {
   );
 }
 
+function TarjetaDeReclamo({
+  reclamo,
+  alAbrir,
+}: {
+  reclamo: BorradorDeReclamo;
+  alAbrir: () => void;
+}) {
+  return (
+    <section aria-label="Reclamo sin enviar" className={estilos.propuesta}>
+      <p className={estilos.nombre}>{MOTIVOS[reclamo.motivo]}</p>
+      <p>{reclamo.descripcion}</p>
+      <Link
+        href="/cuenta/reclamos/nuevo"
+        prefetch={false}
+        className={estilos.revisarReclamo}
+        onClick={() => {
+          guardarBorrador(reclamo);
+          alAbrir();
+        }}
+      >
+        Revisar y enviar
+      </Link>
+    </section>
+  );
+}
+
 export function Asistente() {
   const ruta = usePathname();
   const router = useRouter();
@@ -213,6 +241,11 @@ export function Asistente() {
     if (contenedor) contenedor.scrollTop = contenedor.scrollHeight;
   }, [mensajes.length, esperando]);
 
+  // En celular el chat cubre casi toda la pantalla: se minimiza para dejar ver la página que se abrió.
+  const cerrarEnCelular = () => {
+    if (window.matchMedia?.("(max-width: 639px)").matches) setAbierto(false);
+  };
+
   const enviarPregunta = async (textoPregunta: string) => {
     const pregunta = textoPregunta.trim();
     if (!pregunta || esperando || disponible === false) return;
@@ -229,8 +262,7 @@ export function Asistente() {
       setMensajes([...conPregunta, resultado.mensaje]);
       if (resultado.abrirProductoId) {
         router.push(`/productos/${resultado.abrirProductoId}`);
-        // En celular el chat cubre casi toda la pantalla: se minimiza para dejar ver el producto.
-        if (window.matchMedia?.("(max-width: 639px)").matches) setAbierto(false);
+        cerrarEnCelular();
       }
       return;
     }
@@ -343,6 +375,9 @@ export function Asistente() {
               <div className={estilos.asistente}>
                 <p>{mensaje.texto}</p>
                 {mensaje.propuesta && <TarjetasDePropuesta propuesta={mensaje.propuesta} />}
+                {mensaje.reclamo && (
+                  <TarjetaDeReclamo reclamo={mensaje.reclamo} alAbrir={cerrarEnCelular} />
+                )}
               </div>
             </div>
           ),

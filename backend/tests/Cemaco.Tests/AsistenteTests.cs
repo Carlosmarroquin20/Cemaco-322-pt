@@ -159,6 +159,41 @@ public class AsistenteTests(ApiConBase api)
     }
 
     [Fact]
+    public async Task Deja_un_reclamo_preparado_pero_no_lo_envia()
+    {
+        var modelo = new ModeloFalso(
+            Llamada("preparar_reclamo", new { motivo = "Garantia", descripcion = "La olla llegó rota." }),
+            Texto("Ya está listo para que lo revises."));
+        using var conModelo = ConModelo(modelo);
+
+        var respuesta = await ConsultarAsync(conModelo, Consulta("Mi olla llegó rota, quiero reclamar"));
+
+        var reclamo = respuesta.GetProperty("reclamo");
+        Assert.Equal("Garantia", reclamo.GetProperty("motivo").GetString());
+        Assert.Equal("La olla llegó rota.", reclamo.GetProperty("descripcion").GetString());
+        Assert.False(ResultadoUnico(modelo).GetProperty("enviado").GetBoolean());
+    }
+
+    [Theory]
+    [InlineData("""{ "motivo": "Reembolso", "descripcion": "Llegó rota" }""")]
+    [InlineData("""{ "motivo": 99, "descripcion": "Llegó rota" }""")]
+    [InlineData("""{ "motivo": "Garantia", "descripcion": " " }""")]
+    [InlineData("""{ "motivo": "Garantia" }""")]
+    [InlineData("""{ "motivo": "Garantia", "descripcion": "Llegó rota", "pedidoId": "1" }""")]
+    public async Task No_prepara_un_reclamo_con_datos_invalidos(string argumentos)
+    {
+        var modelo = new ModeloFalso(
+            new TurnoDelModelo(null, [new(null, "preparar_reclamo", JsonDocument.Parse(argumentos).RootElement)], 0m),
+            Texto("Cuéntame qué pasó."));
+        using var conModelo = ConModelo(modelo);
+
+        var respuesta = await ConsultarAsync(conModelo, Consulta("Quiero reclamar"));
+
+        Assert.True(ResultadoUnico(modelo).TryGetProperty("error", out _));
+        Assert.Equal(JsonValueKind.Null, respuesta.GetProperty("reclamo").ValueKind);
+    }
+
+    [Fact]
     public async Task Atiende_como_maximo_cinco_herramientas_por_turno()
     {
         var llamada = Llamada("buscar_productos", new { texto = "olla" }).Llamadas[0];
