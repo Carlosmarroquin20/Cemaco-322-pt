@@ -11,10 +11,30 @@
   margin-bottom: 24px;
   padding: 22px 24px;
   border: 1px solid #e2e6f0;
-  border-top: 4px solid var(--verde);
+  border-top: 4px solid var(--azul);
   border-radius: var(--radio-tarjeta);
   background: var(--fondo);
   box-shadow: 0 2px 12px rgb(16 30 141 / 6%);
+}
+
+.cabeceraPedido[data-estado="Preparando"] {
+  border-top-color: var(--naranja);
+}
+
+.cabeceraPedido[data-estado="EnCamino"] {
+  border-top-color: #2f84ed;
+}
+
+.cabeceraPedido[data-estado="ListoParaRecoger"] {
+  border-top-color: #16a38a;
+}
+
+.cabeceraPedido[data-estado="Entregado"] {
+  border-top-color: var(--verde);
+}
+
+.cabeceraPedido[data-estado="Cancelado"] {
+  border-top-color: var(--rojo);
 }
 
 .resumenCabecera {
@@ -24,7 +44,8 @@
   min-width: 0;
 }
 
-.insigniaOk {
+.insigniaOk,
+.insigniaCancelado {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -32,8 +53,16 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
+}
+
+.insigniaOk {
   color: #255900;
   background: #edf8d6;
+}
+
+.insigniaCancelado {
+  color: #9b1b32;
+  background: #fdecef;
 }
 
 .textosCabecera {
@@ -64,23 +93,59 @@
   align-items: center;
   padding: 4px 11px;
   border-radius: 999px;
-  color: #255900;
-  background: #edf8d6;
+  color: var(--azul);
+  background: #eef2ff;
   font-size: 12px;
   font-weight: 700;
-}
-
-.estadoPagado[data-estado="Cancelado"] {
-  color: #9b1b32;
-  background: #fdecef;
 }
 
 .puntoActivo {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--verde);
+  background: var(--azul);
   flex-shrink: 0;
+}
+
+.estadoPagado[data-estado="Preparando"] {
+  color: #9a4400;
+  background: #fff3e0;
+}
+
+.estadoPagado[data-estado="Preparando"] .puntoActivo {
+  background: var(--naranja);
+}
+
+.estadoPagado[data-estado="EnCamino"] {
+  color: #0b5394;
+  background: #e6f4ff;
+}
+
+.estadoPagado[data-estado="EnCamino"] .puntoActivo {
+  background: #2f84ed;
+}
+
+.estadoPagado[data-estado="ListoParaRecoger"] {
+  color: #0f5c4d;
+  background: #e6f7f2;
+}
+
+.estadoPagado[data-estado="ListoParaRecoger"] .puntoActivo {
+  background: #16a38a;
+}
+
+.estadoPagado[data-estado="Entregado"] {
+  color: #255900;
+  background: #edf8d6;
+}
+
+.estadoPagado[data-estado="Entregado"] .puntoActivo {
+  background: var(--verde);
+}
+
+.estadoPagado[data-estado="Cancelado"] {
+  color: #9b1b32;
+  background: #fdecef;
 }
 
 .estadoPagado[data-estado="Cancelado"] .puntoActivo {
@@ -116,6 +181,15 @@
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
+}
+
+.totalCabecera[data-cancelado] {
+  border-color: #f3c4cd;
+  background: #fef5f7;
+}
+
+.totalCabecera[data-cancelado] .montoTotalCabecera {
+  color: #9b1b32;
 }
 
 /* ---- Contenido en dos columnas ---- */
@@ -472,38 +546,227 @@
 /* ---- Avance del pedido ---- */
 .tarjetaAvance {
   margin-bottom: 24px;
-  padding: 22px 24px;
+  padding: 22px 20px;
   border: 1px solid #e2e6f0;
   border-radius: var(--radio-tarjeta);
   background: var(--fondo);
+  box-shadow: 0 2px 12px rgb(16 30 141 / 5%);
+}
+
+.cabeceraAvance {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.indicadorEnVivo {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  color: var(--azul);
+  background: #f1f2ff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.puntoEnVivo {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--verde);
+  flex-shrink: 0;
+  animation: pulsoEnVivo 2s ease-in-out infinite;
+}
+
+@keyframes pulsoEnVivo {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
 }
 
 .pasos {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 16px;
-  margin: 18px 0 0;
+  display: flex;
+  flex-direction: column;
+  margin: 20px 0 0;
   padding: 0;
   list-style: none;
 }
 
 .paso {
-  padding-top: 10px;
-  border-top: 4px solid #d0d7e6;
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 0 14px;
+  align-items: start;
+  padding-bottom: 22px;
   color: var(--texto-suave);
   font-size: 14px;
 }
 
-.paso[data-hecho] {
+.paso:last-child {
+  padding-bottom: 0;
+}
+
+.paso::before {
+  content: "";
+  position: absolute;
+  top: 34px;
+  bottom: 2px;
+  left: 15px;
+  width: 2px;
+  border-radius: 999px;
+  background: #d8dfee;
+}
+
+.paso:last-child::before {
+  display: none;
+}
+
+.marcadorPaso {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid #cbd5e1;
+  border-radius: 50%;
+  color: #64748b;
+  background: var(--fondo);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cuerpoPaso {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding-top: 3px;
+}
+
+.cuerpoPaso strong {
+  color: var(--texto-suave);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.cuerpoPaso span {
+  display: block;
+  color: var(--texto-suave);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+
+.paso[data-hecho]::before {
+  background: var(--verde);
+}
+
+.paso[data-hecho] .marcadorPaso {
   border-color: var(--verde);
+  color: #255900;
+  background: #edf8d6;
+}
+
+.paso[data-hecho] .cuerpoPaso strong {
   color: var(--texto);
 }
 
-.paso[data-estado="Cancelado"] {
-  border-color: var(--rojo);
+.paso[aria-current="step"]::before {
+  background: #d8dfee;
 }
 
-.paso span {
-  display: block;
-  font-size: 13px;
+.paso[aria-current="step"] .marcadorPaso {
+  border-color: var(--azul);
+  color: var(--fondo);
+  background: var(--azul);
+  box-shadow: 0 0 0 4px rgb(16 30 141 / 14%);
+}
+
+.paso[aria-current="step"] .cuerpoPaso strong {
+  color: var(--azul);
+}
+
+.paso[data-estado="Cancelado"] .marcadorPaso {
+  border-color: var(--rojo);
+  color: var(--fondo);
+  background: var(--rojo);
+  box-shadow: 0 0 0 4px rgb(179 18 45 / 16%);
+}
+
+.paso[data-estado="Cancelado"] .cuerpoPaso strong {
+  color: #9b1b32;
+}
+
+.paso[data-estado="Entregado"][aria-current="step"] .marcadorPaso {
+  border-color: #255900;
+  color: var(--fondo);
+  background: #255900;
+  box-shadow: 0 0 0 4px rgb(148 213 0 / 32%);
+}
+
+.paso[data-estado="Entregado"][aria-current="step"] .cuerpoPaso strong {
+  color: #255900;
+}
+
+.pasos[data-cancelado] .paso[data-hecho]::before {
+  background: #efbac4;
+}
+
+@media (min-width: 640px) {
+  .tarjetaAvance {
+    padding: 24px;
+  }
+
+  .pasos {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0 12px;
+  }
+
+  .paso {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-right: 12px;
+    padding-bottom: 0;
+  }
+
+  .paso:last-child {
+    padding-right: 0;
+  }
+
+  .paso::before {
+    top: 15px;
+    right: -4px;
+    bottom: auto;
+    left: 40px;
+    width: auto;
+    height: 3px;
+  }
+
+  .cuerpoPaso {
+    padding-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .puntoEnVivo {
+    animation: none;
+  }
 }

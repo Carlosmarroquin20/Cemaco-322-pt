@@ -25,6 +25,46 @@ function IconoConfirmado() {
   );
 }
 
+function IconoCancelado() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+      <path
+        d="M7 7l10 10M17 7 7 17"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function IconoPasoHecho() {
+  return (
+    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+      <path
+        d="M3.5 8.3 6.5 11.3 12.5 4.8"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function IconoPasoCancelado() {
+  return (
+    <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+      <path
+        d="M4.5 4.5 11.5 11.5M11.5 4.5l-7 7"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 function IconoCalendario() {
   return (
     <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
@@ -97,13 +137,14 @@ export default async function Page({ params }: PageProps<"/cuenta/pedidos/[id]">
         actual={`Pedido ${pedido.numero}`}
       />
 
-      <header className={estilos.cabeceraPedido}>
+      <header className={estilos.cabeceraPedido} data-estado={pedido.estado}>
         <div className={estilos.resumenCabecera}>
-          {!cancelado && (
-            <span className={estilos.insigniaOk} aria-hidden="true">
-              <IconoConfirmado />
-            </span>
-          )}
+          <span
+            className={cancelado ? estilos.insigniaCancelado : estilos.insigniaOk}
+            aria-hidden="true"
+          >
+            {cancelado ? <IconoCancelado /> : <IconoConfirmado />}
+          </span>
           <div className={estilos.textosCabecera}>
             <div className={estilos.filaTitulo}>
               <h1 className={estilos.tituloPedido}>Pedido {pedido.numero}</h1>
@@ -120,7 +161,7 @@ export default async function Page({ params }: PageProps<"/cuenta/pedidos/[id]">
           </div>
         </div>
 
-        <div className={estilos.totalCabecera}>
+        <div className={estilos.totalCabecera} data-cancelado={cancelado ? "" : undefined}>
           <span className={estilos.etiquetaTotalCabecera}>
             {cancelado ? "Total devuelto" : "Total pagado"}
           </span>
@@ -129,22 +170,39 @@ export default async function Page({ params }: PageProps<"/cuenta/pedidos/[id]">
       </header>
 
       <section aria-labelledby="titulo-avance-pedido" className={estilos.tarjetaAvance}>
-        <h2 id="titulo-avance-pedido" className={estilos.tituloSeccion}>
-          Avance
-        </h2>
-        <ol className={estilos.pasos}>
-          {pedido.pasos.map(({ estado, fecha }) => (
-            <li
-              key={estado}
-              className={estilos.paso}
-              data-hecho={fecha ? "" : undefined}
-              data-estado={estado}
-              aria-current={estado === pedido.estado ? "step" : undefined}
-            >
-              <strong>{ESTADOS[estado]}</strong>
-              <span>{fecha ? formatearFecha(fecha) : "Pendiente"}</span>
-            </li>
-          ))}
+        <div className={estilos.cabeceraAvance}>
+          <h2 id="titulo-avance-pedido" className={estilos.tituloSeccion}>
+            Avance
+          </h2>
+          {enCurso && (
+            <span className={estilos.indicadorEnVivo}>
+              <span className={estilos.puntoEnVivo} aria-hidden="true" />
+              Actualización automática
+            </span>
+          )}
+        </div>
+        <ol className={estilos.pasos} data-cancelado={cancelado ? "" : undefined}>
+          {pedido.pasos.map(({ estado, fecha }, indice) => {
+            const actual = estado === pedido.estado;
+            const esCancelado = estado === "Cancelado";
+            return (
+              <li
+                key={estado}
+                className={estilos.paso}
+                data-hecho={fecha ? "" : undefined}
+                data-estado={estado}
+                aria-current={actual ? "step" : undefined}
+              >
+                <span className={estilos.marcadorPaso} aria-hidden="true">
+                  {esCancelado ? <IconoPasoCancelado /> : fecha ? <IconoPasoHecho /> : indice + 1}
+                </span>
+                <div className={estilos.cuerpoPaso}>
+                  <strong>{ESTADOS[estado]}</strong>
+                  <span>{fecha ? formatearFecha(fecha) : "Pendiente"}</span>
+                </div>
+              </li>
+            );
+          })}
         </ol>
         {enCurso && <ActualizarSolo />}
       </section>

@@ -12,6 +12,27 @@ import estilos from "../reclamos.module.css";
 
 type Props = { pedidos: Pick<PedidoEnLista, "id" | "numero" | "creadoEn">[] };
 
+function IconoFlechaSelect() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      width="16"
+      height="16"
+      fill="none"
+      aria-hidden="true"
+      className={estilos.flechaSelect}
+    >
+      <path
+        d="M4.2 6.2 8 10l3.8-3.8"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function FormularioDeReclamo({ pedidos }: Props) {
   const router = useRouter();
   const [motivo, setMotivo] = useState("");
@@ -56,46 +77,57 @@ export function FormularioDeReclamo({ pedidos }: Props) {
         <label htmlFor="pedido" className={cuenta.etiqueta}>
           Pedido
         </label>
-        <select
-          id="pedido"
-          name="pedido"
-          required
-          defaultValue={pedidos.length === 1 ? pedidos[0]?.id : ""}
-          className={cuenta.entrada}
-        >
-          <option value="">Elige uno</option>
-          {pedidos.map(({ id, numero, creadoEn }) => (
-            <option key={id} value={id}>
-              Pedido {numero}, {formatearFecha(creadoEn)}
-            </option>
-          ))}
-        </select>
+        <div className={estilos.envoltorioSelect}>
+          <select
+            id="pedido"
+            name="pedido"
+            required
+            defaultValue={pedidos.length === 1 ? pedidos[0]?.id : ""}
+            className={`${cuenta.entrada} ${estilos.select}`}
+          >
+            <option value="">Elige uno</option>
+            {pedidos.map(({ id, numero, creadoEn }) => (
+              <option key={id} value={id}>
+                Pedido {numero}, {formatearFecha(creadoEn)}
+              </option>
+            ))}
+          </select>
+          <IconoFlechaSelect />
+        </div>
       </div>
 
       <div className={cuenta.campo}>
         <label htmlFor="motivo" className={cuenta.etiqueta}>
           Motivo
         </label>
-        <select
-          id="motivo"
-          required
-          value={motivo}
-          onChange={(evento) => setMotivo(evento.target.value)}
-          className={cuenta.entrada}
-        >
-          <option value="">Elige uno</option>
-          {Object.entries(MOTIVOS).map(([clave, texto]) => (
-            <option key={clave} value={clave}>
-              {texto}
-            </option>
-          ))}
-        </select>
+        <div className={estilos.envoltorioSelect}>
+          <select
+            id="motivo"
+            required
+            value={motivo}
+            onChange={(evento) => setMotivo(evento.target.value)}
+            className={`${cuenta.entrada} ${estilos.select}`}
+          >
+            <option value="">Elige uno</option>
+            {Object.entries(MOTIVOS).map(([clave, texto]) => (
+              <option key={clave} value={clave}>
+                {texto}
+              </option>
+            ))}
+          </select>
+          <IconoFlechaSelect />
+        </div>
       </div>
 
       <div className={cuenta.campo}>
-        <label htmlFor="descripcion" className={cuenta.etiqueta}>
-          ¿Qué pasó?
-        </label>
+        <div className={estilos.cabeceraCampo}>
+          <label htmlFor="descripcion" className={cuenta.etiqueta}>
+            ¿Qué pasó?
+          </label>
+          <span className={estilos.contadorTexto} aria-hidden="true">
+            {descripcion.length} / {TEXTO_MAXIMO}
+          </span>
+        </div>
         <textarea
           id="descripcion"
           required
@@ -103,6 +135,7 @@ export function FormularioDeReclamo({ pedidos }: Props) {
           maxLength={TEXTO_MAXIMO}
           value={descripcion}
           onChange={(evento) => setDescripcion(evento.target.value)}
+          placeholder="Describe el problema con tu pedido para poder ayudarte mejor..."
           className={`${cuenta.entrada} ${estilos.area}`}
           aria-invalid={errorDelTexto ? true : undefined}
           aria-describedby={errorDelTexto ? "error-descripcion" : "ayuda-descripcion"}

@@ -1,6 +1,177 @@
+.paginaPedidos {
+  padding-bottom: 56px;
+}
+
+/* ---- Cabecera de Mis pedidos ---- */
+.cabeceraLista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  padding: 20px 24px;
+  border: 1px solid #e2e6f0;
+  border-radius: var(--radio-tarjeta);
+  background: var(--fondo);
+  box-shadow: 0 2px 12px rgb(16 30 141 / 6%);
+}
+
+.identidadLista {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  min-width: 0;
+}
+
+.iconoCabecera {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  color: var(--azul);
+  background: #f1f2ff;
+}
+
+.textosCabecera {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.filaTitulo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  align-items: center;
+}
+
+.tituloPagina {
+  margin: 0;
+  color: var(--texto);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.contador {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  color: var(--azul);
+  background: #e7ebff;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.subtitulo {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.botonVolver {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 18px;
+  border: 1px solid #d0d7e6;
+  border-radius: 999px;
+  color: #333333;
+  background: var(--fondo);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.botonVolver:hover {
+  border-color: var(--azul);
+  color: var(--azul);
+  background: #f1f2ff;
+}
+
+/* ---- Estado vacío ---- */
+.vacio {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  padding: 48px 24px;
+  border: 1px solid #d5dff5;
+  border-radius: var(--radio-tarjeta);
+  background: var(--fondo-suave);
+  text-align: center;
+}
+
+.iconoVacio {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  color: var(--azul);
+  background: var(--fondo);
+  box-shadow: 0 2px 8px rgb(16 30 141 / 8%);
+}
+
+.mensajeVacio {
+  margin: 0;
+  color: var(--texto);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.submensajeVacio {
+  max-width: 420px;
+  margin: 0 0 8px;
+  color: var(--texto-suave);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.botonPrincipal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 24px;
+  border: 1px solid var(--azul);
+  border-radius: 999px;
+  color: var(--fondo);
+  background: var(--azul);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.botonPrincipal:hover {
+  border-color: var(--azul-oscuro);
+  background: var(--azul-oscuro);
+}
+
+/* ---- Listado de pedidos ---- */
 .lista {
   display: grid;
-  gap: 12px;
+  gap: 14px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -9,34 +180,140 @@
 .pedido {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 20px;
+  gap: 14px 20px;
   align-items: center;
-  padding: 16px 20px;
+  justify-content: space-between;
+  padding: 18px 22px;
   border: 1px solid #e2e6f0;
+  border-left: 4px solid var(--azul);
   border-radius: var(--radio-tarjeta);
+  background: var(--fondo);
+  box-shadow: 0 2px 10px rgb(16 30 141 / 5%);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
-.pedido > :first-child {
-  flex: 1 1 220px;
+.pedido:hover {
+  border-color: #c5d0f2;
+  border-left-color: var(--azul);
+  box-shadow: 0 4px 16px rgb(16 30 141 / 10%);
 }
 
-.pedido a {
-  font-weight: 700;
+.pedido[data-estado="Preparando"] {
+  border-left-color: var(--naranja);
 }
 
-.detalle {
-  margin: 2px 0 0;
+.pedido[data-estado="EnCamino"] {
+  border-left-color: #2f84ed;
+}
+
+.pedido[data-estado="ListoParaRecoger"] {
+  border-left-color: #16a38a;
+}
+
+.pedido[data-estado="Entregado"] {
+  border-left-color: var(--verde);
+}
+
+.pedido[data-estado="Cancelado"] {
+  border-left-color: var(--rojo);
+}
+
+.bloqueInfo {
+  display: flex;
+  flex: 1 1 260px;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.filaSuperior {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+}
+
+.enlacePedido {
+  color: var(--azul);
+  font-size: 17px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.enlacePedido:hover {
+  color: var(--azul-oscuro);
+  text-decoration: underline;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
   color: var(--texto-suave);
   font-size: 13px;
 }
 
+.itemMeta {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.separador {
+  color: #b4bdd1;
+}
+
+/* ---- Etiquetas de estado ---- */
 .estado {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
   padding: 4px 11px;
   border-radius: 999px;
   color: var(--azul);
-  background: #f1f2ff;
+  background: #eef2ff;
   font-size: 12px;
   font-weight: 700;
+  white-space: nowrap;
+}
+
+.puntoEstado {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--azul);
+  flex-shrink: 0;
+}
+
+.estado[data-estado="Preparando"] {
+  color: #9a4400;
+  background: #fff3e0;
+}
+
+.estado[data-estado="Preparando"] .puntoEstado {
+  background: var(--naranja);
+}
+
+.estado[data-estado="EnCamino"] {
+  color: #0b5394;
+  background: #e6f4ff;
+}
+
+.estado[data-estado="EnCamino"] .puntoEstado {
+  background: #2f84ed;
+}
+
+.estado[data-estado="ListoParaRecoger"] {
+  color: #0f5c4d;
+  background: #e6f7f2;
+}
+
+.estado[data-estado="ListoParaRecoger"] .puntoEstado {
+  background: #16a38a;
 }
 
 .estado[data-estado="Entregado"] {
@@ -44,7 +321,98 @@
   background: #edf8d6;
 }
 
+.estado[data-estado="Entregado"] .puntoEstado {
+  background: var(--verde);
+}
+
 .estado[data-estado="Cancelado"] {
   color: #9b1b32;
   background: #fdecef;
+}
+
+.estado[data-estado="Cancelado"] .puntoEstado {
+  background: var(--rojo);
+}
+
+/* ---- Total y botón de seguimiento ---- */
+.bloqueResumen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bloqueTotal {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.etiquetaTotal {
+  color: var(--texto-suave);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.montoTotal {
+  color: var(--texto);
+  font-size: 18px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.botonSeguimiento {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 38px;
+  padding: 7px 16px;
+  border: 1px solid #d0d7e6;
+  border-radius: 999px;
+  color: var(--azul);
+  background: #f8faff;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.botonSeguimiento:hover {
+  border-color: var(--azul);
+  color: var(--fondo);
+  background: var(--azul);
+}
+
+.zonaPaginacion {
+  margin-top: 24px;
+}
+
+@media (max-width: 639px) {
+  .cabeceraLista {
+    padding: 18px 16px;
+  }
+
+  .pedido {
+    padding: 16px;
+  }
+
+  .bloqueResumen {
+    width: 100%;
+    padding-top: 12px;
+    border-top: 1px solid #eef1f7;
+  }
+}
+
+@media (min-width: 640px) {
+  .bloqueTotal {
+    text-align: right;
+  }
 }
