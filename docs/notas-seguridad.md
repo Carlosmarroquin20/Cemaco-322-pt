@@ -78,6 +78,11 @@ Las razones están en el [ADR 0004](adr/0004-sesion-del-panel.md).
 - Los nombres repetidos los rechaza la base, sin distinguir mayúsculas ni tildes.
 - Su lista es pública, pero solo lleva el id y el nombre. Incluye las que no tienen productos publicados.
 
+### Historial de cambios
+- Cada cambio de un producto o una categoría guarda quién lo hizo, cuándo y qué cambió, en la misma transacción.
+- El usuario de la API puede agregar y leer registros, pero la base no le permite cambiarlos ni borrarlos.
+- Solo lo ve el Administrador; un Colaborador recibe 403.
+
 ### Tienda
 - Sin sesión solo se ve el nombre, el precio y la imagen principal de los productos publicados. No salen
   el SKU, la versión ni el inventario.
@@ -190,7 +195,7 @@ Los pasos y sus razones están en el [ADR 0005](adr/0005-imagenes-de-productos.m
 |---|---|
 | El usuario de migraciones es administrador de PostgreSQL | La imagen oficial lo crea así. Solo lo usa el contenedor de migraciones, que termina antes de que arranque la API. En producción conviene un usuario dueño únicamente de esta base. |
 | La imagen oficial de PostgreSQL tiene vulnerabilidades conocidas en `gosu` y `busybox` | No es nuestra y la CI no la revisa. `gosu` no se ejecuta, porque el contenedor ya arranca sin root, y la base no tiene salida a internet. Se corrige al actualizar la imagen. |
-| El usuario de la API puede modificar la tabla que registra las migraciones | Recibe permisos sobre todas las tablas. Podría confundir una migración futura, pero no cambiar tablas. |
+| El usuario de la API puede modificar la tabla que registra las migraciones | Recibe permisos sobre todas las tablas, salvo cambiar o borrar el historial. Podría confundir una migración futura, pero no cambiar tablas. |
 | Detrás de otro proxy se perdería la dirección del visitante | Hoy el frontend reemplaza `X-Forwarded-For` por la dirección de la conexión ([ADR 0011](adr/0011-asistente.md)). Si en el despliegue hay un proxy delante, todas las visitas tendrían su dirección y compartirían los límites del asistente, las cuentas y el pago. Habrá que confiar en la cabecera de ese proxy. El bloqueo del login sigue siendo por cuenta. |
 | Quien conozca el correo de un usuario puede mantener bloqueada su cuenta | Es el costo de bloquear por cuenta. No afecta a las sesiones ya abiertas y el bloqueo dura cinco minutos. |
 | Un ataque masivo al login puede demorar la entrada al panel | Los intentos se atienden de uno en uno. A cambio, la tienda sigue funcionando. En producción conviene un límite de peticiones antes de llegar a la API. |
@@ -210,7 +215,8 @@ Los pasos y sus razones están en el [ADR 0005](adr/0005-imagenes-de-productos.m
 | El tope diario se puede pasar por centavos | Se revisa antes de cada respuesta. Varias preguntas al mismo tiempo pueden pasarlo un poco. |
 | Los límites por visitante viven en la memoria de la API | Se reinician al reiniciarla y no se comparten si hubiera varias copias. El tope diario sí está en la base. |
 | La API sale a internet para llamar a Gemini | Está en la red `web`, que tiene salida. La base sigue en una red sin salida. |
-| No queda registro de quién cambió o eliminó un producto o una categoría | Los pedidos sí lo tienen. El resto se hará con el historial de cambios, en la fase 11. |
+| El historial de cambios no detecta lo que se haga directo en la base | Solo registra lo que pasa por el panel. Quien tenga el usuario de migraciones puede cambiarlo todo, también el historial. |
+| Quien controle la API podría agregar registros falsos al historial | No puede cambiar ni borrar los que ya están. |
 | Los bloqueos no generan ningún aviso | Se ven en la base, pero nadie se entera de un ataque en curso. En producción conviene una alerta. |
 | Las claves llegan a los contenedores como variables de entorno | Quien controle Docker puede leerlas. En producción se usará el gestor de secretos de la plataforma. |
 | La API y la base se comunican sin TLS | Ocurre dentro de una red privada de Docker. En la nube la conexión debe exigir TLS. |

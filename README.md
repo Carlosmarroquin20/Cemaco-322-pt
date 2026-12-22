@@ -3,11 +3,11 @@
 Prueba técnica: tienda en línea con una vista pública de productos y un panel de administración con
 roles. El detalle está en [docs/alcance.md](docs/alcance.md).
 
-**Estado:** fase 10 completa. Está todo lo obligatorio y los primeros extras: categorías que se administran en
-el panel, página de cada producto con similares, filtro por categoría, SKU automático, buscador con
-sugerencias, carrito sin cuenta, asistente de compras, cuentas de clientes con su tarjeta demo, pago,
-seguimiento de pedidos y páginas de servicio. Las medidas de seguridad están en [SECURITY.md](SECURITY.md).
-Faltan el despliegue y los demás extras.
+**Estado:** fase 10 completa y parte de la 11. Está todo lo obligatorio y los primeros extras: categorías que
+se administran en el panel, página de cada producto con similares, filtro por categoría, SKU automático,
+buscador con sugerencias, carrito sin cuenta, asistente de compras, cuentas de clientes con su tarjeta demo,
+pago, seguimiento de pedidos, páginas de servicio e historial de cambios. Las medidas de seguridad están en
+[SECURITY.md](SECURITY.md). Faltan el despliegue y los demás extras.
 
 ## Cómo levantarlo
 
@@ -81,8 +81,9 @@ El navegador solo habla con Next.js. El porqué está en el
 carrito, en el [ADR 0010](docs/adr/0010-carrito.md). Las del asistente están en el
 [ADR 0011](docs/adr/0011-asistente.md), las de las cuentas de clientes, en el
 [ADR 0012](docs/adr/0012-cuentas-y-tarjeta-demo.md), las del pago, en el
-[ADR 0013](docs/adr/0013-pago.md), y las del seguimiento de pedidos, en el
-[ADR 0014](docs/adr/0014-seguimiento-de-pedidos.md).
+[ADR 0013](docs/adr/0013-pago.md), las del seguimiento de pedidos, en el
+[ADR 0014](docs/adr/0014-seguimiento-de-pedidos.md), y las del historial de cambios, en el
+[ADR 0015](docs/adr/0015-historial-de-cambios.md).
 
 ## Pruebas
 
