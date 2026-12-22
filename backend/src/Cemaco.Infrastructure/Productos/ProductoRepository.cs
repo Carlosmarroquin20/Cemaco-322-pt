@@ -88,8 +88,13 @@ internal sealed class ProductoRepository(CemacoDbContext db) : IProductoReposito
 
     public void Agregar(Producto producto) => db.Add(producto);
 
-    public async Task GuardarAsync(CancellationToken cancelacion)
+    public async Task GuardarAsync(CambioDelPanel? cambio, CancellationToken cancelacion)
     {
+        if (cambio is not null)
+        {
+            db.Add(cambio);
+        }
+
         try
         {
             await db.SaveChangesAsync(cancelacion);

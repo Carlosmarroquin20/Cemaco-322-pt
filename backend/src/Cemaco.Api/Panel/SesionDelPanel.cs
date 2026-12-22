@@ -49,5 +49,6 @@ internal static class SesionDelPanel
         panel.MapImagenes();
         panel.MapCategorias();
         panel.MapPedidos();
+        panel.MapHistorial();
     }
 }

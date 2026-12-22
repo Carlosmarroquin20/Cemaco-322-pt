@@ -26,6 +26,53 @@ namespace Cemaco.Infrastructure.Migrations
 
             modelBuilder.HasSequence("NumerosDeSku");
 
+            modelBuilder.Entity("Cemaco.Domain.CambioDelPanel", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Accion")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.PrimitiveCollection<string[]>("Detalles")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.Property<string>("Elemento")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid>("ElementoId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("Fecha")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("Responsable")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ElementoId");
+
+                    b.ToTable("CambiosDelPanel", (string)null);
+                });
+
             modelBuilder.Entity("Cemaco.Domain.Categoria", b =>
                 {
                     b.Property<Guid>("Id")

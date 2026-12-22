@@ -1,12 +1,14 @@
 using Cemaco.Application.Asistente;
 using Cemaco.Application.Carrito;
 using Cemaco.Application.Categorias;
+using Cemaco.Application.Historial;
 using Cemaco.Application.Pedidos;
 using Cemaco.Application.Productos;
 using Cemaco.Application.Tarjetas;
 using Cemaco.Infrastructure.Asistente;
 using Cemaco.Infrastructure.Categorias;
 using Cemaco.Infrastructure.Clientes;
+using Cemaco.Infrastructure.Historial;
 using Cemaco.Infrastructure.Pedidos;
 using Cemaco.Infrastructure.Productos;
 using Cemaco.Infrastructure.Tarjetas;
@@ -71,6 +73,7 @@ public static class InfrastructureExtensions
         services.AddScoped<CarritoService>();
         services.AddScoped<ICategoriaRepository, CategoriaRepository>();
         services.AddScoped<CategoriaService>();
+        services.AddScoped<IHistorialRepository, HistorialRepository>();
 
         services.AddOptions<TarjetasOptions>()
             .BindConfiguration("Tarjetas")

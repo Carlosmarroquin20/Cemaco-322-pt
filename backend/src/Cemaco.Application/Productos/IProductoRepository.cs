@@ -39,6 +39,9 @@ public interface IProductoRepository
 
     void Agregar(Producto producto);
 
+    /// <summary>Guarda el producto y su registro en el historial: los dos o ninguno.</summary>
+    /// <param name="cambio">Nulo si al final nada cambió.</param>
+    /// <param name="cancelacion">Detiene el guardado si quien lo pidió ya no espera.</param>
     /// <exception cref="ConflictoException">El SKU ya existe, la categoría no, u otra persona modificó el producto.</exception>
-    Task GuardarAsync(CancellationToken cancelacion);
+    Task GuardarAsync(CambioDelPanel? cambio, CancellationToken cancelacion);
 }

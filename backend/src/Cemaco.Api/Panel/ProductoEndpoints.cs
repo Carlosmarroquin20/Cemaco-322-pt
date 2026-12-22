@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Security.Claims;
 using Cemaco.Application;
 using Cemaco.Application.Productos;
 using Cemaco.Domain;
@@ -45,21 +46,27 @@ internal static class ProductoEndpoints
             : TypedResults.NotFound();
 
     private static async Task<Created<ProductoDelPanel>> CrearAsync(
-        DatosDeProducto datos, ProductoService productos, CancellationToken cancelacion)
+        DatosDeProducto datos, ClaimsPrincipal responsable, ProductoService productos, CancellationToken cancelacion)
     {
-        var producto = await productos.CrearProductoAsync(datos, cancelacion);
+        var producto = await productos.CrearProductoAsync(datos, responsable.Identity!.Name!, cancelacion);
         return TypedResults.Created($"/api/panel/productos/{producto.Id}", producto);
     }
 
     private static async Task<Results<Ok<ProductoDelPanel>, NotFound>> ActualizarAsync(
-        Guid id, uint version, DatosDeProducto datos, ProductoService productos, CancellationToken cancelacion) =>
-        await productos.ActualizarProductoAsync(id, version, datos, cancelacion) is { } producto
+        Guid id,
+        uint version,
+        DatosDeProducto datos,
+        ClaimsPrincipal responsable,
+        ProductoService productos,
+        CancellationToken cancelacion) =>
+        await productos.ActualizarProductoAsync(
+            id, version, datos, responsable.Identity!.Name!, cancelacion) is { } producto
             ? TypedResults.Ok(producto)
             : TypedResults.NotFound();
 
     private static async Task<Results<NoContent, NotFound>> EliminarAsync(
-        Guid id, ProductoService productos, CancellationToken cancelacion) =>
-        await productos.EliminarProductoAsync(id, cancelacion)
+        Guid id, ClaimsPrincipal responsable, ProductoService productos, CancellationToken cancelacion) =>
+        await productos.EliminarProductoAsync(id, responsable.Identity!.Name!, cancelacion)
             ? TypedResults.NoContent()
             : TypedResults.NotFound();
 }

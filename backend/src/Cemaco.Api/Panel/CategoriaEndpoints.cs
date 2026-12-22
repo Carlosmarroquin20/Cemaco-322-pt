@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Cemaco.Application.Categorias;
 using Cemaco.Domain;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -22,21 +23,25 @@ internal static class CategoriaEndpoints
         TypedResults.Ok(await categorias.ListarCategoriasAsync(cancelacion));
 
     private static async Task<Created<OpcionDeCategoria>> CrearAsync(
-        DatosDeCategoria datos, CategoriaService categorias, CancellationToken cancelacion)
+        DatosDeCategoria datos, ClaimsPrincipal responsable, CategoriaService categorias, CancellationToken cancelacion)
     {
-        var categoria = await categorias.CrearCategoriaAsync(datos, cancelacion);
+        var categoria = await categorias.CrearCategoriaAsync(datos, responsable.Identity!.Name!, cancelacion);
         return TypedResults.Created($"/api/panel/categorias/{categoria.Id}", categoria);
     }
 
     private static async Task<Results<Ok<OpcionDeCategoria>, NotFound>> ActualizarAsync(
-        Guid id, DatosDeCategoria datos, CategoriaService categorias, CancellationToken cancelacion) =>
-        await categorias.ActualizarCategoriaAsync(id, datos, cancelacion) is { } categoria
+        Guid id,
+        DatosDeCategoria datos,
+        ClaimsPrincipal responsable,
+        CategoriaService categorias,
+        CancellationToken cancelacion) =>
+        await categorias.ActualizarCategoriaAsync(id, datos, responsable.Identity!.Name!, cancelacion) is { } categoria
             ? TypedResults.Ok(categoria)
             : TypedResults.NotFound();
 
     private static async Task<Results<NoContent, NotFound>> EliminarAsync(
-        Guid id, CategoriaService categorias, CancellationToken cancelacion) =>
-        await categorias.EliminarCategoriaAsync(id, cancelacion)
+        Guid id, ClaimsPrincipal responsable, CategoriaService categorias, CancellationToken cancelacion) =>
+        await categorias.EliminarCategoriaAsync(id, responsable.Identity!.Name!, cancelacion)
             ? TypedResults.NoContent()
             : TypedResults.NotFound();
 }

@@ -21,7 +21,10 @@ public class BaseDeDatosTests(ApiConBase api)
     [InlineData("CREATE TABLE intrusa (id int)")]
     [InlineData("ALTER TABLE \"Usuarios\" ADD intrusa int")]
     [InlineData("DROP TABLE \"Usuarios\"")]
-    public async Task La_API_no_puede_cambiar_las_tablas(string sql)
+    [InlineData("UPDATE \"CambiosDelPanel\" SET \"Responsable\" = 'otro'")]
+    [InlineData("DELETE FROM \"CambiosDelPanel\"")]
+    [InlineData("TRUNCATE \"CambiosDelPanel\"")]
+    public async Task La_API_no_puede_cambiar_las_tablas_ni_borrar_el_historial(string sql)
     {
         using var scope = api.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<CemacoDbContext>();

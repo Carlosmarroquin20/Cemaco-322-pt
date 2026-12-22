@@ -18,8 +18,13 @@ internal sealed class CategoriaRepository(CemacoDbContext db) : ICategoriaReposi
 
     public void Quitar(Categoria categoria) => db.Remove(categoria);
 
-    public async Task GuardarAsync(CancellationToken cancelacion)
+    public async Task GuardarAsync(CambioDelPanel? cambio, CancellationToken cancelacion)
     {
+        if (cambio is not null)
+        {
+            db.Add(cambio);
+        }
+
         try
         {
             await db.SaveChangesAsync(cancelacion);

@@ -2,6 +2,7 @@ using Cemaco.Domain;
 using Cemaco.Infrastructure.Asistente;
 using Cemaco.Infrastructure.Categorias;
 using Cemaco.Infrastructure.Clientes;
+using Cemaco.Infrastructure.Historial;
 using Cemaco.Infrastructure.Pedidos;
 using Cemaco.Infrastructure.Productos;
 using Cemaco.Infrastructure.Tarjetas;
@@ -50,5 +51,6 @@ public sealed class CemacoDbContext(DbContextOptions<CemacoDbContext> options)
         builder.ApplyConfiguration(new TarjetaConfiguration());
         builder.ApplyConfiguration(new ProductoConfiguration());
         builder.ApplyConfiguration(new PedidoConfiguration());
+        builder.ApplyConfiguration(new CambioDelPanelConfiguration());
     }
 }

@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Cemaco.Application.Productos;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -22,21 +23,39 @@ internal static class ImagenEndpoints
 
     // El cuerpo es el archivo, sin formulario: no hay nombre ni tipo enviados por el usuario en los que confiar.
     private static async Task<Results<Ok<ProductoDelPanel>, NotFound>> AgregarAsync(
-        Guid id, uint version, Stream archivo, ImagenService imagenes, CancellationToken cancelacion)
+        Guid id,
+        uint version,
+        Stream archivo,
+        ClaimsPrincipal responsable,
+        ImagenService imagenes,
+        CancellationToken cancelacion)
     {
         using var original = new MemoryStream();
         await archivo.CopyToAsync(original, cancelacion);
 
-        return Responder(await imagenes.AgregarImagenAsync(id, version, original.ToArray(), cancelacion));
+        return Responder(await imagenes.AgregarImagenAsync(
+            id, version, original.ToArray(), responsable.Identity!.Name!, cancelacion));
     }
 
     private static async Task<Results<Ok<ProductoDelPanel>, NotFound>> OrdenarAsync(
-        Guid id, uint version, Guid[] orden, ImagenService imagenes, CancellationToken cancelacion) =>
-        Responder(await imagenes.OrdenarImagenesAsync(id, version, orden, cancelacion));
+        Guid id,
+        uint version,
+        Guid[] orden,
+        ClaimsPrincipal responsable,
+        ImagenService imagenes,
+        CancellationToken cancelacion) =>
+        Responder(await imagenes.OrdenarImagenesAsync(
+            id, version, orden, responsable.Identity!.Name!, cancelacion));
 
     private static async Task<Results<Ok<ProductoDelPanel>, NotFound>> QuitarAsync(
-        Guid id, uint version, Guid imagenId, ImagenService imagenes, CancellationToken cancelacion) =>
-        Responder(await imagenes.QuitarImagenAsync(id, version, imagenId, cancelacion));
+        Guid id,
+        uint version,
+        Guid imagenId,
+        ClaimsPrincipal responsable,
+        ImagenService imagenes,
+        CancellationToken cancelacion) =>
+        Responder(await imagenes.QuitarImagenAsync(
+            id, version, imagenId, responsable.Identity!.Name!, cancelacion));
 
     private static async Task<Results<FileStreamHttpResult, NotFound>> AbrirAsync(
         Guid id, Guid imagenId, ImagenService imagenes, CancellationToken cancelacion, bool miniatura = false) =>

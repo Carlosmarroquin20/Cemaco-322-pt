@@ -1,3 +1,4 @@
+using System.Globalization;
 using Cemaco.Application.Busqueda;
 using Cemaco.Application.Categorias;
 using Cemaco.Domain;
@@ -7,6 +8,7 @@ namespace Cemaco.Application.Productos;
 public sealed class ProductoService(IProductoRepository productos, ICategoriaRepository categorias)
 {
     private const int SimilaresMaximos = 5;
+    private const string Descripcion = "Descripción";
 
     public async Task<Pagina<ProductoDelPanel>> ListarProductosAsync(
         int numero, string busqueda, string filtro, CancellationToken cancelacion)
@@ -85,16 +87,18 @@ public sealed class ProductoService(IProductoRepository productos, ICategoriaRep
     public async Task<ProductoDelPanel?> BuscarProductoAsync(Guid id, CancellationToken cancelacion) =>
         await productos.BuscarAsync(id, cancelacion) is { } producto ? ProductoDelPanel.De(producto) : null;
 
-    public async Task<ProductoDelPanel> CrearProductoAsync(DatosDeProducto datos, CancellationToken cancelacion)
+    public async Task<ProductoDelPanel> CrearProductoAsync(
+        DatosDeProducto datos, string responsable, CancellationToken cancelacion)
     {
         var producto = new Producto(await AsignarSkuAsync(datos, cancelacion));
         productos.Agregar(producto);
-        await productos.GuardarAsync(cancelacion);
+        await productos.GuardarAsync(
+            CambioDelPanel.De(producto, AccionDelPanel.Crear, responsable), cancelacion);
         return ProductoDelPanel.De(producto);
     }
 
     public async Task<ProductoDelPanel?> ActualizarProductoAsync(
-        Guid id, uint version, DatosDeProducto datos, CancellationToken cancelacion)
+        Guid id, uint version, DatosDeProducto datos, string responsable, CancellationToken cancelacion)
     {
         var producto = await productos.BuscarAsync(id, cancelacion);
         if (producto is null)
@@ -103,12 +107,16 @@ public sealed class ProductoService(IProductoRepository productos, ICategoriaRep
         }
 
         producto.ExigirVersion(version);
+        var antes = await DescribirAsync(producto, cancelacion);
         producto.Actualizar(await AsignarSkuAsync(datos, cancelacion));
-        await productos.GuardarAsync(cancelacion);
+        var detalles = Comparar(antes, await DescribirAsync(producto, cancelacion));
+        await productos.GuardarAsync(
+            detalles.Count == 0 ? null : CambioDelPanel.De(producto, AccionDelPanel.Editar, responsable, detalles),
+            cancelacion);
         return ProductoDelPanel.De(producto);
     }
 
-    public async Task<bool> EliminarProductoAsync(Guid id, CancellationToken cancelacion)
+    public async Task<bool> EliminarProductoAsync(Guid id, string responsable, CancellationToken cancelacion)
     {
         var producto = await productos.BuscarAsync(id, cancelacion);
         if (producto is null)
@@ -117,9 +125,32 @@ public sealed class ProductoService(IProductoRepository productos, ICategoriaRep
         }
 
         producto.Eliminar();
-        await productos.GuardarAsync(cancelacion);
+        await productos.GuardarAsync(
+            CambioDelPanel.De(producto, AccionDelPanel.Eliminar, responsable), cancelacion);
         return true;
     }
+
+    private async Task<(string Campo, string Valor)[]> DescribirAsync(Producto producto, CancellationToken cancelacion) =>
+    [
+        ("Nombre", producto.Nombre),
+        ("SKU", producto.Sku),
+        ("Precio", string.Create(CultureInfo.InvariantCulture, $"Q{producto.Precio:N2}")),
+        ("Inventario", producto.Inventario.ToString(CultureInfo.InvariantCulture)),
+        // Si la categoría elegida ya no existe, la base lo rechaza al guardar.
+        ("Categoría", (await categorias.BuscarAsync(producto.CategoriaId, cancelacion))?.Nombre ?? ""),
+        (Descripcion, producto.Descripcion),
+    ];
+
+    private static IReadOnlyList<string> Comparar(
+        (string Campo, string Valor)[] antes, (string Campo, string Valor)[] despues) =>
+    [
+        .. antes.Zip(despues)
+            .Where(par => par.First.Valor != par.Second.Valor)
+            // La descripción es muy larga para mostrar las dos.
+            .Select(par => par.First.Campo == Descripcion
+                ? Descripcion
+                : $"{par.First.Campo}: {par.First.Valor} → {par.Second.Valor}"),
+    ];
 
     private async Task<Pagina<Producto>> BuscarEnTiendaAsync(
         int numero, string busqueda, Guid? categoriaId, CancellationToken cancelacion)

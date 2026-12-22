@@ -6,7 +6,7 @@ public sealed class ImagenService(
     IProductoRepository productos, IConversorDeImagenes conversor, IImagenStorage storage)
 {
     public async Task<ProductoDelPanel?> AgregarImagenAsync(
-        Guid productoId, uint version, byte[] original, CancellationToken cancelacion)
+        Guid productoId, uint version, byte[] original, string responsable, CancellationToken cancelacion)
     {
         var producto = await productos.BuscarAsync(productoId, cancelacion);
         if (producto is null)
@@ -25,7 +25,9 @@ public sealed class ImagenService(
         {
             await storage.GuardarAsync(imagenId, imagen, cancelacion);
             // Sin cancelación: si se interrumpiera aquí, no se sabría si la base llegó a guardar.
-            await productos.GuardarAsync(CancellationToken.None);
+            await productos.GuardarAsync(
+                CambioDelPanel.De(producto, AccionDelPanel.Editar, responsable, "Imagen agregada"),
+                CancellationToken.None);
         }
         catch
         {
@@ -37,7 +39,11 @@ public sealed class ImagenService(
     }
 
     public async Task<ProductoDelPanel?> OrdenarImagenesAsync(
-        Guid productoId, uint version, IReadOnlyCollection<Guid> orden, CancellationToken cancelacion)
+        Guid productoId,
+        uint version,
+        IReadOnlyCollection<Guid> orden,
+        string responsable,
+        CancellationToken cancelacion)
     {
         var producto = await productos.BuscarAsync(productoId, cancelacion);
         if (producto is null)
@@ -46,13 +52,18 @@ public sealed class ImagenService(
         }
 
         producto.ExigirVersion(version);
+        var yaEstabanAsi = producto.Imagenes.SequenceEqual(orden);
         producto.OrdenarImagenes(orden);
-        await productos.GuardarAsync(cancelacion);
+        await productos.GuardarAsync(
+            yaEstabanAsi
+                ? null
+                : CambioDelPanel.De(producto, AccionDelPanel.Editar, responsable, "Orden de las imágenes"),
+            cancelacion);
         return ProductoDelPanel.De(producto);
     }
 
     public async Task<ProductoDelPanel?> QuitarImagenAsync(
-        Guid productoId, uint version, Guid imagenId, CancellationToken cancelacion)
+        Guid productoId, uint version, Guid imagenId, string responsable, CancellationToken cancelacion)
     {
         var producto = await productos.BuscarAsync(productoId, cancelacion);
         if (producto is null)
@@ -67,7 +78,8 @@ public sealed class ImagenService(
         }
 
         // Primero la base: al revés, un fallo dejaría el producto con una imagen que no existe.
-        await productos.GuardarAsync(cancelacion);
+        await productos.GuardarAsync(
+            CambioDelPanel.De(producto, AccionDelPanel.Editar, responsable, "Imagen eliminada"), cancelacion);
         await storage.BorrarAsync(imagenId);
         return ProductoDelPanel.De(producto);
     }
