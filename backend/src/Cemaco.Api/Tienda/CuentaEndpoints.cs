@@ -3,7 +3,9 @@ using System.Security.Claims;
 using Cemaco.Api.Acceso;
 using Cemaco.Application;
 using Cemaco.Application.Pedidos;
+using Cemaco.Application.Reclamos;
 using Cemaco.Application.Tarjetas;
+using Cemaco.Domain;
 using Cemaco.Infrastructure.Clientes;
 using Cemaco.Infrastructure.Usuarios;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -28,6 +30,9 @@ internal static class CuentaEndpoints
         cuenta.MapPost("/pedidos", PagarAsync).RequireRateLimiting(LimitesPorVisitante.Pagos);
         cuenta.MapGet("/pedidos", ListarPedidosAsync);
         cuenta.MapGet("/pedidos/{id:guid}", VerPedidoAsync);
+        // Sin límite por visitante: solo cabe un reclamo sin cerrar por cada pedido ya pagado.
+        cuenta.MapPost("/pedidos/{id:guid}/reclamos", ReclamarAsync);
+        cuenta.MapGet("/reclamos", ListarReclamosAsync);
     }
 
     private static async Task<NoContent> CrearAsync(
@@ -86,6 +91,23 @@ internal static class CuentaEndpoints
         await pedidos.BuscarAsync(LeerId(cliente), id, cancelacion) is { } pedido
             ? TypedResults.Ok(pedido)
             : TypedResults.NotFound();
+
+    private static async Task<Results<Ok<ReclamoDelCliente>, NotFound>> ReclamarAsync(
+        Guid id,
+        DatosDeReclamo datos,
+        ClaimsPrincipal cliente,
+        ReclamoService reclamos,
+        CancellationToken cancelacion) =>
+        await reclamos.AbrirAsync(LeerId(cliente), id, datos, cancelacion) is { } reclamo
+            ? TypedResults.Ok(reclamo)
+            : TypedResults.NotFound();
+
+    private static async Task<Ok<Pagina<ReclamoDelCliente>>> ListarReclamosAsync(
+        ClaimsPrincipal cliente,
+        ReclamoService reclamos,
+        CancellationToken cancelacion,
+        [Range(1, 10_000, ErrorMessage = "La página no es válida.")] int pagina = 1) =>
+        TypedResults.Ok(await reclamos.ListarDelClienteAsync(LeerId(cliente), pagina, cancelacion));
 
     // Siempre de la sesión y nunca de la petición: así nadie puede pedir la tarjeta o el pedido de otro.
     private static Guid LeerId(ClaimsPrincipal cliente) =>

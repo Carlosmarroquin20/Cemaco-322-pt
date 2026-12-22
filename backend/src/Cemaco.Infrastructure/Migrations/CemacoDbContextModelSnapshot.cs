@@ -229,6 +229,72 @@ namespace Cemaco.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Cemaco.Domain.Reclamo", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("AtendidoEn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("CreadoEn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Motivo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<long>("Numero")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Numero"));
+
+                    b.Property<Guid>("PedidoId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Responsable")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("Respuesta")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Numero")
+                        .IsUnique();
+
+                    b.HasIndex("PedidoId");
+
+                    b.HasIndex(new[] { "PedidoId" }, "IX_Reclamos_PedidoId_SinCerrar")
+                        .IsUnique()
+                        .HasFilter("\"Estado\" <> 'Cerrado'");
+
+                    b.ToTable("Reclamos", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Reclamos_Respuesta", "(\"Estado\" = 'Cerrado') = (\"Respuesta\" IS NOT NULL)");
+                        });
+                });
+
             modelBuilder.Entity("Cemaco.Domain.Tarjeta", b =>
                 {
                     b.Property<Guid>("ClienteId")
@@ -567,6 +633,15 @@ namespace Cemaco.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_Productos_Categorias_CategoriaId");
+                });
+
+            modelBuilder.Entity("Cemaco.Domain.Reclamo", b =>
+                {
+                    b.HasOne("Cemaco.Domain.Pedido", null)
+                        .WithMany()
+                        .HasForeignKey("PedidoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Cemaco.Domain.Tarjeta", b =>

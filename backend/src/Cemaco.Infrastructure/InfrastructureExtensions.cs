@@ -4,6 +4,7 @@ using Cemaco.Application.Categorias;
 using Cemaco.Application.Historial;
 using Cemaco.Application.Pedidos;
 using Cemaco.Application.Productos;
+using Cemaco.Application.Reclamos;
 using Cemaco.Application.Tarjetas;
 using Cemaco.Infrastructure.Asistente;
 using Cemaco.Infrastructure.Categorias;
@@ -11,6 +12,7 @@ using Cemaco.Infrastructure.Clientes;
 using Cemaco.Infrastructure.Historial;
 using Cemaco.Infrastructure.Pedidos;
 using Cemaco.Infrastructure.Productos;
+using Cemaco.Infrastructure.Reclamos;
 using Cemaco.Infrastructure.Tarjetas;
 using Cemaco.Infrastructure.Usuarios;
 using Microsoft.AspNetCore.DataProtection;
@@ -85,6 +87,8 @@ public static class InfrastructureExtensions
         services.AddScoped<IPedidoRepository, PedidoRepository>();
         services.AddScoped<PedidoService>();
         services.AddScoped<SeguimientoService>();
+        services.AddScoped<IReclamoRepository, ReclamoRepository>();
+        services.AddScoped<ReclamoService>();
 
         services.AddOptions<AsistenteOptions>().BindConfiguration("Asistente");
         services.AddSingleton<IModeloDelAsistente, ModeloGemini>();
