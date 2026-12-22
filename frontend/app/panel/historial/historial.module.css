@@ -1,0 +1,58 @@
+.marco {
+  overflow-x: auto;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.tabla th,
+.tabla td {
+  padding: 14px 18px;
+  border-bottom: 1px solid #eef1f7;
+  text-align: left;
+  vertical-align: top;
+}
+
+.tabla th {
+  background: #f1f2ff;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.accion {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: 999px;
+  color: var(--azul);
+  background: #f1f2ff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.accion[data-accion="Crear"] {
+  color: #255900;
+  background: #edf8d6;
+}
+
+.accion[data-accion="Eliminar"] {
+  color: #9b1b32;
+  background: #fdecef;
+}
+
+.tipo {
+  display: block;
+  color: var(--texto-suave);
+  font-size: 13px;
+}
+
+.detalles {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}

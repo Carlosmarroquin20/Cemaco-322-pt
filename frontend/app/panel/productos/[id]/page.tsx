@@ -33,6 +33,9 @@ export default async function Page({ params }: PageProps<"/panel/productos/[id]"
           <div>
             <h1 className={estilos.encabezadoPagina}>{producto.nombre}</h1>
             <p className={estilos.subtitulo}>SKU {producto.sku} · Edita los datos y las imágenes</p>
+            {sesion.rol === "Administrador" && (
+              <Link href={`/panel/historial?elemento=${producto.id}`}>Ver su historial</Link>
+            )}
           </div>
           <Link href="/panel" className={estilos.botonVolver}>
             <IconoFlechaIzquierda />

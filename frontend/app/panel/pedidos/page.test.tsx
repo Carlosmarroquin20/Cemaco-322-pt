@@ -40,6 +40,8 @@ test("muestra cada pedido con su estado y conserva el filtro al cambiar de pági
   const enlace = screen.getByRole("link", { name: "Pedido 1042" });
   expect(enlace.getAttribute("href")).toBe("/panel/pedidos/7");
   expect(screen.getByRole("cell", { name: "En camino" })).toBeDefined();
+  // Es solo del Administrador, y aquí entró un Colaborador.
+  expect(screen.queryByRole("link", { name: "Historial" })).toBeNull();
   expect(screen.getByRole("link", { name: "En camino" }).getAttribute("aria-current")).toBe("page");
   expect(screen.getByRole("link", { name: "Siguiente" }).getAttribute("href")).toBe(
     "?estado=EnCamino&pagina=2",
