@@ -1,18 +1,14 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { formatearPrecio } from "../../../precio";
 import { buscarProducto } from "../../consultar-productos";
-import { SITIO_CEMACO } from "../../enlaces-de-cemaco";
-import { IconoEnlaceExterno } from "../../ilustraciones-inicio";
 import { ListaDeProductos } from "../../lista-de-productos";
 import { Migas } from "../../migas";
-import { SERVICIOS_CEMACO } from "../../servicios-de-cemaco";
+import { SERVICIOS } from "../../servicios";
 import comunes from "../../tienda.module.css";
 import { AgregarAlCarrito } from "./agregar-al-carrito";
 import { Galeria } from "./galeria";
 import estilos from "./page.module.css";
-
-// Los que ayudan a decidir una compra.
-const SERVICIOS = SERVICIOS_CEMACO.slice(0, 3);
 
 type Props = PageProps<"/productos/[id]">;
 
@@ -52,24 +48,19 @@ export default async function Page({ params }: Props) {
             <AgregarAlCarrito producto={id} nombre={nombre} className={estilos.botonCarreta} />
           </div>
 
-          <ul className={estilos.servicios} aria-label="Información de servicios en cemaco.com">
-            {SERVICIOS.map(({ titulo, descripcion, destino, icono: Icono }) => (
+          {/* Los que ayudan a decidir una compra. */}
+          <ul className={estilos.servicios} aria-label="Información de servicios">
+            {SERVICIOS.slice(0, 3).map(({ titulo, descripcion, destino, icono: Icono }) => (
               <li key={titulo}>
-                <a href={new URL(destino, SITIO_CEMACO).href} className={estilos.servicio}>
+                <Link href={destino} className={estilos.servicio}>
                   <span className={estilos.iconoServicio}>
                     <Icono />
                   </span>
                   <span className={estilos.cuerpoServicio}>
-                    <span className={estilos.cabeceraServicio}>
-                      <span className={estilos.tituloServicio}>{titulo}</span>
-                      <span className={estilos.enlaceCemaco}>
-                        cemaco.com
-                        <IconoEnlaceExterno />
-                      </span>
-                    </span>
+                    <span className={estilos.tituloServicio}>{titulo}</span>
                     <span className={estilos.descripcionServicio}>{descripcion}</span>
                   </span>
-                </a>
+                </Link>
               </li>
             ))}
           </ul>

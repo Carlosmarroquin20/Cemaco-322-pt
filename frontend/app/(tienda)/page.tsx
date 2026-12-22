@@ -5,7 +5,7 @@ import { SITIO_CEMACO } from "./enlaces-de-cemaco";
 import { IconoEnlaceExterno, IconoFlechaDerecha } from "./ilustraciones-inicio";
 import { ListaDeProductos } from "./lista-de-productos";
 import estilos from "./page.module.css";
-import { SERVICIOS_CEMACO } from "./servicios-de-cemaco";
+import { SERVICIOS } from "./servicios";
 import comunes from "./tienda.module.css";
 
 const CANTIDAD_DE_MUESTRA = 5;
@@ -130,26 +130,19 @@ export default async function Page() {
 
       <section aria-labelledby="titulo-servicios" className={estilos.servicios}>
         <h2 id="titulo-servicios" className={estilos.tituloServicios}>
-          Información y servicios en cemaco.com
+          Información y servicios
         </h2>
         <div className={estilos.cuadriculaServicios}>
-          {SERVICIOS_CEMACO.map(({ titulo, descripcion, destino, icono: Icono }) => (
-            <a
-              key={titulo}
-              href={new URL(destino, SITIO_CEMACO).href}
-              className={estilos.tarjetaServicio}
-            >
+          {SERVICIOS.map(({ titulo, descripcion, destino, icono: Icono }) => (
+            <Link key={titulo} href={destino} className={estilos.tarjetaServicio}>
               <span className={estilos.iconoServicio}>
                 <Icono />
               </span>
               <span className={estilos.cuerpoServicio}>
-                <span className={estilos.tituloServicio}>
-                  {titulo}
-                  <IconoEnlaceExterno className={estilos.iconoExternoServicio} />
-                </span>
+                <span className={estilos.tituloServicio}>{titulo}</span>
                 <span className={estilos.descripcionServicio}>{descripcion}</span>
               </span>
-            </a>
+            </Link>
           ))}
         </div>
       </section>

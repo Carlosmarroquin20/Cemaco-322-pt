@@ -30,9 +30,11 @@ export const DEPARTAMENTOS = {
 };
 
 export const SERVICIOS = {
-  "Retirar en tienda": "/autoservicio",
+  "Envíos y retiro en tienda": "/servicios/envios",
+  Garantía: "/servicios/garantia",
+  Devoluciones: "/servicios/devoluciones",
+  Tiendas: "/servicios/tiendas",
   Instalaciones: "/instalaciones",
-  "Garantía total": "/garantia-total",
   "Métodos de pago": "/metodos-de-pago",
   "Servicio a empresas": "https://empresas.cemaco.com/",
   "Preguntas frecuentes": "/preguntas-frecuentes",

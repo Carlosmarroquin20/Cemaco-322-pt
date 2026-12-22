@@ -1,0 +1,47 @@
+.servicios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0;
+}
+
+.servicios a {
+  padding: 7px 15px;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.servicios a[aria-current="page"] {
+  border-color: var(--azul);
+  color: var(--fondo);
+  background: var(--azul);
+}
+
+.secciones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 16px;
+}
+
+.seccion {
+  padding: 20px;
+  border: 1px solid #e2e6f0;
+  border-radius: var(--radio-tarjeta);
+}
+
+.seccion h2 {
+  margin: 0 0 6px;
+  font-size: 17px;
+}
+
+.seccion p {
+  margin: 0;
+}
+
+.nota {
+  margin: 24px 0 0;
+  color: var(--texto-suave);
+  font-size: 13px;
+}

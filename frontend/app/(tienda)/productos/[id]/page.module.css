@@ -113,26 +113,10 @@
   min-width: 0;
 }
 
-.cabeceraServicio {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  align-items: center;
-}
-
 .tituloServicio {
   color: var(--texto);
   font-size: 14px;
   font-weight: 700;
-}
-
-.enlaceCemaco {
-  display: inline-flex;
-  gap: 4px;
-  align-items: center;
-  color: var(--azul);
-  font-size: 12px;
-  font-weight: 600;
 }
 
 .descripcionServicio {

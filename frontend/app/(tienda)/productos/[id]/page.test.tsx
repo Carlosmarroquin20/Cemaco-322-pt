@@ -130,22 +130,16 @@ test("agrega la cantidad elegida al carrito y lo confirma", async () => {
   localStorage.clear();
 });
 
-test("muestra los enlaces de servicios a cemaco.com", async () => {
+test("lleva a las páginas de servicio de esta tienda", async () => {
   responder(olla);
   render(await Page(propiedades()));
 
-  const servicios = within(
-    screen.getByRole("list", { name: "Información de servicios en cemaco.com" }),
-  );
-  expect(servicios.getByRole("link", { name: /Retirar en tienda/ }).getAttribute("href")).toBe(
-    "https://www.cemaco.com/autoservicio",
-  );
-  expect(servicios.getByRole("link", { name: /Garantía total/ }).getAttribute("href")).toBe(
-    "https://www.cemaco.com/garantia-total",
-  );
-  expect(servicios.getByRole("link", { name: /Métodos de pago/ }).getAttribute("href")).toBe(
-    "https://www.cemaco.com/metodos-de-pago",
-  );
+  const servicios = within(screen.getByRole("list", { name: "Información de servicios" }));
+  expect(servicios.getAllByRole("link").map((enlace) => enlace.getAttribute("href"))).toEqual([
+    "/servicios/envios",
+    "/servicios/garantia",
+    "/servicios/devoluciones",
+  ]);
 });
 
 test("un producto que no existe o se ocultó muestra la página de no encontrado", async () => {

@@ -3,7 +3,7 @@ import { AccesoALaCuenta } from "./acceso-a-la-cuenta";
 import { Buscador } from "./buscador";
 import { ContadorDelCarrito } from "./contador-del-carrito";
 import estilos from "./encabezado.module.css";
-import { EnlacesDeCemaco, SITIO_CEMACO } from "./enlaces-de-cemaco";
+import { EnlacesDeCemaco, resolverEnlace, SITIO_CEMACO } from "./enlaces-de-cemaco";
 import { MenuDesplegable } from "./menu-desplegable";
 import menu from "./menu-desplegable.module.css";
 import { DEPARTAMENTOS, SERVICIOS } from "./menus-de-cemaco";
@@ -13,7 +13,7 @@ const ENLACES_DE_CEMACO = [
   { texto: "Guía de regalos", destino: "/guiasderegalo", clase: estilos.pildoraRegalos },
   { texto: "Bodas y registros", destino: "/registro-de-regalos", clase: estilos.enlaceMenu },
   { texto: "Puntos Privilegio", destino: "/privilegio", clase: estilos.enlaceMenu },
-  { texto: "Tiendas", destino: "/tiendas", clase: estilos.enlaceMenu },
+  { texto: "Tiendas", destino: "/servicios/tiendas", clase: estilos.enlaceMenu },
   { texto: "Revistas", destino: "/revistas", clase: estilos.enlaceMenu },
 ];
 
@@ -71,7 +71,7 @@ export function Encabezado() {
           </li>
           {ENLACES_DE_CEMACO.map(({ texto, destino, clase }) => (
             <li key={texto}>
-              <a href={new URL(destino, SITIO_CEMACO).href} className={clase}>
+              <a href={resolverEnlace(destino)} className={clase}>
                 {texto}
               </a>
             </li>

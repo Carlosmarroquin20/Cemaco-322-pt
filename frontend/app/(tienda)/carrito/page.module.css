@@ -296,10 +296,6 @@
   font-weight: 700;
 }
 
-.iconoExterno {
-  color: var(--azul);
-}
-
 .descripcionServicio {
   color: var(--texto-suave);
   font-size: 13px;

@@ -25,7 +25,7 @@ const leerEnlaces = (zona: HTMLElement) =>
     .getAllByRole("link", { hidden: true })
     .map((enlace) => enlace.getAttribute("href"));
 
-test("el logo, Productos y Cocina y mesa se quedan en esta tienda; lo demás lleva a cemaco.com", () => {
+test("el logo, los productos y los servicios propios se quedan en esta tienda; lo demás lleva a cemaco.com", () => {
   const navegacion = screen.getByRole("navigation");
   const [productos, cocina, ...enlaces] = leerEnlaces(navegacion);
 
@@ -35,9 +35,18 @@ test("el logo, Productos y Cocina y mesa se quedan en esta tienda; lo demás lle
   expect(
     within(navegacion).getByRole("link", { name: "Cocina y mesa", hidden: true }),
   ).toBeDefined();
-  expect(enlaces).toContain("https://www.cemaco.com/tiendas");
+  expect(enlaces).toEqual(
+    expect.arrayContaining([
+      "/servicios/envios",
+      "/servicios/garantia",
+      "/servicios/devoluciones",
+      "/servicios/tiendas",
+    ]),
+  );
   expect(
-    enlaces.every((enlace) => /^https:\/\/(www|empresas)\.cemaco\.com\//.test(enlace ?? "")),
+    enlaces.every((enlace) =>
+      /^(\/servicios\/|https:\/\/(www|empresas)\.cemaco\.com\/)/.test(enlace ?? ""),
+    ),
   ).toBe(true);
 });
 
@@ -91,7 +100,8 @@ test("el footer aclara que no es el sitio oficial y no pide datos", () => {
   );
   expect(leerEnlaces(pie)).toEqual(
     expect.arrayContaining([
-      "https://www.cemaco.com/garantia-total",
+      "/servicios/garantia",
+      "https://www.cemaco.com/metodos-de-pago",
       "https://empresas.cemaco.com/",
       "mailto:tusamigos@cemaco.com",
       "tel:+50224999990",

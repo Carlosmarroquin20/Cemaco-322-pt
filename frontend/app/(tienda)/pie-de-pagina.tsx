@@ -1,4 +1,4 @@
-import { EnlacesDeCemaco, SITIO_CEMACO } from "./enlaces-de-cemaco";
+import { EnlacesDeCemaco, resolverEnlace } from "./enlaces-de-cemaco";
 import {
   IconoChatPie,
   IconoCorreoPie,
@@ -17,7 +17,7 @@ import estilos from "./pie-de-pagina.module.css";
 const whatsapp = "https://api.whatsapp.com/send/?phone=%2B50224999990";
 
 const contacto = [
-  { texto: "Tiendas", destino: "/tiendas", icono: IconoTiendaPie },
+  { texto: "Tiendas", destino: "/servicios/tiendas", icono: IconoTiendaPie },
   { texto: "tusamigos@cemaco.com", destino: "mailto:tusamigos@cemaco.com", icono: IconoCorreoPie },
   { texto: "Compra por WhatsApp", destino: whatsapp, icono: IconoWhatsappPie },
   { texto: "(502) 2499-9990", destino: "tel:+50224999990", icono: IconoTelefonoPie },
@@ -26,7 +26,7 @@ const contacto = [
 
 const servicios = {
   Instalaciones: "/instalaciones",
-  Tiendas: "/tiendas",
+  Tiendas: "/servicios/tiendas",
   Privilegio: "/privilegio",
   "Servicio a empresas": "https://empresas.cemaco.com/",
   Bodas: "/registro-de-regalos/boda",
@@ -35,12 +35,13 @@ const servicios = {
 
 const nuestrosValores = {
   Sostenibilidad: "/sostenibilidad",
-  "Garantía total": "/garantia-total",
+  Garantía: "/servicios/garantia",
   "Sistema B": "/sostenibilidad",
 };
 
 const ventaEnLinea = {
-  "Retirar en tienda": "/autoservicio",
+  "Envíos y retiro en tienda": "/servicios/envios",
+  Devoluciones: "/servicios/devoluciones",
   "Métodos de pago": "/metodos-de-pago",
   "Preguntas frecuentes": "/preguntas-frecuentes",
 };
@@ -73,7 +74,7 @@ export function PieDePagina() {
         <ul className={estilos.listaContacto}>
           {contacto.map(({ texto, destino, icono: Icono }) => (
             <li key={texto}>
-              <a href={new URL(destino, SITIO_CEMACO).href} className={estilos.enlaceContacto}>
+              <a href={resolverEnlace(destino)} className={estilos.enlaceContacto}>
                 <Icono className={estilos.iconoContacto} />
                 <span>{texto}</span>
               </a>
@@ -126,7 +127,7 @@ export function PieDePagina() {
           <div className={estilos.aviso}>
             <p className={estilos.tituloAviso}>Prueba técnica</p>
             <p className={estilos.textoAviso}>
-              Este no es el sitio oficial de Cemaco: los enlaces llevan a cemaco.com.
+              Este no es el sitio oficial de Cemaco: varios enlaces llevan a cemaco.com.
             </p>
           </div>
 

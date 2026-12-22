@@ -71,28 +71,6 @@ export function IconoEscudo({ className }: PropsSvg) {
   );
 }
 
-export function IconoAyuda({ className }: PropsSvg) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="24"
-      height="24"
-      fill="none"
-      aria-hidden="true"
-      className={className}
-    >
-      <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.8" />
-      <path
-        d="M9.6 9.5a2.4 2.4 0 1 1 3.7 2c-.8.5-1.3 1-1.3 2"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-      <circle cx="12" cy="16.5" r="0.9" fill="currentColor" />
-    </svg>
-  );
-}
-
 export function IconoFlechaDerecha({ className }: PropsSvg) {
   return (
     <svg

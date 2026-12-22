@@ -4,36 +4,9 @@ import Link from "next/link";
 import { formatearPrecio } from "../../precio";
 import { cambiarCantidad, interpretarCarrito, quitarDelCarrito } from "../carrito";
 import { useCarritoRevisado } from "../carrito-revisado";
-import { SITIO_CEMACO } from "../enlaces-de-cemaco";
-import {
-  IconoAutoservicio,
-  IconoEnlaceExterno,
-  IconoEscudo,
-  IconoTarjetaPago,
-} from "../ilustraciones-inicio";
 import { SelectorDeCantidad } from "../selector-de-cantidad";
+import { SERVICIOS } from "../servicios";
 import estilos from "./page.module.css";
-
-const SERVICIOS_CARRITO = [
-  {
-    titulo: "Retirar en tienda",
-    descripcion: "Consulta el servicio de autoservicio en cemaco.com.",
-    destino: "/autoservicio",
-    icono: IconoAutoservicio,
-  },
-  {
-    titulo: "Garantía total",
-    descripcion: "Conoce las condiciones de respaldo en cemaco.com.",
-    destino: "/garantia-total",
-    icono: IconoEscudo,
-  },
-  {
-    titulo: "Métodos de pago",
-    descripcion: "Revisa los medios aceptados en cemaco.com.",
-    destino: "/metodos-de-pago",
-    icono: IconoTarjetaPago,
-  },
-];
 
 function IconoBasurero() {
   return (
@@ -166,23 +139,16 @@ export function ContenidoDelCarrito() {
               Seguir comprando
             </Link>
             <div className={estilos.servicios}>
-              {SERVICIOS_CARRITO.map(({ titulo, descripcion, destino, icono: Icono }) => (
-                <a
-                  key={titulo}
-                  href={new URL(destino, SITIO_CEMACO).href}
-                  className={estilos.servicio}
-                >
+              {SERVICIOS.slice(0, 3).map(({ titulo, descripcion, destino, icono: Icono }) => (
+                <Link key={titulo} href={destino} className={estilos.servicio}>
                   <span className={estilos.iconoServicio}>
                     <Icono />
                   </span>
                   <span className={estilos.textoServicio}>
-                    <span className={estilos.tituloServicio}>
-                      {titulo}
-                      <IconoEnlaceExterno className={estilos.iconoExterno} />
-                    </span>
+                    <span className={estilos.tituloServicio}>{titulo}</span>
                     <span className={estilos.descripcionServicio}>{descripcion}</span>
                   </span>
-                </a>
+                </Link>
               ))}
             </div>
           </div>
