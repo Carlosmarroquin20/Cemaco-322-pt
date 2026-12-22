@@ -49,6 +49,9 @@ public sealed class PedidoService(
     public async Task<PedidoDelCliente?> BuscarAsync(Guid clienteId, Guid id, CancellationToken cancelacion) =>
         await pedidos.BuscarAsync(clienteId, id, cancelacion) is { } pedido ? PedidoDelCliente.De(pedido) : null;
 
+    public Task<Pagina<PedidoEnLista>> ListarAsync(Guid clienteId, int numero, CancellationToken cancelacion) =>
+        pedidos.ListarAsync(numero, clienteId, estado: null, cancelacion);
+
     private async Task<List<LineaDePedido>> VenderAsync(
         IReadOnlyList<LineaDeCarrito> lineas, CancellationToken cancelacion)
     {

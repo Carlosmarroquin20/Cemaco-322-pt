@@ -70,12 +70,21 @@
   font-weight: 700;
 }
 
+.estadoPagado[data-estado="Cancelado"] {
+  color: #9b1b32;
+  background: #fdecef;
+}
+
 .puntoActivo {
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: var(--verde);
   flex-shrink: 0;
+}
+
+.estadoPagado[data-estado="Cancelado"] .puntoActivo {
+  background: var(--rojo);
 }
 
 .mensajeGracias {
@@ -458,4 +467,43 @@
   .totalCabecera {
     text-align: right;
   }
+}
+
+/* ---- Avance del pedido ---- */
+.tarjetaAvance {
+  margin-bottom: 24px;
+  padding: 22px 24px;
+  border: 1px solid #e2e6f0;
+  border-radius: var(--radio-tarjeta);
+  background: var(--fondo);
+}
+
+.pasos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.paso {
+  padding-top: 10px;
+  border-top: 4px solid #d0d7e6;
+  color: var(--texto-suave);
+  font-size: 14px;
+}
+
+.paso[data-hecho] {
+  border-color: var(--verde);
+  color: var(--texto);
+}
+
+.paso[data-estado="Cancelado"] {
+  border-color: var(--rojo);
+}
+
+.paso span {
+  display: block;
+  font-size: 13px;
 }

@@ -1,19 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ESTADOS, formatearFecha } from "../../../../pedidos";
 import { formatearPrecio } from "../../../../precio";
 import { Migas } from "../../../migas";
 import comunes from "../../../tienda.module.css";
 import { leerPedido } from "../../consultar-cuenta";
+import { ActualizarSolo } from "./actualizar-solo";
 import estilos from "./pedido.module.css";
 
 export const metadata: Metadata = { title: "Tu pedido | Cemaco 322 PT" };
-
-// Con la zona horaria escrita: el servidor puede estar en otro país.
-const fecha = new Intl.DateTimeFormat("es-GT", {
-  dateStyle: "long",
-  timeStyle: "short",
-  timeZone: "America/Guatemala",
-});
 
 function IconoConfirmado() {
   return (
@@ -87,7 +82,8 @@ function IconoTarjeta() {
 
 export default async function Page({ params }: PageProps<"/cuenta/pedidos/[id]">) {
   const pedido = await leerPedido((await params).id);
-  const fechaFormateada = fecha.format(new Date(pedido.creadoEn));
+  const cancelado = pedido.estado === "Cancelado";
+  const enCurso = pedido.pasos.some((paso) => !paso.fecha);
 
   return (
     <main className={`${comunes.pagina} ${estilos.paginaPedido}`}>
@@ -95,32 +91,62 @@ export default async function Page({ params }: PageProps<"/cuenta/pedidos/[id]">
         pasos={[
           { texto: "Inicio", destino: "/" },
           { texto: "Mi cuenta", destino: "/cuenta" },
+          { texto: "Mis pedidos", destino: "/cuenta/pedidos" },
         ]}
         actual={`Pedido ${pedido.numero}`}
       />
 
       <header className={estilos.cabeceraPedido}>
         <div className={estilos.resumenCabecera}>
-          <span className={estilos.insigniaOk} aria-hidden="true">
-            <IconoConfirmado />
-          </span>
+          {!cancelado && (
+            <span className={estilos.insigniaOk} aria-hidden="true">
+              <IconoConfirmado />
+            </span>
+          )}
           <div className={estilos.textosCabecera}>
             <div className={estilos.filaTitulo}>
               <h1 className={estilos.tituloPedido}>Pedido {pedido.numero}</h1>
-              <span className={estilos.estadoPagado}>
+              <span role="status" className={estilos.estadoPagado} data-estado={pedido.estado}>
                 <span className={estilos.puntoActivo} aria-hidden="true" />
-                Pago confirmado
+                {ESTADOS[pedido.estado]}
               </span>
             </div>
-            <p className={estilos.mensajeGracias}>Recibimos tu pago. Gracias por tu compra.</p>
+            <p className={estilos.mensajeGracias}>
+              {cancelado
+                ? "Cancelamos este pedido y devolvimos el dinero a tu Tarjeta Cemaco Demo."
+                : "Recibimos tu pago. Gracias por tu compra."}
+            </p>
           </div>
         </div>
 
         <div className={estilos.totalCabecera}>
-          <span className={estilos.etiquetaTotalCabecera}>Total pagado</span>
+          <span className={estilos.etiquetaTotalCabecera}>
+            {cancelado ? "Total devuelto" : "Total pagado"}
+          </span>
           <strong className={estilos.montoTotalCabecera}>{formatearPrecio(pedido.total)}</strong>
         </div>
       </header>
+
+      <section aria-labelledby="titulo-avance-pedido" className={estilos.tarjetaAvance}>
+        <h2 id="titulo-avance-pedido" className={estilos.tituloSeccion}>
+          Avance
+        </h2>
+        <ol className={estilos.pasos}>
+          {pedido.pasos.map(({ estado, fecha }) => (
+            <li
+              key={estado}
+              className={estilos.paso}
+              data-hecho={fecha ? "" : undefined}
+              data-estado={estado}
+              aria-current={estado === pedido.estado ? "step" : undefined}
+            >
+              <strong>{ESTADOS[estado]}</strong>
+              <span>{fecha ? formatearFecha(fecha) : "Pendiente"}</span>
+            </li>
+          ))}
+        </ol>
+        {enCurso && <ActualizarSolo />}
+      </section>
 
       <div className={estilos.contenidoPedido}>
         <section aria-labelledby="titulo-productos-pedido" className={estilos.tarjetaProductos}>
@@ -185,7 +211,7 @@ export default async function Page({ params }: PageProps<"/cuenta/pedidos/[id]">
                 </span>
                 <div className={estilos.cuerpoDato}>
                   <dt>Fecha</dt>
-                  <dd>{fechaFormateada}</dd>
+                  <dd>{formatearFecha(pedido.creadoEn)}</dd>
                 </div>
               </div>
 
@@ -234,8 +260,8 @@ export default async function Page({ params }: PageProps<"/cuenta/pedidos/[id]">
         <Link href="/productos" className={estilos.botonPrincipal}>
           Seguir comprando
         </Link>
-        <Link href="/cuenta" className={estilos.botonSecundario}>
-          Volver a mi cuenta
+        <Link href="/cuenta/pedidos" className={estilos.botonSecundario}>
+          Ver mis pedidos
         </Link>
       </div>
     </main>

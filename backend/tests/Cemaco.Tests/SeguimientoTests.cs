@@ -167,6 +167,21 @@ public class SeguimientoTests(ApiConBase api)
     }
 
     [Fact]
+    public async Task Un_cliente_no_entra_a_los_pedidos_del_panel_y_solo_lista_los_suyos()
+    {
+        var (cliente, pedido) = await ComprarAsync(_aDomicilio);
+        var (otro, suyo) = await ComprarAsync(_enTienda);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await cliente.GetAsync(Panel, Cancelacion)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized,
+            (await cliente.GetAsync($"{Panel}/{pedido.Id}", Cancelacion)).StatusCode);
+        var pagina = await otro.GetFromJsonAsync<Pagina<PedidoEnLista>>(Ruta, Cancelacion);
+        Assert.Equal(suyo.Id, Assert.Single(pagina!.Elementos).Id);
+        Assert.Equal(1, pagina.Total);
+        Assert.DoesNotContain("esponsable", await cliente.GetStringAsync($"{Ruta}/{pedido.Id}", Cancelacion));
+    }
+
+    [Fact]
     public async Task Sin_token_CSRF_no_se_avanza_ni_se_cancela()
     {
         var (cliente, pedido) = await ComprarAsync(_aDomicilio);

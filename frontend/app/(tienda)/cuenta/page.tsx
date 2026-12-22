@@ -45,6 +45,19 @@ function IconoCatalogo() {
   );
 }
 
+function IconoPedidos() {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+      <path
+        d="M4 8 12 4l8 4v8l-8 4-8-4V8Zm0 0 8 4 8-4M12 12v8"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export default async function Page() {
   // La tarjeta exige sesión: sin ella, lleva a iniciarla.
   const [tarjeta, correo] = await Promise.all([leerTarjeta(), leerCorreo()]);
@@ -83,6 +96,18 @@ export default async function Page() {
               Accesos rápidos
             </h2>
             <div className={estilos.accesos}>
+              <Link href="/cuenta/pedidos" className={estilos.acceso}>
+                <span className={estilos.iconoAcceso} aria-hidden="true">
+                  <IconoPedidos />
+                </span>
+                <span className={estilos.textoAcceso}>
+                  <span className={estilos.tituloAcceso}>Mis pedidos</span>
+                  <span className={estilos.descripcionAcceso}>
+                    Mira tus compras y en qué va cada una.
+                  </span>
+                </span>
+              </Link>
+
               <Link href="/carrito" className={estilos.acceso}>
                 <span className={estilos.iconoAcceso} aria-hidden="true">
                   <IconoCarrito />

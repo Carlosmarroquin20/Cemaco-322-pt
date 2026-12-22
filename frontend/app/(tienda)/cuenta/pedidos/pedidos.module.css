@@ -1,0 +1,50 @@
+.lista {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pedido {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  align-items: center;
+  padding: 16px 20px;
+  border: 1px solid #e2e6f0;
+  border-radius: var(--radio-tarjeta);
+}
+
+.pedido > :first-child {
+  flex: 1 1 220px;
+}
+
+.pedido a {
+  font-weight: 700;
+}
+
+.detalle {
+  margin: 2px 0 0;
+  color: var(--texto-suave);
+  font-size: 13px;
+}
+
+.estado {
+  padding: 4px 11px;
+  border-radius: 999px;
+  color: var(--azul);
+  background: #f1f2ff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.estado[data-estado="Entregado"] {
+  color: #255900;
+  background: #edf8d6;
+}
+
+.estado[data-estado="Cancelado"] {
+  color: #9b1b32;
+  background: #fdecef;
+}

@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using Cemaco.Api.Acceso;
+using Cemaco.Application;
 using Cemaco.Application.Pedidos;
 using Cemaco.Application.Tarjetas;
 using Cemaco.Infrastructure.Clientes;
@@ -25,6 +26,7 @@ internal static class CuentaEndpoints
         cuenta.MapGet("/tarjeta", VerTarjetaAsync);
         cuenta.MapPost("/tarjeta/datos", RevelarTarjetaAsync);
         cuenta.MapPost("/pedidos", PagarAsync).RequireRateLimiting(LimitesPorVisitante.Pagos);
+        cuenta.MapGet("/pedidos", ListarPedidosAsync);
         cuenta.MapGet("/pedidos/{id:guid}", VerPedidoAsync);
     }
 
@@ -71,6 +73,13 @@ internal static class CuentaEndpoints
     private static async Task<Ok<PedidoDelCliente>> PagarAsync(
         PedidoNuevo pedido, ClaimsPrincipal cliente, PedidoService pedidos, CancellationToken cancelacion) =>
         TypedResults.Ok(await pedidos.PagarAsync(LeerId(cliente), pedido, cancelacion));
+
+    private static async Task<Ok<Pagina<PedidoEnLista>>> ListarPedidosAsync(
+        ClaimsPrincipal cliente,
+        PedidoService pedidos,
+        CancellationToken cancelacion,
+        [Range(1, 10_000, ErrorMessage = "La página no es válida.")] int pagina = 1) =>
+        TypedResults.Ok(await pedidos.ListarAsync(LeerId(cliente), pagina, cancelacion));
 
     private static async Task<Results<Ok<PedidoDelCliente>, NotFound>> VerPedidoAsync(
         Guid id, ClaimsPrincipal cliente, PedidoService pedidos, CancellationToken cancelacion) =>
