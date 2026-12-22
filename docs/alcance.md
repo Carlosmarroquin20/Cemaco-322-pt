@@ -135,11 +135,13 @@ reclamos (E).
 | 8 | Carrito sin cuenta | E |
 | 9 | Asistente | E |
 | 10 | Cuentas, pago, pedidos y páginas de servicio | E |
-| 11 | Historial, reclamos y MCP de solo lectura | E |
+| 11 | Historial y reclamos | E |
 | 12 | Revisión final y `SECURITY.md` | O |
 
 El despliegue no bloquea a las demás fases y se puede hacer en otro momento. El asistente va después del
 carrito, porque propone agregar productos en él.
+
+El MCP de solo lectura era parte de la fase 11 y quedó en pausa. No bloquea a la fase 12.
 
 Al terminar la fase 4 se cumplen todas las funciones obligatorias. Durante el desarrollo, cada
 medida de seguridad se anota en `docs/notas-seguridad.md`; de ahí sale `SECURITY.md`.
