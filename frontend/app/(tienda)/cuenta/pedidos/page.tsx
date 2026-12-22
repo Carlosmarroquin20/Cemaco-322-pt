@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { formatearFecha } from "../../../fecha";
 import { Paginacion } from "../../../paginacion";
-import { ESTADOS, formatearFecha } from "../../../pedidos";
+import { ESTADOS } from "../../../pedidos";
 import { formatearPrecio } from "../../../precio";
 import { Migas } from "../../migas";
 import comunes from "../../tienda.module.css";

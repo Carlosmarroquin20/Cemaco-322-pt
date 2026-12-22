@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { formatearFecha } from "../../../fecha";
 import {
   ESTADOS,
   type EstadoDePedido,
-  formatearFecha,
   type LineaDePedido,
   type PedidoEnLista,
 } from "../../../pedidos";

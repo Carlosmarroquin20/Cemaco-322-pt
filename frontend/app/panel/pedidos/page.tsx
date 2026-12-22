@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { formatearFecha } from "../../fecha";
 import { type Pagina, Paginacion } from "../../paginacion";
-import { ESTADOS, formatearFecha, type PedidoEnLista } from "../../pedidos";
+import { ESTADOS, type PedidoEnLista } from "../../pedidos";
 import { formatearPrecio } from "../../precio";
 import { consultar } from "../consultar";
 import { Encabezado } from "../encabezado";
