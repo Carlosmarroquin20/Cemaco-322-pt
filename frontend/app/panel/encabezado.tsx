@@ -9,7 +9,7 @@ export function Encabezado({
   actual = "productos",
 }: {
   sesion: Sesion;
-  actual?: "productos" | "categorias";
+  actual?: "productos" | "categorias" | "pedidos";
 }) {
   return (
     <header className={estilos.encabezado}>
@@ -30,6 +30,9 @@ export function Encabezado({
             aria-current={actual === "categorias" ? "page" : undefined}
           >
             Categorías
+          </Link>
+          <Link href="/panel/pedidos" aria-current={actual === "pedidos" ? "page" : undefined}>
+            Pedidos
           </Link>
           <Link
             href="/productos"

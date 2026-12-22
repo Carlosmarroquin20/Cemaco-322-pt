@@ -1,0 +1,116 @@
+.marco {
+  overflow-x: auto;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.tabla th,
+.tabla td {
+  padding: 14px 18px;
+  border-bottom: 1px solid #eef1f7;
+  text-align: left;
+}
+
+.tabla th {
+  background: #f1f2ff;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.estado {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: 999px;
+  color: var(--azul);
+  background: #f1f2ff;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.estado[data-estado="Entregado"] {
+  color: #255900;
+  background: #edf8d6;
+}
+
+.estado[data-estado="Cancelado"] {
+  color: #9b1b32;
+  background: #fdecef;
+}
+
+.diseno {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+}
+
+.tarjeta {
+  padding: 22px 24px;
+  border: 1px solid #e2e6f0;
+  border-radius: var(--radio-tarjeta);
+  background: var(--fondo);
+}
+
+.tarjeta h2 {
+  margin: 0 0 14px;
+  font-size: 17px;
+}
+
+.columna {
+  display: grid;
+  gap: 24px;
+}
+
+.datos {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+.datos dt {
+  color: var(--texto-suave);
+  font-size: 13px;
+}
+
+.datos dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.historial {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.historial span {
+  display: block;
+  color: var(--texto-suave);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.acciones > [role="alert"] {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+@media (min-width: 960px) {
+  .diseno {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+}
