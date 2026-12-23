@@ -209,6 +209,9 @@ Los pasos y sus razones están en el [ADR 0005](adr/0005-imagenes-de-productos.m
 - Trivy revisa dependencias, Dockerfiles y nuestras imágenes en cada push y cada semana. Una
   vulnerabilidad alta o crítica detiene la CI; en las imágenes, solo si ya tiene arreglo.
 - La CI solo tiene permiso de lectura. Las acciones están fijadas por SHA.
+- El despliegue automático (`despliegue.yml`) corre solo cuando `Calidad` pasa en `main`, sin acciones de terceros,
+  con `permissions: {}`, huella del servidor fijada (`StrictHostKeyChecking=yes`) y una llave SSH restringida en
+  `authorized_keys` a ejecutar únicamente `/usr/local/bin/desplegar-cemaco` (sin shell ni reenvío de puertos).
 
 ## Riesgos conocidos
 
