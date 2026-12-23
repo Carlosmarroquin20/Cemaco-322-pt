@@ -4,7 +4,8 @@ import estilos from "./encabezado.module.css";
 import { IconoUsuarioPanel } from "./iconos-panel";
 import type { Sesion } from "./sesion";
 
-type SeccionPanel = "productos" | "categorias" | "pedidos" | "reclamos" | "historial" | "usuarios";
+type SeccionPanel =
+  "productos" | "categorias" | "pedidos" | "reclamos" | "historial" | "usuarios" | "contrasena";
 
 function IconoNuevaPestana() {
   return (
@@ -161,6 +162,28 @@ function IconoHistorial() {
   );
 }
 
+function IconoLlave() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      width="14"
+      height="14"
+      fill="none"
+      aria-hidden="true"
+      className={estilos.iconoExterno}
+    >
+      <circle cx="5.5" cy="8" r="2.7" stroke="currentColor" strokeWidth="1.5" />
+      <path
+        d="M8.2 8h5.3m-1.8 0v2.1m-2-2.1v1.5"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 function IconoUsuarios() {
   return (
     <svg
@@ -201,18 +224,6 @@ export function Encabezado({
           </div>
 
           <div className={estilos.utilidades}>
-            <Link
-              href="/productos"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={estilos.verTienda}
-            >
-              <span>Ver tienda</span>
-              <IconoNuevaPestana />
-            </Link>
-
-            <span className={estilos.divisor} aria-hidden="true" />
-
             <p className={estilos.usuario}>
               <IconoUsuarioPanel className={estilos.iconoUsuario} />
               <span className={estilos.correo}>{sesion.correo}</span>
@@ -228,7 +239,30 @@ export function Encabezado({
               </span>
             </p>
 
-            <BotonSalir sesion="/api/panel/sesion" destino="/panel/login" />
+            <span className={estilos.divisor} aria-hidden="true" />
+
+            <div className={estilos.accionesUsuario}>
+              <Link
+                href="/productos"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={estilos.verTienda}
+              >
+                <span>Ver tienda</span>
+                <IconoNuevaPestana />
+              </Link>
+
+              <Link
+                href="/panel/contrasena"
+                aria-current={actual === "contrasena" ? "page" : undefined}
+                className={estilos.enlaceCuenta}
+              >
+                <IconoLlave />
+                <span>Cambiar contraseña</span>
+              </Link>
+
+              <BotonSalir sesion="/api/panel/sesion" destino="/panel/login" />
+            </div>
           </div>
         </div>
       </header>

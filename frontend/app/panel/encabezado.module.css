@@ -48,15 +48,23 @@
 .utilidades {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 14px;
+  gap: 8px 14px;
   align-items: center;
 }
 
-.verTienda {
+.accionesUsuario {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.verTienda,
+.enlaceCuenta {
   display: inline-flex;
   gap: 6px;
   align-items: center;
-  padding: 6px 13px;
+  padding: 6px 12px;
   border: 1px solid rgb(255 255 255 / 28%);
   border-radius: 999px;
   color: rgb(255 255 255 / 94%);
@@ -70,10 +78,17 @@
     color 0.15s ease;
 }
 
-.verTienda:hover {
+.verTienda:hover,
+.enlaceCuenta:hover {
   border-color: rgb(255 255 255 / 65%);
   color: var(--fondo);
   background: rgb(255 255 255 / 14%);
+}
+
+.enlaceCuenta[aria-current="page"] {
+  border-color: rgb(148 213 0 / 75%);
+  color: var(--fondo);
+  background: rgb(148 213 0 / 20%);
 }
 
 .iconoExterno {
@@ -253,18 +268,37 @@
 
 @media (max-width: 639px) {
   .interiorSuperior {
-    padding: 10px 16px;
+    gap: 8px;
+    min-height: 0;
+    padding: 8px 14px;
+  }
+
+  .logo {
+    padding: 2px 0 2px 32px;
+    background-size: 24px;
+    font-size: 18px;
   }
 
   .utilidades {
     width: 100%;
-    justify-content: space-between;
-    padding-top: 8px;
+    gap: 6px;
+    padding-top: 6px;
     border-top: 1px solid rgb(255 255 255 / 14%);
   }
 
   .usuario {
-    order: 2;
     flex-basis: 100%;
+    font-size: 12px;
+  }
+
+  .accionesUsuario {
+    gap: 6px;
+  }
+
+  .verTienda,
+  .enlaceCuenta,
+  .franjaSuperior button {
+    padding: 4px 10px;
+    font-size: 12px;
   }
 }
