@@ -149,7 +149,9 @@ Las razones están en el [ADR 0017](adr/0017-usuarios-del-panel.md).
   - Cada mensaje permite hasta 4 llamadas al modelo, 5 herramientas por turno y 2048 tokens de salida.
   - El tope es de US$1 al día. Al llegar, la API responde 503 y la tienda sigue.
 - **Dirección del visitante:** no se puede falsificar. El frontend reemplaza `X-Forwarded-For` por la dirección
-  de la conexión, y una prueba lo comprueba.
+  de la conexión, y una prueba lo comprueba. En despliegue detrás de Cloudflare Tunnel y Workers VPC
+  (`compose.produccion.yaml`), `CONFIAR_CABECERA_IP=x-visitante-ip` toma la dirección que el Worker copia
+  desde `CF-Connecting-IP`; sigue siendo segura porque el frontend no expone ningún puerto público.
 - **Datos:** no se guardan conversaciones ni se registran mensajes. La base solo guarda cuánto se gastó cada día.
 - **Fallas:** si el proveedor falla, la API responde 503 sin detalles. El registro anota solo el tipo de error.
 

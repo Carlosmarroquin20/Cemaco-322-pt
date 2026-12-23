@@ -1,0 +1,45 @@
+# Uso en servidor detrás de Cloudflare Tunnel + Workers VPC:
+#   docker compose -f compose.yaml -f compose.produccion.yaml up -d --build
+#
+# Mantiene todos los servicios endurecidos, sin puertos públicos y con reinicio automático.
+
+x-endurecido: &endurecido
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  db:
+    restart: unless-stopped
+
+  api:
+    restart: unless-stopped
+
+  frontend:
+    restart: unless-stopped
+    environment:
+      # Seguro porque frontend solo escucha en 127.0.0.1 y en la red interna de Docker:
+      # el tráfico público entra únicamente por el Worker de Cloudflare a través del túnel,
+      # que sobrescribe esta cabecera con CF-Connecting-IP.
+      CONFIAR_CABECERA_IP: x-visitante-ip
+    networks:
+      web:
+        ipv4_address: 172.30.0.10
+
+  tunel:
+    <<: *endurecido
+    image: cloudflare/cloudflared:2026.12.2@sha256:1984c699f48667554b8249e4f4953bf3d217ec20a9f6974a3770fb79712087e4
+    restart: unless-stopped
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?Falta en el archivo .env}
+    networks: [web]
+    depends_on:
+      frontend:
+        condition: service_healthy
+
+networks:
+  web:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
