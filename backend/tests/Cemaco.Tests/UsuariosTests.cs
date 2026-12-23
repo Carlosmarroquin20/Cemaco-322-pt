@@ -15,7 +15,9 @@ public class UsuariosTests(ApiConBase api)
 {
     private const string Usuarios = "/api/panel/usuarios";
     private const string Sesion = "/api/panel/sesion";
+    private const string RutaContrasena = "/api/panel/contrasena";
     private const string Inicial = "clave-inicial-de-prueba";
+    private const string Nueva = "clave-nueva-de-prueba";
 
     private static CancellationToken Cancelacion => TestContext.Current.CancellationToken;
 
@@ -201,6 +203,65 @@ public class UsuariosTests(ApiConBase api)
             (ApiConBase.CorreoAdministrador, "Usuario", usuario.Correo),
             (Leer(cambio, "responsable"), Leer(cambio, "elemento"), Leer(cambio, "nombre"))));
         Assert.DoesNotContain(Inicial, historial.GetRawText());
+    }
+
+    [Fact]
+    public async Task Cambiar_la_contrasena_cierra_las_demas_sesiones_y_conserva_la_actual()
+    {
+        var administrador = await EntrarComoAsync(ApiConBase.CorreoAdministrador, ApiConBase.Contrasena);
+        var usuario = await CrearAsync(administrador);
+        var aqui = await EntrarComoAsync(usuario.Correo, Inicial);
+        var enOtroEquipo = await EntrarComoAsync(usuario.Correo, Inicial);
+
+        var cambio = await aqui.EnviarConTokenAsync(
+            HttpMethod.Put, RutaContrasena, new { actual = Inicial, nueva = Nueva });
+
+        Assert.Equal(HttpStatusCode.NoContent, cambio.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await aqui.GetAsync(Sesion, Cancelacion)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await enOtroEquipo.GetAsync(Sesion, Cancelacion)).StatusCode);
+        Assert.Equal(
+            HttpStatusCode.Unauthorized, (await api.CrearClienteDelPanel().EntrarAsync(usuario.Correo, Inicial)).StatusCode);
+        Assert.Equal(
+            HttpStatusCode.NoContent, (await api.CrearClienteDelPanel().EntrarAsync(usuario.Correo, Nueva)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Sin_la_contrasena_actual_no_se_cambia_y_los_fallos_bloquean_la_cuenta()
+    {
+        var administrador = await EntrarComoAsync(ApiConBase.CorreoAdministrador, ApiConBase.Contrasena);
+        var usuario = await CrearAsync(administrador);
+        var colaborador = await EntrarComoAsync(usuario.Correo, Inicial);
+
+        for (var i = 0; i < 5; i++)
+        {
+            var fallo = await colaborador.EnviarConTokenAsync(
+                HttpMethod.Put, RutaContrasena, new { actual = "clave-incorrecta", nueva = Nueva });
+            Assert.Equal(HttpStatusCode.Forbidden, fallo.StatusCode);
+        }
+
+        var yaBloqueada = await colaborador.EnviarConTokenAsync(
+            HttpMethod.Put, RutaContrasena, new { actual = Inicial, nueva = Nueva });
+
+        Assert.Equal(HttpStatusCode.Forbidden, yaBloqueada.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await colaborador.GetAsync(Sesion, Cancelacion)).StatusCode);
+    }
+
+    [Fact]
+    public async Task La_contrasena_nueva_tambien_se_valida_y_no_se_cambia_sin_sesion_ni_token()
+    {
+        var administrador = await EntrarComoAsync(ApiConBase.CorreoAdministrador, ApiConBase.Contrasena);
+        var colaborador = await EntrarComoAsync((await CrearAsync(administrador)).Correo, Inicial);
+
+        var corta = await colaborador.EnviarConTokenAsync(
+            HttpMethod.Put, RutaContrasena, new { actual = Inicial, nueva = "corta" });
+        var sinToken = await colaborador.PutAsJsonAsync(
+            RutaContrasena, new { actual = Inicial, nueva = Nueva }, Cancelacion);
+        var sinSesion = await api.CrearClienteDelPanel().EnviarConTokenAsync(
+            HttpMethod.Put, RutaContrasena, new { actual = Inicial, nueva = Nueva });
+
+        Assert.Equal(HttpStatusCode.BadRequest, corta.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, sinToken.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, sinSesion.StatusCode);
     }
 
     [Fact]
