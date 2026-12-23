@@ -78,8 +78,19 @@ Las razones están en el [ADR 0004](adr/0004-sesion-del-panel.md).
 - Los nombres repetidos los rechaza la base, sin distinguir mayúsculas ni tildes.
 - Su lista es pública, pero solo lleva el id y el nombre. Incluye las que no tienen productos publicados.
 
+### Usuarios del panel
+Las razones están en el [ADR 0017](adr/0017-usuarios-del-panel.md).
+
+- Solo el Administrador ve, crea y suspende cuentas; un Colaborador recibe 403.
+- Desde el panel solo se crean Colaboradores. Si alguien envía otro rol a la API, se ignora.
+- Suspender cierra al instante las sesiones abiertas. Al intentar entrar, el mensaje es el mismo que si la cuenta no
+  existiera, y fallar la contraseña no acorta la suspensión.
+- Un Administrador no se puede suspender desde el panel, ni a sí mismo.
+- Cambiar la contraseña exige la actual, aunque haya sesión. Los fallos cuentan para el bloqueo y las sesiones en otros
+  equipos se cierran.
+
 ### Historial de cambios
-- Cada cambio de un producto o una categoría guarda quién lo hizo, cuándo y qué cambió, en la misma transacción.
+- Cada cambio de un producto, una categoría o un usuario guarda quién lo hizo, cuándo y qué cambió, en la misma transacción.
 - El usuario de la API puede agregar y leer registros, pero la base no le permite cambiarlos ni borrarlos.
 - Solo lo ve el Administrador; un Colaborador recibe 403.
 
@@ -226,6 +237,7 @@ Los pasos y sus razones están en el [ADR 0005](adr/0005-imagenes-de-productos.m
 | La API sale a internet para llamar a Gemini | Está en la red `web`, que tiene salida. La base sigue en una red sin salida. |
 | El historial de cambios no detecta lo que se haga directo en la base | Solo registra lo que pasa por el panel. Quien tenga el usuario de migraciones puede cambiarlo todo, también el historial. |
 | Quien controle la API podría agregar registros falsos al historial | No puede cambiar ni borrar los que ya están. |
+| El Administrador conoce la contraseña inicial de cada Colaborador | Podría entrar en su nombre hasta que la cambie. La pantalla pide cambiarla, pero no obliga. En producción se invita por correo para que cada quien elija la suya. |
 | Los bloqueos no generan ningún aviso | Se ven en la base, pero nadie se entera de un ataque en curso. En producción conviene una alerta. |
 | Las claves llegan a los contenedores como variables de entorno | Quien controle Docker puede leerlas. En producción se usará el gestor de secretos de la plataforma. |
 | La API y la base se comunican sin TLS | Ocurre dentro de una red privada de Docker. En la nube la conexión debe exigir TLS. |

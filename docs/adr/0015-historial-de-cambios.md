@@ -33,4 +33,6 @@ quién lo hizo, cuándo y qué valor tenía. Los pedidos ya guardaban a su respo
 - **Las ventas y las cancelaciones no aparecen aquí,** aunque cambian el inventario. Están en los pedidos.
 - **De la descripción solo se guarda que cambió,** no el texto anterior: puede tener 2000 caracteres.
 - **No hay registros anteriores a esta fase.** No se inventaron para los productos que ya existían.
+- **Los usuarios se agregaron después:** también queda quién crea, suspende o reactiva una cuenta
+  ([ADR 0017](0017-usuarios-del-panel.md)).
 - **El historial crece sin límite.** Son pocas filas por día; si llegara a pesar, habría que archivar las viejas.

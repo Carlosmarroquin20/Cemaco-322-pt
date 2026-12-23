@@ -77,6 +77,7 @@ justifica.
 8. Bloqueo temporal tras varios intentos fallidos. El mensaje no revela si el correo existe.
 9. Los permisos se verifican siempre en el backend. Ocultar un botón es solo comodidad visual.
 10. El primer administrador se crea con variables de entorno. No hay usuarios ni claves por defecto.
+    Desde el panel, un Administrador crea y suspende Colaboradores (E).
 
 ### Compra (E)
 11. El carrito funciona sin cuenta. Para continuar el pedido se pide sesión y el carrito se conserva.
@@ -135,7 +136,7 @@ reclamos (E).
 | 8 | Carrito sin cuenta | E |
 | 9 | Asistente | E |
 | 10 | Cuentas, pago, pedidos y páginas de servicio | E |
-| 11 | Historial y reclamos | E |
+| 11 | Historial, reclamos y usuarios del panel | E |
 | 12 | Revisión final y `SECURITY.md` | O |
 
 El despliegue no bloquea a las demás fases y se puede hacer en otro momento. El asistente va después del
