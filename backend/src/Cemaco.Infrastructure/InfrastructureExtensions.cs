@@ -6,6 +6,7 @@ using Cemaco.Application.Pedidos;
 using Cemaco.Application.Productos;
 using Cemaco.Application.Reclamos;
 using Cemaco.Application.Tarjetas;
+using Cemaco.Application.Usuarios;
 using Cemaco.Infrastructure.Asistente;
 using Cemaco.Infrastructure.Categorias;
 using Cemaco.Infrastructure.Clientes;
@@ -69,6 +70,8 @@ public static class InfrastructureExtensions
 
         services.AddOptions<CuentasInicialesOptions>().BindConfiguration("CuentasIniciales");
         services.AddScoped<CuentasIniciales>();
+        services.AddScoped<IUsuarioRepository, UsuarioRepository>();
+        services.AddScoped<UsuarioService>();
 
         services.AddScoped<IProductoRepository, ProductoRepository>();
         services.AddScoped<ProductoService>();

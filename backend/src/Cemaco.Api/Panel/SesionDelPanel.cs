@@ -51,5 +51,6 @@ internal static class SesionDelPanel
         panel.MapPedidos();
         panel.MapReclamos();
         panel.MapHistorial();
+        panel.MapUsuarios();
     }
 }

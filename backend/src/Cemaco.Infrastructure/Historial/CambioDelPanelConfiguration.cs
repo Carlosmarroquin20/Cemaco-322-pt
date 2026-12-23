@@ -14,7 +14,8 @@ internal sealed class CambioDelPanelConfiguration : IEntityTypeConfiguration<Cam
         cambio.Property(c => c.Responsable).HasMaxLength(256);
         cambio.Property(c => c.Accion).HasConversion<string>().HasMaxLength(20);
         cambio.Property(c => c.Elemento).HasConversion<string>().HasMaxLength(20);
-        cambio.Property(c => c.Nombre).HasMaxLength(DatosDeProducto.NombreMaximo);
+        // El de un usuario es su correo, que puede ser más largo que el nombre de un producto.
+        cambio.Property(c => c.Nombre).HasMaxLength(256);
         // Sin llave foránea: una categoría se borra de verdad y su historial debe quedar.
         cambio.HasIndex(c => c.ElementoId);
     }

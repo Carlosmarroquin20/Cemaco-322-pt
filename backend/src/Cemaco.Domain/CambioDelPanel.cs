@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace Cemaco.Domain;
 
-/// <summary>Lo que alguien del personal hizo con un producto o una categoría.</summary>
+/// <summary>Lo que alguien del personal hizo con un producto, una categoría o un usuario.</summary>
 /// <param name="Responsable">Su correo.</param>
 /// <param name="Accion">Qué hizo.</param>
 /// <param name="Elemento">Con qué lo hizo.</param>
@@ -38,6 +38,8 @@ public enum AccionDelPanel
     Crear,
     Editar,
     Eliminar,
+    Suspender,
+    Reactivar,
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<ElementoDelPanel>))]
@@ -45,4 +47,5 @@ public enum ElementoDelPanel
 {
     Producto,
     Categoria,
+    Usuario,
 }

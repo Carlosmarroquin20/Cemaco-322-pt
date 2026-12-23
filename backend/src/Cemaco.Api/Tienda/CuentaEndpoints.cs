@@ -114,19 +114,6 @@ internal static class CuentaEndpoints
         Guid.Parse(cliente.FindFirstValue(ClaimTypes.NameIdentifier)!);
 }
 
-public sealed record CuentaNueva(
-    [Required(ErrorMessage = "Escribe el correo.")]
-    [MaxLength(256, ErrorMessage = "El correo es demasiado largo.")]
-    // Las partes no se repiten ni se solapan, así que un texto largo no puede volverla lenta.
-    [RegularExpression(@"[^@\s\p{Cc}]+@[^@\s\p{Cc}]+", ErrorMessage = "Escribe un correo como nombre@ejemplo.com.")]
-    string Correo,
-    [Required(ErrorMessage = "Escribe la contraseña.")]
-    [StringLength(
-        Usuario.ContrasenaMaxima,
-        MinimumLength = Usuario.ContrasenaMinima,
-        ErrorMessage = "La contraseña debe tener entre {2} y {1} caracteres.")]
-    string Contrasena);
-
 public sealed record Confirmacion(
     [Required(ErrorMessage = "Escribe la contraseña.")]
     [MaxLength(Usuario.ContrasenaMaxima, ErrorMessage = "La contraseña es demasiado larga.")]
