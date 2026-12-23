@@ -129,6 +129,24 @@
   background: var(--rojo);
 }
 
+.accion[data-accion="Suspender"] {
+  color: #9a4400;
+  background: #fff3e0;
+}
+
+.accion[data-accion="Suspender"] .puntoAccion {
+  background: var(--naranja);
+}
+
+.accion[data-accion="Reactivar"] {
+  color: #0f5c4d;
+  background: #e6f7f2;
+}
+
+.accion[data-accion="Reactivar"] .puntoAccion {
+  background: #16a38a;
+}
+
 /* ---- Elemento modificado ---- */
 .enlaceElemento {
   display: inline-block;
@@ -159,6 +177,11 @@
 .tipo[data-tipo="Categoria"] {
   color: #0b5394;
   background: #e6f4ff;
+}
+
+.tipo[data-tipo="Usuario"] {
+  color: #5b21b6;
+  background: #f3e8ff;
 }
 
 /* ---- Lista de cambios aplicados ---- */

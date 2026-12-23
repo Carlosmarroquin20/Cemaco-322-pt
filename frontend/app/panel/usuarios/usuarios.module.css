@@ -1,0 +1,501 @@
+/* ---- Resumen superior de usuarios ---- */
+.resumenUsuarios {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.puntoSuspendido {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--rojo);
+  flex-shrink: 0;
+}
+
+/* ---- Distribución principal ---- */
+.diseno,
+.disenoContrasena {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+}
+
+/* ---- Tarjetas ---- */
+.tarjeta {
+  min-width: 0;
+  padding: 22px 24px;
+  border: 1px solid #e2e6f0;
+  border-radius: var(--radio-tarjeta);
+  background: var(--fondo);
+  box-shadow: 0 4px 16px rgb(16 30 141 / 5%);
+}
+
+.tarjetaDestacada {
+  border-top: 4px solid var(--azul);
+}
+
+.tarjeta h2 {
+  margin: 0;
+  color: var(--texto);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.cabeceraTarjeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.tituloConIcono {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+}
+
+.iconoTarjeta,
+.iconoTarjetaVerde {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+
+.iconoTarjeta {
+  color: var(--azul);
+  background: #eef2ff;
+}
+
+.iconoTarjetaVerde {
+  color: #255900;
+  background: #edf8d6;
+}
+
+.subtituloTarjeta {
+  margin: 2px 0 0;
+  color: var(--texto-suave);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.contadorSeccion {
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: var(--azul);
+  background: #f1f2ff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ---- Formularios ---- */
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cabeceraCampo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.campo label {
+  margin: 0;
+  color: var(--texto);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.etiquetaVisible {
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: #0b5394;
+  background: #e6f4ff;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.campo input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1px solid var(--borde-campo);
+  border-radius: 8px;
+  color: var(--texto);
+  background: var(--fondo);
+  font: inherit;
+  font-size: 16px;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.campo input:focus {
+  border-color: var(--azul);
+  box-shadow: 0 0 0 3px rgb(16 30 141 / 12%);
+}
+
+.campo input[aria-invalid="true"] {
+  border-color: var(--rojo);
+  background: #fff7f8;
+}
+
+.campoContrasena {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.campo input.entradaContrasena {
+  padding-right: 46px;
+}
+
+.botonOjo {
+  position: absolute;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  color: var(--texto-suave);
+  background: transparent;
+}
+
+.botonOjo:hover {
+  color: var(--azul);
+  background: #f1f2ff;
+}
+
+.ayuda,
+.errorCampo {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.ayuda {
+  color: var(--texto-suave);
+}
+
+.errorCampo {
+  color: var(--rojo);
+  font-weight: 600;
+}
+
+.aviso {
+  margin: 0;
+  padding: 11px 14px;
+  border: 1px solid #cce69d;
+  border-left: 4px solid var(--verde);
+  border-radius: 10px;
+  color: #255900;
+  background: #f4fbe6;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.aviso:empty {
+  display: none;
+}
+
+.alertaError {
+  flex-basis: 100%;
+  margin: 0;
+  padding: 11px 14px;
+  border: 1px solid #f2c2cb;
+  border-left: 4px solid var(--rojo);
+  border-radius: 10px;
+  color: #8f1429;
+  background: #fdecef;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.botonPrincipal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 10px 24px;
+  border: 1px solid var(--azul);
+  border-radius: 999px;
+  color: var(--fondo);
+  background: var(--azul);
+  font-size: 14px;
+  font-weight: 700;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.botonPrincipal:hover:not(:disabled) {
+  border-color: var(--azul-oscuro);
+  background: var(--azul-oscuro);
+}
+
+/* ---- Consejos de contraseña ---- */
+.listaConsejos {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #333333;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.listaConsejos li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.puntoConsejo {
+  width: 7px;
+  height: 7px;
+  margin-top: 7px;
+  border-radius: 50%;
+  background: var(--verde);
+  flex-shrink: 0;
+}
+
+/* ---- Lista de personal ---- */
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 14px;
+  align-items: center;
+  padding: 14px 16px;
+  border: 1px solid #e6eaf3;
+  border-radius: 12px;
+  background: var(--fondo);
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.fila:hover {
+  border-color: #cdd6f4;
+  background: #fafcff;
+}
+
+.fila[data-suspendido] {
+  border-color: #f0d5db;
+  background: #fffafb;
+}
+
+.avatarUsuario {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--azul);
+  background: #eef2ff;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.avatarUsuario[data-rol="Administrador"] {
+  color: var(--fondo);
+  background: var(--azul);
+}
+
+.avatarUsuario[data-suspendido] {
+  color: #9b1b32;
+  background: #fdecef;
+}
+
+.datos {
+  display: flex;
+  flex: 1 1 210px;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.correo {
+  color: var(--texto);
+  font-size: 14px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.metaUsuario {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+}
+
+.etiquetaRol {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  color: #475467;
+  background: #eef1f6;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.etiquetaRol[data-rol="Administrador"] {
+  color: var(--azul);
+  background: #eef2ff;
+}
+
+.puntoRolAdmin {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--verde);
+  flex-shrink: 0;
+}
+
+.enlaceHistorial {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  color: var(--texto-suave);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.enlaceHistorial:hover {
+  color: var(--azul);
+  text-decoration: underline;
+}
+
+.accionesFila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.estado {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  color: #255900;
+  background: #edf8d6;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.puntoEstado {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--verde);
+  flex-shrink: 0;
+}
+
+.estado[data-suspendido] {
+  color: #9b1b32;
+  background: #fdecef;
+}
+
+.estado[data-suspendido] .puntoEstado {
+  background: var(--rojo);
+}
+
+.botonSuspender {
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+
+.botonReactivar {
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid #c9d5f4;
+  border-radius: 999px;
+  color: var(--azul);
+  background: #f5f7ff;
+  font-size: 13px;
+  font-weight: 700;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.botonReactivar:hover:not(:disabled) {
+  border-color: var(--azul);
+  color: var(--fondo);
+  background: var(--azul);
+}
+
+@media (max-width: 639px) {
+  .resumenUsuarios {
+    grid-template-columns: 1fr;
+  }
+
+  .tarjeta {
+    padding: 18px 16px;
+  }
+
+  .accionesFila {
+    width: 100%;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px solid #eef1f7;
+  }
+}
+
+@media (min-width: 900px) {
+  .diseno {
+    grid-template-columns: 360px minmax(0, 1fr);
+  }
+
+  .disenoContrasena {
+    grid-template-columns: minmax(0, 500px) minmax(280px, 1fr);
+  }
+}

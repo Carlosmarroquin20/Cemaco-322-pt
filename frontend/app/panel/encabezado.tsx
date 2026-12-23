@@ -4,7 +4,7 @@ import estilos from "./encabezado.module.css";
 import { IconoUsuarioPanel } from "./iconos-panel";
 import type { Sesion } from "./sesion";
 
-type SeccionPanel = "productos" | "categorias" | "pedidos" | "reclamos" | "historial";
+type SeccionPanel = "productos" | "categorias" | "pedidos" | "reclamos" | "historial" | "usuarios";
 
 function IconoNuevaPestana() {
   return (
@@ -161,6 +161,27 @@ function IconoHistorial() {
   );
 }
 
+function IconoUsuarios() {
+  return (
+    <svg
+      viewBox="0 0 18 18"
+      width="16"
+      height="16"
+      fill="none"
+      aria-hidden="true"
+      className={estilos.iconoSeccion}
+    >
+      <circle cx="9" cy="6" r="2.8" stroke="currentColor" strokeWidth="1.5" />
+      <path
+        d="M3.6 15c.7-2.6 2.7-4 5.4-4s4.7 1.4 5.4 4"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export function Encabezado({
   sesion,
   actual = "productos",
@@ -234,13 +255,22 @@ export function Encabezado({
             <span>Reclamos</span>
           </Link>
           {sesion.rol === "Administrador" && (
-            <Link
-              href="/panel/historial"
-              aria-current={actual === "historial" ? "page" : undefined}
-            >
-              <IconoHistorial />
-              <span>Historial</span>
-            </Link>
+            <>
+              <Link
+                href="/panel/historial"
+                aria-current={actual === "historial" ? "page" : undefined}
+              >
+                <IconoHistorial />
+                <span>Historial</span>
+              </Link>
+              <Link
+                href="/panel/usuarios"
+                aria-current={actual === "usuarios" ? "page" : undefined}
+              >
+                <IconoUsuarios />
+                <span>Usuarios</span>
+              </Link>
+            </>
           )}
         </nav>
       </div>

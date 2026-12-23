@@ -12,8 +12,14 @@ import estilos from "./historial.module.css";
 
 export const metadata: Metadata = { title: "Historial | Cemaco 322 PT" };
 
-const ACCIONES = { Crear: "Creó", Editar: "Editó", Eliminar: "Eliminó" };
-const ELEMENTOS = { Producto: "Producto", Categoria: "Categoría" };
+const ACCIONES = {
+  Crear: "Creó",
+  Editar: "Editó",
+  Eliminar: "Eliminó",
+  Suspender: "Suspendió",
+  Reactivar: "Reactivó",
+};
+const ELEMENTOS = { Producto: "Producto", Categoria: "Categoría", Usuario: "Usuario" };
 const POR_PAGINA = 20;
 
 type Cambio = {
@@ -80,7 +86,7 @@ export default async function Page({ searchParams }: PageProps<"/panel/historial
               Historial <span className={comunes.contador}>{cambios.total}</span>
             </h1>
             <p className={comunes.subtitulo}>
-              Quién creó, editó o eliminó productos y categorías. Las ventas están en Pedidos.
+              Quién cambió productos, categorías y usuarios. Las ventas están en Pedidos.
             </p>
           </div>
           {elemento && (
@@ -115,7 +121,7 @@ export default async function Page({ searchParams }: PageProps<"/panel/historial
                     <th scope="col">Fecha</th>
                     <th scope="col">Persona</th>
                     <th scope="col">Acción</th>
-                    <th scope="col">Producto o categoría</th>
+                    <th scope="col">Elemento</th>
                     <th scope="col">Qué cambió</th>
                   </tr>
                 </thead>
