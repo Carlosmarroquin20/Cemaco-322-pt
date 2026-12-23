@@ -247,3 +247,132 @@ export function IconoPinterest({ className }: PropsIcono) {
     </svg>
   );
 }
+
+export function SelloOpiniones({ className }: PropsIcono) {
+  return (
+    <svg
+      viewBox="0 0 120 120"
+      width="104"
+      height="104"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+    >
+      <circle cx="60" cy="60" r="50" fill="#ffffff" stroke="#111111" strokeWidth="2" />
+      <circle
+        cx="60"
+        cy="60"
+        r="45.5"
+        stroke="#111111"
+        strokeWidth="1.2"
+        strokeDasharray="1.8 2.8"
+      />
+      <text
+        x="60"
+        y="43"
+        textAnchor="middle"
+        fill="#000000"
+        fontSize="24"
+        fontWeight="800"
+        fontFamily="sans-serif"
+      >
+        643K
+      </text>
+      <path
+        d="M30 49.5 31.7 53l3.8.5-2.8 2.7.7 3.8-3.4-1.8-3.4 1.8.7-3.8-2.8-2.7 3.8-.5 1.7-3.5Zm15 0 1.7 3.5 3.8.5-2.8 2.7.7 3.8-3.4-1.8-3.4 1.8.7-3.8-2.8-2.7 3.8-.5 1.7-3.5Zm15 0 1.7 3.5 3.8.5-2.8 2.7.7 3.8-3.4-1.8-3.4 1.8.7-3.8-2.8-2.7 3.8-.5 1.7-3.5Zm15 0 1.7 3.5 3.8.5-2.8 2.7.7 3.8-3.4-1.8-3.4 1.8.7-3.8-2.8-2.7 3.8-.5 1.7-3.5Zm15 0 1.7 3.5 3.8.5-2.8 2.7.7 3.8-3.4-1.8-3.4 1.8.7-3.8-2.8-2.7 3.8-.5 1.7-3.5Z"
+        fill="#f5c518"
+      />
+      <path
+        d="M8 66h18v26H8l6-13-6-13Zm104 0H94v26h18l-6-13 6-13Z"
+        fill="#ffffff"
+        stroke="#111111"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+      <rect
+        x="21"
+        y="63"
+        width="78"
+        height="34"
+        rx="2"
+        fill="#ffffff"
+        stroke="#111111"
+        strokeWidth="1.8"
+      />
+      <text
+        x="60"
+        y="78"
+        textAnchor="middle"
+        fill="#000000"
+        fontSize="13.5"
+        fontWeight="800"
+        fontFamily="sans-serif"
+      >
+        Opiniones
+      </text>
+      <text
+        x="60"
+        y="91"
+        textAnchor="middle"
+        fill="#000000"
+        fontSize="11"
+        fontWeight="700"
+        fontFamily="sans-serif"
+      >
+        certificadas
+      </text>
+    </svg>
+  );
+}
+
+export function SelloEmpresaB({ className }: PropsIcono) {
+  return (
+    <svg
+      viewBox="0 0 74 114"
+      width="62"
+      height="96"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+    >
+      <text
+        x="37"
+        y="15"
+        textAnchor="middle"
+        fill="#ffffff"
+        fontSize="13"
+        fontWeight="700"
+        fontFamily="sans-serif"
+      >
+        Empresa
+      </text>
+      <circle cx="37" cy="54" r="27.5" stroke="#ffffff" strokeWidth="3.2" />
+      <text
+        x="37"
+        y="67"
+        textAnchor="middle"
+        fill="#ffffff"
+        fontSize="38"
+        fontWeight="700"
+        fontFamily="sans-serif"
+      >
+        B
+      </text>
+      <text x="64" y="83" fill="#ffffff" fontSize="8" fontFamily="sans-serif">
+        ®
+      </text>
+      <rect x="11" y="90" width="52" height="3.2" fill="#ffffff" />
+      <text
+        x="37"
+        y="108"
+        textAnchor="middle"
+        fill="#ffffff"
+        fontSize="12"
+        fontWeight="700"
+        fontFamily="sans-serif"
+      >
+        Certificada
+      </text>
+    </svg>
+  );
+}

@@ -51,9 +51,9 @@
   display: grid;
   grid-template-columns: 1fr;
   gap: 24px;
-  max-width: 1220px;
+  max-width: 1260px;
   margin: 0 auto;
-  padding: 28px 20px 32px;
+  padding: 28px 20px 28px;
 }
 
 .marca {
@@ -146,46 +146,100 @@
 .bloqueDerecho {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  justify-content: space-between;
-  padding-top: 16px;
+  gap: 18px;
+  align-items: center;
+  padding-top: 18px;
   border-top: 1px solid rgb(255 255 255 / 18%);
 }
 
-.aviso {
-  padding: 14px 16px;
-  border: 1px solid rgb(255 255 255 / 22%);
-  border-radius: 12px;
-  background: rgb(255 255 255 / 8%);
+.selloOpiniones {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--fondo);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 20%);
 }
 
-.tituloAviso {
-  margin: 0 0 4px;
+.bloqueEmpresaB {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  width: 100%;
+  max-width: 340px;
+}
+
+.iconoEmpresaB {
+  flex-shrink: 0;
+}
+
+.textoEmpresaB {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: right;
+}
+
+.tituloEmpresaB {
+  margin: 0;
   color: var(--fondo);
   font-size: 14px;
   font-weight: 700;
+  line-height: 1.25;
 }
 
-.textoAviso {
+.descripcionEmpresaB {
   margin: 0;
-  color: rgb(255 255 255 / 90%);
+  color: rgb(255 255 255 / 92%);
   font-size: 12px;
-  line-height: 1.45;
+  line-height: 1.4;
+}
+
+.enlaceConoceMas {
+  align-self: flex-end;
+  margin-top: 2px;
+  font-size: 12px;
+  text-decoration: underline;
+}
+
+.pie .enlaceConoceMas {
+  text-decoration: underline;
+}
+
+.legal {
+  width: 100%;
 }
 
 .legal ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 24px;
+  gap: 8px 28px;
   justify-content: center;
 }
 
 .legal a {
   display: inline-block;
   padding: 2px 0;
-  color: rgb(255 255 255 / 90%);
+  color: rgb(255 255 255 / 92%);
   font-size: 11px;
   text-decoration: underline;
+}
+
+.franjaAviso {
+  padding: 12px 20px;
+  border-top: 1px solid rgb(255 255 255 / 16%);
+  background: rgb(3 4 78 / 28%);
+  text-align: center;
+}
+
+.textoAviso {
+  max-width: 1260px;
+  margin: 0 auto;
+  color: rgb(255 255 255 / 90%);
+  font-size: 12px;
+  line-height: 1.45;
 }
 
 .grupo a:hover {
@@ -210,10 +264,10 @@
 
 @media (min-width: 1024px) {
   .cuerpo {
-    grid-template-columns: 230px minmax(0, 1fr) 260px;
-    gap: 40px;
+    grid-template-columns: 220px minmax(0, 1fr) 330px;
+    gap: 32px;
     align-items: start;
-    padding: 36px 24px 36px;
+    padding: 34px 24px 30px;
   }
 
   .columnaApilada {
@@ -221,12 +275,16 @@
   }
 
   .bloqueDerecho {
+    align-items: flex-end;
     padding-top: 0;
     border-top: 0;
-    align-self: stretch;
+  }
+
+  .selloOpiniones {
+    margin-right: 12px;
   }
 
   .legal ul {
-    justify-content: flex-start;
+    justify-content: flex-end;
   }
 }

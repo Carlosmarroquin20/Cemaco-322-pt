@@ -11,6 +11,8 @@ import {
   IconoWhatsappPie,
   IconoX,
   IconoYouTube,
+  SelloEmpresaB,
+  SelloOpiniones,
 } from "./iconos-pie";
 import estilos from "./pie-de-pagina.module.css";
 
@@ -124,11 +126,22 @@ export function PieDePagina() {
         </div>
 
         <div className={estilos.bloqueDerecho}>
-          <div className={estilos.aviso}>
-            <p className={estilos.tituloAviso}>Prueba técnica</p>
-            <p className={estilos.textoAviso}>
-              Este no es el sitio oficial de Cemaco: varios enlaces llevan a cemaco.com.
-            </p>
+          <div className={estilos.selloOpiniones}>
+            <SelloOpiniones />
+          </div>
+
+          <div className={estilos.bloqueEmpresaB}>
+            <SelloEmpresaB className={estilos.iconoEmpresaB} />
+            <div className={estilos.textoEmpresaB}>
+              <p className={estilos.tituloEmpresaB}>Somos una empresa B</p>
+              <p className={estilos.descripcionEmpresaB}>
+                Estamos orgullosos de ser reconocidos por los más altos estándares de sostenibilidad
+                social y ambiental.
+              </p>
+              <a href={resolverEnlace("/sostenibilidad")} className={estilos.enlaceConoceMas}>
+                Conoce más
+              </a>
+            </div>
           </div>
 
           <div className={estilos.legal}>
@@ -140,6 +153,13 @@ export function PieDePagina() {
             />
           </div>
         </div>
+      </div>
+
+      <div className={estilos.franjaAviso}>
+        <p className={estilos.textoAviso}>
+          <strong>Prueba técnica.</strong> Este no es el sitio oficial de Cemaco: varios enlaces
+          llevan a cemaco.com.
+        </p>
       </div>
     </footer>
   );
