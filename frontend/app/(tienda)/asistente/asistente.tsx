@@ -118,7 +118,13 @@ function IconoEnviar() {
   );
 }
 
-function TarjetasDePropuesta({ propuesta }: { propuesta: Propuesta }) {
+function TarjetasDePropuesta({
+  propuesta,
+  alAbrirProducto,
+}: {
+  propuesta: Propuesta;
+  alAbrirProducto: () => void;
+}) {
   const [agregados, setAgregados] = useState<string[]>([]);
   const [lleno, setLleno] = useState(false);
 
@@ -150,7 +156,11 @@ function TarjetasDePropuesta({ propuesta }: { propuesta: Propuesta }) {
               </span>
               <div className={estilos.cuerpoTarjeta}>
                 <div className={estilos.datos}>
-                  <Link href={`/productos/${productoId}`} className={estilos.nombre}>
+                  <Link
+                    href={`/productos/${productoId}`}
+                    className={estilos.nombre}
+                    onClick={alAbrirProducto}
+                  >
                     {nombre}
                   </Link>
                   <span className={estilos.precioTarjeta}>
@@ -181,6 +191,20 @@ function TarjetasDePropuesta({ propuesta }: { propuesta: Propuesta }) {
   );
 }
 
+function IconoReclamo() {
+  return (
+    <svg viewBox="0 0 18 18" width="16" height="16" fill="none" aria-hidden="true">
+      <path
+        d="M3 4.2h12v8.2H9l-3.6 2.8v-2.8H3V4.2Zm6 2.2v2.6m0 1.6v.01"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 function TarjetaDeReclamo({
   reclamo,
   alAbrir,
@@ -189,9 +213,15 @@ function TarjetaDeReclamo({
   alAbrir: () => void;
 }) {
   return (
-    <section aria-label="Reclamo sin enviar" className={estilos.propuesta}>
-      <p className={estilos.nombre}>{MOTIVOS[reclamo.motivo]}</p>
-      <p>{reclamo.descripcion}</p>
+    <section aria-label="Reclamo sin enviar" className={estilos.tarjetaReclamo}>
+      <div className={estilos.cabeceraReclamo}>
+        <span className={estilos.tituloReclamo}>
+          <IconoReclamo />
+          <span className={estilos.motivoReclamo}>{MOTIVOS[reclamo.motivo]}</span>
+        </span>
+        <span className={estilos.etiquetaBorrador}>Sin enviar</span>
+      </div>
+      <p className={estilos.textoReclamo}>{reclamo.descripcion}</p>
       <Link
         href="/cuenta/reclamos/nuevo"
         prefetch={false}
@@ -218,16 +248,34 @@ export function Asistente() {
   const [esperando, setEsperando] = useState(false);
   const [aviso, setAviso] = useState<keyof typeof AVISOS>();
   const campo = useRef<HTMLTextAreaElement>(null);
+  const botonAbrir = useRef<HTMLButtonElement>(null);
+  const botonCerrar = useRef<HTMLButtonElement>(null);
+  const estuvoAbierto = useRef(false);
   const listaMensajes = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!abierto) return;
-    campo.current?.focus();
+    if (!abierto) {
+      if (estuvoAbierto.current) {
+        estuvoAbierto.current = false;
+        botonAbrir.current?.focus();
+      }
+      return;
+    }
+    estuvoAbierto.current = true;
+    // En pantallas táctiles evita desplegar el teclado virtual encima de las preguntas rápidas.
+    const tactil = window.matchMedia?.("(pointer: coarse)").matches;
+    if (tactil) botonCerrar.current?.focus();
+    else campo.current?.focus();
+
+    document.documentElement.classList.add("sin-scroll-asistente");
     const cerrarConEscape = (evento: KeyboardEvent) => {
       if (evento.key === "Escape") setAbierto(false);
     };
     window.addEventListener("keydown", cerrarConEscape);
-    return () => window.removeEventListener("keydown", cerrarConEscape);
+    return () => {
+      document.documentElement.classList.remove("sin-scroll-asistente");
+      window.removeEventListener("keydown", cerrarConEscape);
+    };
   }, [abierto]);
 
   useEffect(() => {
@@ -288,6 +336,7 @@ export function Asistente() {
   if (!abierto) {
     return (
       <button
+        ref={botonAbrir}
         type="button"
         aria-label="Asistente"
         title="Asistente IA"
@@ -295,6 +344,7 @@ export function Asistente() {
         onClick={() => setAbierto(true)}
       >
         <IconoChispas className={estilos.iconoFlotante} />
+        {mensajes.length > 0 && <span className={estilos.puntoConversacion} aria-hidden="true" />}
       </button>
     );
   }
@@ -321,6 +371,7 @@ export function Asistente() {
           </h2>
         </div>
         <button
+          ref={botonCerrar}
           type="button"
           aria-label="Cerrar el asistente"
           className={estilos.cerrar}
@@ -374,7 +425,12 @@ export function Asistente() {
               <IconoAvatar />
               <div className={estilos.asistente}>
                 <p>{mensaje.texto}</p>
-                {mensaje.propuesta && <TarjetasDePropuesta propuesta={mensaje.propuesta} />}
+                {mensaje.propuesta && (
+                  <TarjetasDePropuesta
+                    propuesta={mensaje.propuesta}
+                    alAbrirProducto={cerrarEnCelular}
+                  />
+                )}
                 {mensaje.reclamo && (
                   <TarjetaDeReclamo reclamo={mensaje.reclamo} alAbrir={cerrarEnCelular} />
                 )}
@@ -427,7 +483,9 @@ export function Asistente() {
             className={estilos.campoTexto}
             onChange={(evento) => setTexto(evento.target.value)}
             onKeyDown={(evento) => {
-              if (evento.key === "Enter" && !evento.shiftKey) enviar(evento);
+              if (evento.key === "Enter" && !evento.shiftKey && !evento.nativeEvent.isComposing) {
+                enviar(evento);
+              }
             }}
           />
           <button
@@ -440,10 +498,20 @@ export function Asistente() {
             <IconoEnviar />
           </button>
         </form>
-        <p className={estilos.nota}>
-          No escribas datos personales. El asistente puede equivocarse: el precio vigente es el de
-          las tarjetas y el carrito.
-        </p>
+        <div className={estilos.pieNotas}>
+          <p className={estilos.nota}>
+            No escribas datos personales. El asistente puede equivocarse: el precio vigente es el de
+            las tarjetas y el carrito.
+          </p>
+          {texto.length >= 350 && (
+            <span
+              className={texto.length >= 460 ? estilos.contadorAlto : estilos.contador}
+              aria-hidden="true"
+            >
+              {texto.length}/{MENSAJE_MAXIMO}
+            </span>
+          )}
+        </div>
       </div>
     </section>
   );

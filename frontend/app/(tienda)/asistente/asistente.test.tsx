@@ -170,6 +170,18 @@ test("en celular cierra el chat al abrir un producto y muestra contexto cuando s
   expect(screen.queryByRole("dialog")).toBeNull();
 });
 
+test("en celular cierra el chat al pulsar el enlace de un producto sugerido", async () => {
+  vi.stubGlobal("matchMedia", () => ({ matches: true }));
+  responder(Response.json({ texto: "Mira esta olla", propuesta }));
+  await preguntar("Busco una olla");
+
+  const enlace = screen.getByRole("link", { name: "Olla" });
+  enlace.addEventListener("click", (evento) => evento.preventDefault());
+  fireEvent.click(enlace);
+
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
+
 test("permite enviar una pregunta rápida con un solo clic", async () => {
   const fetch = responder(Response.json({ texto: "Aquí tienes opciones.", propuesta: null }));
   render(<Asistente />);
@@ -183,4 +195,32 @@ test("permite enviar una pregunta rápida con un solo clic", async () => {
   const cuerpo = JSON.parse(String(llamadasPost[0]?.[1]?.body));
   expect(cuerpo.mensajes).toEqual([{ rol: "cliente", texto: "Ollas y sartenes" }]);
   expect(screen.queryByRole("button", { name: "Electrodomésticos bajo Q400" })).toBeNull();
+});
+
+test("al cerrar con Escape devuelve el foco al botón del asistente", async () => {
+  responder(Response.json({ texto: "Hola", propuesta: null }));
+  render(<Asistente />);
+
+  fireEvent.click(screen.getByRole("button", { name: "Asistente" }));
+  await esperar();
+  expect(document.activeElement).toBe(screen.getByLabelText("Tu mensaje"));
+
+  fireEvent.keyDown(window, { key: "Escape" });
+
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: "Asistente" }));
+});
+
+test("no envía al pulsar Enter mientras el teclado móvil está componiendo una palabra", async () => {
+  const fetch = responder(Response.json({ texto: "Hola", propuesta: null }));
+  render(<Asistente />);
+
+  fireEvent.click(screen.getByRole("button", { name: "Asistente" }));
+  await esperar();
+  const campo = screen.getByLabelText("Tu mensaje");
+  fireEvent.change(campo, { target: { value: "café" } });
+  fireEvent.keyDown(campo, { key: "Enter", isComposing: true });
+  await esperar();
+
+  const llamadasPost = fetch.mock.calls.filter(([, opciones]) => opciones?.method === "POST");
+  expect(llamadasPost).toHaveLength(0);
 });
