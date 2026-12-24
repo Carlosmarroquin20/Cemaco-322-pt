@@ -695,3 +695,18 @@
     padding: 18px 16px;
   }
 }
+
+@media (max-width: 639px) {
+  .tablaDetalle {
+    font-size: 13px;
+  }
+
+  .tablaDetalle th,
+  .tablaDetalle td {
+    padding: 10px 8px;
+  }
+
+  .montoTotal {
+    font-size: 16px;
+  }
+}

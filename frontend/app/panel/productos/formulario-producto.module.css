@@ -5,7 +5,7 @@
 }
 
 .tarjeta {
-  padding: 22px 24px;
+  padding: 18px 16px;
   border: 1px solid #e2e6f0;
   border-radius: var(--radio-tarjeta);
   background: var(--fondo);
@@ -257,7 +257,7 @@
   gap: 12px 16px;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 20px;
+  padding: 16px;
   border: 1px solid #e2e6f0;
   border-radius: var(--radio-tarjeta);
   background: var(--fondo);
@@ -336,7 +336,26 @@
   font-size: 15px;
 }
 
+@media (max-width: 479px) {
+  .acciones {
+    width: 100%;
+  }
+
+  .botonCancelar,
+  .botonGuardar {
+    flex: 1 1 120px;
+  }
+}
+
 @media (min-width: 640px) {
+  .tarjeta {
+    padding: 22px 24px;
+  }
+
+  .barraAcciones {
+    padding: 16px 20px;
+  }
+
   .fila {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

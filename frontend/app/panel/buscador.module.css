@@ -12,9 +12,9 @@
 .cajaEntrada {
   position: relative;
   display: flex;
-  flex: 1 1 220px;
+  flex: 1 1 200px;
   align-items: center;
-  max-width: 340px;
+  max-width: 100%;
 }
 
 .iconoLupa {
@@ -26,13 +26,14 @@
 
 .entrada {
   width: 100%;
-  min-height: 40px;
+  min-height: 44px;
   padding: 8px 12px 8px 36px;
   border: 1px solid var(--borde);
   border-radius: 8px;
   color: var(--texto);
   background: var(--fondo);
-  font-size: 14px;
+  /* Al menos 16 px para evitar el zoom automático en iOS Safari. */
+  font-size: 16px;
 }
 
 .entrada:focus {
@@ -40,6 +41,7 @@
 }
 
 .botonBuscar {
+  min-height: 44px;
   padding: 8px 16px;
   border: 1px solid var(--borde);
   border-radius: 8px;
@@ -64,4 +66,15 @@
 
 .limpiar:hover {
   text-decoration: underline;
+}
+
+@media (min-width: 640px) {
+  .cajaEntrada {
+    max-width: 340px;
+  }
+
+  .entrada,
+  .botonBuscar {
+    min-height: 40px;
+  }
 }
