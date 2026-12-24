@@ -54,14 +54,16 @@ llave de API. Los puntos 22 a 27 de `docs/alcance.md` lo describen.
 - **Guardar la conversación en el servidor:** pide una tabla, una cookie por visitante y limpiar lo abandonado.
   Para un chat de consulta no aporta nada.
 - **Limitar por cookie:** se evita con solo borrarla.
-- **Un proxy como Caddy delante del frontend:** sería un contenedor más solo para esto. En el despliegue, la
-  plataforma tendrá el suyo.
+- **Un proxy como Caddy delante del frontend:** sería un contenedor más solo para esto. En la tienda publicada,
+  la dirección la informa Cloudflare.
 - **Que el modelo escriba el total:** es más simple, pero el modelo puede equivocarse al sumar.
 
 ## Consecuencias
 
-- **Si en el despliegue hay otro proxy delante,** todas las visitas llegarían con su dirección y compartirían el
-  límite. Habrá que confiar en la cabecera que ponga la plataforma.
+- **La tienda publicada tiene a Cloudflare delante,** así que todas las conexiones llegan desde el túnel. Para que
+  las visitas no compartan el límite, `CONFIAR_CABECERA_IP` indica al frontend que tome la dirección de
+  `x-visitante-ip`, que escribe el Worker. Es seguro mientras el túnel sea la única entrada desde internet y el
+  Worker reemplace siempre esa cabecera.
 - **El tope se revisa antes de cada respuesta, no durante.** Varias preguntas al mismo tiempo pueden pasarlo por
   centavos.
 - **Con una llave gratuita, Google puede usar los mensajes para mejorar sus productos.** El chat pide no escribir

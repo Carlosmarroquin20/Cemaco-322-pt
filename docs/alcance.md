@@ -48,7 +48,7 @@ Este documento dice **qué** se construye. El **por qué** de cada decisión va 
 | Frontend | Next.js 16 con TypeScript estricto |
 | Base de datos | PostgreSQL |
 | Local | Docker Compose, un solo comando |
-| Nube | Cloudflare Workers (frontend), Cloudflare Containers (API), Neon (PostgreSQL), R2 (imágenes), Access (acceso privado) |
+| Despliegue | Un servidor con el mismo Docker Compose. La tienda no abre puertos: las visitas entran por Cloudflare (Worker y túnel) |
 | CI/CD | GitHub Actions |
 
 Un solo backend, separado por capas. Sin microservicios ni colas: el tamaño del problema no los
@@ -139,8 +139,8 @@ reclamos (E).
 | 11 | Historial, reclamos y usuarios del panel | E |
 | 12 | Revisión final y `SECURITY.md` | O |
 
-El despliegue no bloquea a las demás fases y se puede hacer en otro momento. El asistente va después del
-carrito, porque propone agregar productos en él.
+El despliegue no bloqueaba a las demás fases y se hizo después de la 11. Cada cambio en `main` que pasa las
+pruebas se publica solo. El asistente va después del carrito, porque propone agregar productos en él.
 
 El MCP de solo lectura era parte de la fase 11 y quedó en pausa. No bloquea a la fase 12.
 

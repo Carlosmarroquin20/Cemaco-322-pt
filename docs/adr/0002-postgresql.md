@@ -20,8 +20,7 @@ Usar PostgreSQL 18, con dos reglas de trabajo:
 
 - **SQL Server:** se integra igual de bien con .NET. Su edición gratuita tiene límites de tamaño y
   recursos, y las demás requieren licencia.
-- **MySQL:** también cumple. PostgreSQL tiene una opción administrada, Neon, prevista para el
-  despliegue.
+- **MySQL:** también cumple, pero no daba ninguna ventaja para este proyecto.
 - **MongoDB:** es útil cuando los datos no tienen una forma fija. Aquí la tienen, y las relaciones y
   restricciones son lo importante.
 - **Migrar al arrancar la API:** es más simple, pero obliga a dar a la API permiso para cambiar

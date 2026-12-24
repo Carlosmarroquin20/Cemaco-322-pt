@@ -34,8 +34,8 @@ La sesión irá en una cookie con tres protecciones:
 - No hay configuración de CORS, y la API no se publica fuera de Docker.
 - El navegador envía la cookie solo, por lo que hace falta protección CSRF. `SameSite` ayuda, pero no
   la reemplaza. Se implementa en la fase 1.
-- Next.js fija la dirección de la API **al compilar**. Cambiarla exige construir la imagen de nuevo,
-  y en el despliegue habrá que revisar este punto.
+- Next.js fija la dirección de la API **al compilar**. Cambiarla exige construir la imagen de nuevo.
+  La tienda publicada no lo necesita: usa el mismo Docker Compose y la misma dirección interna.
 - Los navegadores aceptan cookies `Secure` en `http://localhost`, pero no en otra dirección sin HTTPS.
 - Next.js reenvía la cabecera `X-Forwarded-For` tal como la manda el cliente. La API no debe confiar
   en ella para identificar a nadie. Desde la fase 9, el frontend la reemplaza por la dirección real
