@@ -56,11 +56,10 @@ En otra terminal, define las mismas dos variables y ejecuta el script.
 
 ## Arquitectura
 
-```
-Navegador ──► Next.js ──► /api/* ──► API .NET ──► PostgreSQL
-```
+![Diagrama: el navegador habla con Next.js, que reenvía /api a la API .NET; la API usa PostgreSQL y las imágenes](docs/capturas/arquitectura.webp)
 
-El navegador solo habla con Next.js. Las reglas del negocio y los permisos viven en el backend.
+El navegador solo habla con Next.js. Las reglas del negocio y los permisos viven en el backend. La base está en una red
+sin salida a internet, y las migraciones corren antes que la API, con otro usuario. Gemini solo se usa en el asistente.
 
 | Carpeta | Contenido |
 |---|---|
