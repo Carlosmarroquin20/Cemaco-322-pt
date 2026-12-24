@@ -69,6 +69,24 @@ public class AsistenteTests(ApiConBase api)
     }
 
     [Fact]
+    public async Task Mostrar_productos_usa_cantidad_uno_si_el_modelo_la_omite()
+    {
+        var visible = await api.CrearProductoAsync(precio: 120m);
+        var modelo = new ModeloFalso(
+            Llamada("mostrar_productos", new { productos = new[] { new { productoId = visible.Id } } }),
+            Texto("Aquí tienes la opción."));
+        using var conModelo = ConModelo(modelo);
+
+        var respuesta = await ConsultarAsync(conModelo, Consulta("¿Qué me recomiendas?"));
+
+        var propuesta = respuesta.GetProperty("propuesta");
+        var linea = Assert.Single(propuesta.GetProperty("lineas").EnumerateArray());
+        Assert.Equal(visible.Id, linea.GetProperty("productoId").GetGuid());
+        Assert.Equal(1, linea.GetProperty("cantidad").GetInt32());
+        Assert.Equal(120m, propuesta.GetProperty("total").GetDecimal());
+    }
+
+    [Fact]
     public async Task Busca_y_describe_solo_productos_publicados()
     {
         var nombre = $"Licuadora {Guid.NewGuid():N}"[..30];

@@ -34,11 +34,11 @@ internal sealed class HerramientasDelAsistente(ProductoService productos, Carrit
 
     public static IReadOnlyList<Herramienta> Lista { get; } =
     [
-        new(BuscarProductos, "Busca productos a la venta en todo el catálogo publicado. Devuelve hasta 8, con su id, nombre y precio en quetzales.", Esquema("""
+        new(BuscarProductos, "Busca productos a la venta en todo el catálogo publicado. Devuelve hasta 8, con su id, nombre y precio en quetzales. Es solo una consulta interna: el cliente NO ve estos resultados hasta que llames a mostrar_productos.", Esquema("""
             {
               "type": "object",
               "properties": {
-                "texto": { "type": "string", "description": "Qué busca el cliente, en pocas palabras. Puede ser vacío para listar por precio." },
+                "texto": { "type": "string", "description": "Qué busca el cliente, en pocas palabras. Puede ser vacío para listar el catálogo o buscar por precio." },
                 "precioMinimo": { "type": "number", "description": "Precio mínimo en quetzales, opcional." },
                 "precioMaximo": { "type": "number", "description": "Precio máximo en quetzales, si dio un presupuesto." },
                 "ordenarPor": { "type": "string", "enum": ["relevancia", "precio_asc", "precio_desc"], "description": "Orden opcional: precio_asc para los más baratos, precio_desc para los más caros." }
@@ -46,14 +46,14 @@ internal sealed class HerramientasDelAsistente(ProductoService productos, Carrit
               "required": ["texto"]
             }
             """)),
-        new(VerProducto, "Devuelve la descripción, la categoría y productos similares de un producto.", Esquema("""
+        new(VerProducto, "Devuelve la descripción, la categoría y productos similares de un producto. Es solo una consulta interna: el cliente NO ve este resultado.", Esquema("""
             {
               "type": "object",
               "properties": { "id": { "type": "string", "description": "El id del producto." } },
               "required": ["id"]
             }
             """)),
-        new(MostrarProductos, $"Muestra al cliente hasta {ProductosPorPropuesta} productos, con precio, total y un botón para agregarlos al carrito. Reemplaza lo que mostraste antes.", Esquema($$"""
+        new(MostrarProductos, $"Muestra al cliente tarjetas visuales con hasta {ProductosPorPropuesta} productos, su precio, total y botón para agregarlos al carrito. Llámala antes de redactar tu respuesta cuando recomiendes productos, cotices o respondas cuánto cuesta algo. Reemplaza lo que mostraste antes.", Esquema($$"""
             {
               "type": "object",
               "properties": {
@@ -63,8 +63,8 @@ internal sealed class HerramientasDelAsistente(ProductoService productos, Carrit
                   "items": {
                     "type": "object",
                     "properties": {
-                      "productoId": { "type": "string" },
-                      "cantidad": { "type": "integer", "minimum": 1, "maximum": {{CarritoService.CantidadMaxima}} }
+                      "productoId": { "type": "string", "description": "El valor del campo id devuelto por buscar_productos o ver_producto." },
+                      "cantidad": { "type": "integer", "minimum": 1, "maximum": {{CarritoService.CantidadMaxima}}, "description": "Cantidad de unidades; usa 1 si el cliente no indicó otra." }
                     },
                     "required": ["productoId", "cantidad"]
                   }
@@ -132,7 +132,9 @@ internal sealed class HerramientasDelAsistente(ProductoService productos, Carrit
         }
         catch (JsonException)
         {
-            return Error("Los argumentos no tienen el formato pedido.");
+            return llamada.Nombre == MostrarProductos
+                ? Error($"Los argumentos no tienen el formato pedido. Usa productos con productoId (UUID del campo id) y cantidad (entero de 1 a {CarritoService.CantidadMaxima}).")
+                : Error("Los argumentos no tienen el formato pedido.");
         }
     }
 
@@ -209,7 +211,10 @@ internal sealed class HerramientasDelAsistente(ProductoService productos, Carrit
             return Error($"La cantidad va de 1 a {CarritoService.CantidadMaxima}.");
         }
 
-        var revisado = await carrito.RevisarAsync(new(seleccion.Productos), cancelacion);
+        var lineas = seleccion.Productos
+            .Select(linea => new LineaDeCarrito(linea.ProductoId, linea.Cantidad))
+            .ToList();
+        var revisado = await carrito.RevisarAsync(new(lineas), cancelacion);
         if (revisado.Lineas.Count > 0)
         {
             // Lo que no se vende no se muestra, ni siquiera su id.
@@ -263,5 +268,7 @@ internal sealed class HerramientasDelAsistente(ProductoService productos, Carrit
 
     private sealed record Consulta(Guid Id);
 
-    private sealed record Seleccion(IReadOnlyList<LineaDeCarrito> Productos);
+    private sealed record ProductoMostrado(Guid ProductoId, int Cantidad = 1);
+
+    private sealed record Seleccion(IReadOnlyList<ProductoMostrado> Productos);
 }
