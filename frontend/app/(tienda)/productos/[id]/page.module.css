@@ -59,10 +59,10 @@
 }
 
 .botonCarreta {
-  width: 100%;
-  max-width: 280px;
+  flex: 1 1 180px;
+  max-width: 300px;
   min-height: 44px;
-  padding: 11px 28px;
+  padding: 11px 22px;
   border-radius: 999px;
   font-size: 14px;
   font-weight: 700;

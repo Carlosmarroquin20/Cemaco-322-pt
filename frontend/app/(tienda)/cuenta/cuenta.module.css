@@ -223,11 +223,11 @@
 .cabeceraCuenta {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 14px 16px;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 24px;
-  padding: 20px 24px;
+  padding: 18px 16px;
   border: 1px solid #e2e6f0;
   border-radius: var(--radio-tarjeta);
   background: var(--fondo);
@@ -335,7 +335,7 @@
 
 .seccionTarjeta,
 .tarjetaLateral {
-  padding: 24px;
+  padding: 18px 16px;
   border: 1px solid #e2e6f0;
   border-radius: var(--radio-tarjeta);
   background: var(--fondo);
@@ -369,7 +369,7 @@
 
 .tarjetaVisual {
   max-width: 460px;
-  padding: 22px 24px;
+  padding: 18px;
   border-top: 4px solid var(--verde);
   border-radius: 16px;
   color: var(--fondo);
@@ -429,8 +429,9 @@
 }
 
 .numero dd {
-  font-size: 20px;
-  letter-spacing: 0.08em;
+  font-size: clamp(16px, 4.6vw, 20px);
+  letter-spacing: 0.05em;
+  white-space: nowrap;
 }
 
 .saldo {
@@ -592,6 +593,37 @@
   line-height: 1.5;
 }
 
+@media (max-width: 479px) {
+  .zonaSalir {
+    width: 100%;
+    align-items: stretch;
+  }
+
+  .zonaSalir button {
+    width: 100%;
+  }
+
+  .barraVisible {
+    gap: 10px;
+    padding: 12px 14px;
+  }
+}
+
+@media (min-width: 480px) {
+  .cabeceraCuenta {
+    padding: 20px 24px;
+  }
+
+  .seccionTarjeta,
+  .tarjetaLateral {
+    padding: 24px;
+  }
+
+  .tarjetaVisual {
+    padding: 22px 24px;
+  }
+}
+
 @media (min-width: 640px) {
   .tarjetaAcceso {
     padding: 34px 32px 28px;
@@ -599,6 +631,7 @@
 
   .numero dd {
     font-size: 22px;
+    letter-spacing: 0.08em;
   }
 }
 

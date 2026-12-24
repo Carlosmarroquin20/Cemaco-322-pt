@@ -28,6 +28,8 @@ body {
   color: var(--texto);
   background: var(--fondo);
   line-height: 1.4;
+  /* Evita micro-desbordes horizontales en celular sin romper position: sticky. */
+  overflow-x: clip;
 }
 
 h1 {

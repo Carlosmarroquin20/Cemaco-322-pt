@@ -15,6 +15,7 @@
 
 .marco {
   position: relative;
+  container-type: inline-size;
   overflow: hidden;
   border-radius: var(--radio-tarjeta);
   background: var(--azul-oscuro);
@@ -96,23 +97,24 @@
   font-weight: 700;
 }
 
-/* En celular las flechas quedan sobre la zona de foto para no tapar el texto. */
+/* En celular las flechas siguen el centro vertical real de la foto (proporción 640 / 300). */
 .flechaIzquierda,
 .flechaDerecha {
   position: absolute;
-  top: 72px;
+  top: calc(100cqi * 150 / 640);
   z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   border: 0;
   border-radius: 50%;
   color: var(--azul-oscuro);
   background: rgb(255 255 255 / 92%);
   box-shadow: var(--sombra);
+  transform: translateY(-50%);
 }
 
 .flechaIzquierda {
@@ -130,18 +132,18 @@
 
 .indicadores {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   align-items: center;
   justify-content: center;
-  margin-top: 10px;
+  margin-top: 6px;
 }
 
 .botonPausa {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 30px;
+  height: 30px;
   margin-left: 4px;
   padding: 0;
   border: 0;
@@ -157,30 +159,42 @@
 
 .punto,
 .puntoActivo {
-  height: 8px;
-  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 3px;
   border: 0;
+  background: transparent;
+}
+
+.punto::before,
+.puntoActivo::before {
+  content: "";
+  display: block;
+  height: 8px;
   border-radius: 999px;
   transition:
     width 0.15s ease,
     background-color 0.15s ease;
 }
 
-.punto {
+.punto::before {
   width: 14px;
   background: var(--borde);
 }
 
-.punto:hover {
+.punto:hover,
+.puntoActivo:hover {
+  background: transparent;
+}
+
+.punto:hover::before {
   background: var(--azul);
 }
 
-.puntoActivo {
+.puntoActivo::before {
   width: 28px;
-  background: var(--verde);
-}
-
-.puntoActivo:hover {
   background: var(--verde);
 }
 
@@ -220,7 +234,7 @@
   .indicadores {
     position: absolute;
     right: 0;
-    bottom: 14px;
+    bottom: 8px;
     left: 0;
     z-index: 1;
     margin-top: 0;
@@ -234,6 +248,8 @@
   }
 
   .botonPausa {
+    width: 26px;
+    height: 26px;
     color: var(--fondo);
     background: rgb(3 4 78 / 55%);
   }
@@ -243,11 +259,11 @@
     background: var(--fondo);
   }
 
-  .punto {
+  .punto::before {
     background: rgb(255 255 255 / 72%);
   }
 
-  .punto:hover {
+  .punto:hover::before {
     background: var(--fondo);
   }
 }

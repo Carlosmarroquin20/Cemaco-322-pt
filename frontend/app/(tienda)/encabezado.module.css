@@ -69,7 +69,8 @@
   display: inline-flex;
   gap: 5px;
   align-items: center;
-  padding: 4px 2px;
+  min-height: 36px;
+  padding: 6px 4px;
   border: 0;
   color: var(--fondo);
   background: transparent;
@@ -135,6 +136,11 @@ a.accion {
   overflow-x: auto;
   list-style: none;
   white-space: nowrap;
+  scrollbar-width: none;
+}
+
+.listaMenu::-webkit-scrollbar {
+  display: none;
 }
 
 .itemConSeparador {
@@ -195,6 +201,35 @@ a.accion {
 .pildoraNovedades:hover,
 .pildoraRegalos:hover {
   filter: brightness(1.08);
+}
+
+@media (max-width: 374px) {
+  .principal {
+    gap: 8px 6px;
+    padding: 8px 10px;
+  }
+
+  .logo {
+    padding: 3px 0 3px 26px;
+    background-size: 21px;
+    font-size: 16px;
+    letter-spacing: 0.4px;
+  }
+
+  .acciones {
+    gap: 6px;
+  }
+
+  .accion {
+    gap: 4px;
+    padding: 6px 2px;
+    font-size: 11px;
+  }
+
+  .iconoAccion {
+    width: 16px;
+    height: 16px;
+  }
 }
 
 @media (min-width: 480px) {

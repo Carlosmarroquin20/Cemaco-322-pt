@@ -1,5 +1,5 @@
 .paginaPago {
-  padding-bottom: 56px;
+  padding-bottom: 84px;
 }
 
 .cabeceraPagina {
@@ -52,6 +52,7 @@
 }
 
 .columnaLateral {
+  order: -1;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -63,7 +64,7 @@
   flex-direction: column;
   gap: 8px;
   align-items: flex-start;
-  padding: 18px 20px;
+  padding: 16px;
   border: 1px solid #d5dff5;
   border-radius: var(--radio-tarjeta);
   background: var(--fondo-suave);
@@ -200,7 +201,7 @@
 .grupo,
 .resumenPedido {
   margin: 0;
-  padding: 20px;
+  padding: 16px;
   border: 1px solid #e2e6f0;
   border-radius: var(--radio-tarjeta);
   background: var(--fondo);
@@ -607,6 +608,10 @@
 }
 
 @media (min-width: 560px) {
+  .tarjetaAyuda {
+    padding: 18px 20px;
+  }
+
   .grupo,
   .resumenPedido {
     padding: 24px;
@@ -618,6 +623,12 @@
   }
 }
 
+@media (min-width: 640px) {
+  .paginaPago {
+    padding-bottom: 56px;
+  }
+}
+
 @media (min-width: 960px) {
   .columnas {
     grid-template-columns: minmax(0, 1fr) 440px;
@@ -625,6 +636,7 @@
   }
 
   .columnaLateral {
+    order: 0;
     position: sticky;
     top: 146px;
   }

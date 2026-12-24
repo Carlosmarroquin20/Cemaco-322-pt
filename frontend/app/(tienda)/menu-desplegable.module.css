@@ -36,7 +36,7 @@
   position-try-fallbacks: flip-inline;
   width: 300px;
   max-width: calc(100vw - 24px);
-  max-height: min(460px, 65vh);
+  max-height: min(460px, 65dvh);
   margin: 8px 0 0;
   padding: 10px 8px;
   border: 1px solid #e2e6f0;
@@ -46,6 +46,15 @@
   box-shadow: 0 14px 36px rgb(16 30 141 / 16%);
   font-size: 14px;
   overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Respaldo para navegadores móviles sin CSS Anchor Positioning (evita que tape el header). */
+@supports not (position-area: bottom) {
+  .panel {
+    margin: 120px auto 0;
+    max-height: calc(100dvh - 140px);
+  }
 }
 
 .tituloPanel {
@@ -70,6 +79,7 @@
   gap: 8px;
   align-items: center;
   justify-content: space-between;
+  min-height: 42px;
   padding: 9px 12px;
   border-radius: 8px;
   color: #222222;

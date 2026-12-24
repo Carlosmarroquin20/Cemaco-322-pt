@@ -228,7 +228,8 @@
 }
 
 .franjaAviso {
-  padding: 12px 20px;
+  /* En celular deja espacio libre para el botón flotante del asistente IA. */
+  padding: 12px 20px max(78px, calc(16px + env(safe-area-inset-bottom)));
   border-top: 1px solid rgb(255 255 255 / 16%);
   background: rgb(3 4 78 / 28%);
   text-align: center;
@@ -248,6 +249,37 @@
 
 .pie a:hover {
   text-decoration: underline;
+}
+
+@media (max-width: 699px) {
+  .gruposEnlaces > :last-child {
+    grid-column: 1 / -1;
+    padding-top: 14px;
+    border-top: 1px solid rgb(255 255 255 / 14%);
+  }
+
+  .gruposEnlaces > :last-child ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 18px;
+  }
+}
+
+@media (max-width: 379px) {
+  .bloqueEmpresaB {
+    gap: 12px;
+  }
+
+  .iconoEmpresaB {
+    width: 52px;
+    height: auto;
+  }
+}
+
+@media (min-width: 640px) {
+  .franjaAviso {
+    padding: 12px 20px;
+  }
 }
 
 @media (min-width: 700px) {

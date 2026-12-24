@@ -224,6 +224,12 @@
   gap: 8px;
   padding: 2px;
   overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+
+.miniaturas::-webkit-scrollbar {
+  display: none;
 }
 
 .miniatura {
@@ -237,6 +243,7 @@
   border: 1px solid #d9dee8;
   border-radius: 10px;
   background: var(--fondo);
+  scroll-snap-align: start;
   transition:
     border-color 0.15s ease,
     box-shadow 0.15s ease;

@@ -1,15 +1,15 @@
 .paginaPedido {
-  padding-bottom: 56px;
+  padding-bottom: 84px;
 }
 
 .cabeceraPedido {
   display: flex;
   flex-wrap: wrap;
-  gap: 20px;
+  gap: 16px 20px;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 24px;
-  padding: 22px 24px;
+  padding: 18px 16px;
   border: 1px solid #e2e6f0;
   border-top: 4px solid var(--azul);
   border-radius: var(--radio-tarjeta);
@@ -202,7 +202,7 @@
 
 .tarjetaProductos,
 .tarjetaDatos {
-  padding: 22px 20px;
+  padding: 18px 16px;
   border: 1px solid #e2e6f0;
   border-radius: var(--radio-tarjeta);
   background: var(--fondo);
@@ -486,7 +486,35 @@
   background: #f1f2ff;
 }
 
+@media (max-width: 639px) {
+  .totalCabecera {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    width: 100%;
+    padding: 12px 14px;
+  }
+
+  .acciones {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .botonPrincipal,
+  .botonSecundario {
+    width: 100%;
+  }
+}
+
 @media (min-width: 640px) {
+  .paginaPedido {
+    padding-bottom: 56px;
+  }
+
+  .cabeceraPedido {
+    padding: 22px 24px;
+  }
+
   .tarjetaProductos,
   .tarjetaDatos {
     padding: 24px;
@@ -546,7 +574,7 @@
 /* ---- Avance del pedido ---- */
 .tarjetaAvance {
   margin-bottom: 24px;
-  padding: 22px 20px;
+  padding: 18px 16px;
   border: 1px solid #e2e6f0;
   border-radius: var(--radio-tarjeta);
   background: var(--fondo);
