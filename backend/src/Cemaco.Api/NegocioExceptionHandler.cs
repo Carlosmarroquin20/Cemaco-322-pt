@@ -18,7 +18,7 @@ internal sealed class NegocioExceptionHandler : IExceptionHandler
             PagoRechazadoException =>
                 TypedResults.Problem(exception.Message, statusCode: StatusCodes.Status402PaymentRequired),
             ValidationException => TypedResults.Problem(exception.Message, statusCode: StatusCodes.Status400BadRequest),
-            AsistenteNoDisponibleException =>
+            AsistenteNoDisponibleException or AsistenteOcupadoException =>
                 TypedResults.Problem(exception.Message, statusCode: StatusCodes.Status503ServiceUnavailable),
             // El JSON trae un dato de otro tipo, como un precio vacío: la ruta "$.precio" dice cuál es.
             BadHttpRequestException { InnerException: JsonException { Path: ['$', '.', .. var campo] } } =>
@@ -30,6 +30,12 @@ internal sealed class NegocioExceptionHandler : IExceptionHandler
         if (respuesta is null)
         {
             return false;
+        }
+
+        if (exception is AsistenteOcupadoException)
+        {
+            // Le dice al chat que puede reintentar. Sin esta cabecera, un 503 lo deja como no disponible.
+            context.Response.Headers.RetryAfter = "10";
         }
 
         await respuesta.ExecuteAsync(context);

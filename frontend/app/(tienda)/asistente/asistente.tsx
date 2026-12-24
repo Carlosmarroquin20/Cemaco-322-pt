@@ -20,6 +20,8 @@ import {
 
 const AVISOS = {
   limite: "Enviaste muchos mensajes seguidos. Espera un momento y vuelve a intentarlo.",
+  ocupado:
+    "El asistente está atendiendo muchas consultas. Espera un momento y vuelve a intentarlo.",
   "no-disponible": "El asistente no está disponible por ahora. La tienda funciona con normalidad.",
   error: "No pudimos enviar tu mensaje. Intenta de nuevo.",
 };

@@ -132,7 +132,10 @@ Las razones están en el [ADR 0017](adr/0017-usuarios-del-panel.md).
 - **Inyección de instrucciones**
   - Las instrucciones piden tratar como datos lo que devuelven las herramientas, incluidas las descripciones.
   - El nombre del producto que se está viendo va en JSON.
-  - Se rechazan caracteres de control y de etiqueta Unicode, que no se ven pero el modelo lee.
+  - Se rechazan los caracteres que no se ven pero el modelo lee: de control, de etiqueta Unicode, de ancho cero y los
+    que cambian la dirección del texto. También se quitan de la respuesta, porque vuelve en el mensaje siguiente.
+  - Los mensajes deben alternar entre cliente y asistente. Es un control de forma: quien llame a la API directamente
+    todavía puede inventar lo que dijo el asistente.
   - La defensa principal es otra: lo peor que logra un ataque es una respuesta rara, porque el modelo solo lee lo
     que ya es público. Los textos de envíos, garantía, devoluciones y tiendas también lo son.
 - **Respuesta:** se muestra como texto plano. React no interpreta HTML ni Markdown. Los enlaces de las
@@ -140,12 +143,14 @@ Las razones están en el [ADR 0017](adr/0017-usuarios-del-panel.md).
   escrita por el modelo.
 - **ReDoS**
   - El texto del chat no pasa por expresiones regulares.
-  - El largo se revisa antes que nada: cuerpo de hasta 64 KB, 12 mensajes y 500 caracteres por mensaje del
-    cliente.
+  - El largo se revisa antes que nada: cuerpo de hasta 64 KB, 12 mensajes, 500 caracteres por mensaje del
+    cliente y 6000 en toda la conversación.
   - La única expresión regular nueva lee la ruta del producto en el frontend. Es fija y no tiene repeticiones
     anidadas.
 - **Gasto**
   - Cada visitante puede enviar 20 mensajes por minuto y 200 por hora. Si se pasa, recibe 429.
+  - Consultar si el asistente está disponible lee la base, así que también tiene límite: 60 por minuto y 300 por hora.
+  - Se atienden 8 consultas al modelo a la vez. Si no hay lugar en 10 segundos, la API responde 503 y pide reintentar.
   - Cada mensaje permite hasta 4 llamadas al modelo, 5 herramientas por turno y 2048 tokens de salida.
   - El tope es de US$1 al día. Al llegar, la API responde 503 y la tienda sigue.
 - **Dirección del visitante:** no se puede falsificar. El frontend reemplaza `X-Forwarded-For` por la dirección
@@ -237,7 +242,8 @@ Los pasos y sus razones están en el [ADR 0005](adr/0005-imagenes-de-productos.m
 | Al pagar se puede averiguar cuántas unidades quedan, probando cantidades | Es difícil de evitar en cualquier tienda. Solo se puede hasta 10 unidades y con el límite de intentos. |
 | El asistente puede responder algo equivocado o fuera de lugar | Alguien puede lograrlo con instrucciones ingeniosas. Además, el modelo podría escribir un precio aunque se le pide que no lo haga. No puede actuar: las tarjetas y el carrito llevan el precio real, y el chat lo advierte. |
 | Los mensajes del chat se envían a Google | Con una llave gratuita, Google puede usarlos para mejorar sus productos. El chat pide no escribir datos personales. Con una llave de pago no se usan para eso. |
-| El tope diario se puede pasar por centavos | Se revisa antes de cada respuesta. Varias preguntas al mismo tiempo pueden pasarlo un poco. |
+| El tope diario se puede pasar por centavos | Se revisa antes de cada respuesta. Las que se atienden al mismo tiempo, ocho como máximo, pueden pasarlo un poco. |
+| Pocos visitantes pueden ocupar los 8 lugares del asistente | Los demás verían que hay mucha demanda y tendrían que reintentar. El límite por visitante lo acorta y el resto de la tienda no se afecta. |
 | Los límites por visitante viven en la memoria de la API | Se reinician al reiniciarla y no se comparten si hubiera varias copias. El tope diario sí está en la base. |
 | La API sale a internet para llamar a Gemini | Está en la red `web`, que tiene salida. La base sigue en una red sin salida. |
 | El historial de cambios no detecta lo que se haga directo en la base | Solo registra lo que pasa por el panel. Quien tenga el usuario de migraciones puede cambiarlo todo, también el historial. |

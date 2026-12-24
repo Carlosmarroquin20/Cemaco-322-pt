@@ -1,5 +1,11 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { consultar, MENSAJES_ENVIADOS, type Mensaje, productoDeLaRuta } from "./conversacion";
+import {
+  consultar,
+  MENSAJES_ENVIADOS,
+  type Mensaje,
+  productoDeLaRuta,
+  TOTAL_CARACTERES_MAXIMOS,
+} from "./conversacion";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -28,4 +34,47 @@ test("envía solo los últimos mensajes y nunca las tarjetas", async () => {
   const enviados = JSON.parse(String(fetch.mock.calls[0]?.[1]?.body)).mensajes;
   expect(enviados).toHaveLength(MENSAJES_ENVIADOS);
   expect(enviados.at(-1)).toEqual({ rol: "cliente", texto: `Mensaje ${MENSAJES_ENVIADOS + 2}` });
+});
+
+test("recorta los mensajes más antiguos para respetar el tope total de caracteres", async () => {
+  const fetch = vi.fn(async (_ruta: string, _opciones?: RequestInit) =>
+    Response.json({ texto: "Listo", propuesta: null }),
+  );
+  vi.stubGlobal("fetch", fetch);
+  const largo = "a".repeat(2000);
+  const mensajes: Mensaje[] = [
+    { rol: "asistente", texto: largo },
+    { rol: "cliente", texto: "uno" },
+    { rol: "asistente", texto: largo },
+    { rol: "cliente", texto: "dos" },
+    { rol: "asistente", texto: largo },
+    { rol: "cliente", texto: "tres" },
+  ];
+
+  await consultar(mensajes, null);
+
+  const enviados: { rol: string; texto: string }[] = JSON.parse(
+    String(fetch.mock.calls[0]?.[1]?.body),
+  ).mensajes;
+  const total = enviados.reduce((suma, m) => suma + m.texto.length, 0);
+  expect(total).toBeLessThanOrEqual(TOTAL_CARACTERES_MAXIMOS);
+  expect(enviados.at(-1)).toEqual({ rol: "cliente", texto: "tres" });
+});
+
+test("descarta un reclamo con motivo desconocido o descripción vacía", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () =>
+      Response.json({
+        texto: "Ok",
+        propuesta: null,
+        reclamo: { motivo: "Inventado", descripcion: "Algo" },
+      }),
+    ),
+  );
+
+  const resultado = await consultar([{ rol: "cliente", texto: "Ayuda" }], null);
+
+  expect(resultado.tipo).toBe("respuesta");
+  if (resultado.tipo === "respuesta") expect(resultado.mensaje.reclamo).toBeUndefined();
 });

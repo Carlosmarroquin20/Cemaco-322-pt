@@ -99,6 +99,16 @@ test("si llega al límite, avisa y devuelve la pregunta al campo", async () => {
   expect(screen.getByLabelText("Tu mensaje")).toHaveProperty("value", "Hola");
 });
 
+test("si hay mucha demanda, avisa y deja reintentar", async () => {
+  responder(new Response(null, { status: 503, headers: { "Retry-After": "10" } }));
+
+  await preguntar("Busco una olla");
+
+  expect(screen.getByRole("alert").textContent).toContain("muchas consultas");
+  expect(screen.getByLabelText("Tu mensaje")).toHaveProperty("value", "Busco una olla");
+  expect(screen.getByRole("button", { name: "Enviar" })).toHaveProperty("disabled", false);
+});
+
 test("sin asistente disponible, no deja escribir", async () => {
   vi.stubGlobal(
     "fetch",

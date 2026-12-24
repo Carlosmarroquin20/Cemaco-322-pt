@@ -11,6 +11,9 @@ internal static class LimitesPorVisitante
     /// <summary>Cada mensaje cuesta dinero: sin límite, una sola persona podría gastar el tope del día.</summary>
     public const string Asistente = "asistente";
 
+    /// <summary>Consulta de disponibilidad: evita saturar la base sin consumir el cupo de mensajes.</summary>
+    public const string AsistenteEstado = "asistente-estado";
+
     /// <summary>Entrar y crear cuentas: frena a quien prueba contraseñas en muchas cuentas o las crea en masa.</summary>
     public const string Cuentas = "cuentas";
 
@@ -31,6 +34,7 @@ internal static class LimitesPorVisitante
         return services.AddRateLimiter(options =>
         {
             options.Agregar(Asistente, porMinuto: 20, porHora: 200);
+            options.Agregar(AsistenteEstado, porMinuto: 60, porHora: 300);
             options.Agregar(Cuentas, porMinuto: 10, porHora: 60);
             options.Agregar(Pagos, porMinuto: 10, porHora: 60);
             options.OnRejected = async (contexto, _) =>

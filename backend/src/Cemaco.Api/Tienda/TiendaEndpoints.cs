@@ -27,7 +27,7 @@ internal static class TiendaEndpoints
         app.MapPost("/api/carrito", RevisarCarritoAsync).AllowAnonymous();
 
         var asistente = app.MapGroup("/api/asistente").AllowAnonymous();
-        asistente.MapGet("/", VerEstadoDelAsistenteAsync);
+        asistente.MapGet("/", VerEstadoDelAsistenteAsync).RequireRateLimiting(LimitesPorVisitante.AsistenteEstado);
         // Como el carrito: no guarda nada del visitante, así que no pide sesión ni token CSRF.
         asistente.MapPost("/", ConsultarAlAsistenteAsync).RequireRateLimiting(LimitesPorVisitante.Asistente);
     }

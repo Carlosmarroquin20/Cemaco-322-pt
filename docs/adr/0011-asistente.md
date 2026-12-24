@@ -34,10 +34,12 @@ llave de API. Los puntos 22 a 27 de `docs/alcance.md` lo describen.
 - **Los textos de envíos, garantía, devoluciones y tiendas están una sola vez,** en `PaginaDeServicio`. Los leen las
   páginas y el asistente, así que los dos dicen lo mismo. El costo del envío y las tiendas son los que usa el pago.
   Van en las instrucciones y no en una herramienta: son cortos, y pedirlos costaría una llamada más al modelo.
-- **La conversación vive en el navegador.** Cada consulta trae hasta 12 mensajes, y los del cliente tienen hasta 500
-  caracteres. La base no guarda conversaciones, solo cuánto se gastó cada día.
+- **La conversación vive en el navegador.** Cada consulta trae hasta 12 mensajes y 6000 caracteres en total, y los del
+  cliente tienen hasta 500. La base no guarda conversaciones, solo cuánto se gastó cada día.
 - **Límites:**
   - 20 mensajes por minuto y 200 por hora para cada visitante;
+  - 8 consultas al modelo a la vez entre todos. La siguiente espera hasta 10 segundos; si no hay lugar, la API
+    responde 503 con `Retry-After` y el chat deja reintentar;
   - hasta 4 llamadas al modelo y 5 herramientas por turno en cada mensaje;
   - hasta 2048 tokens de salida.
 - **Tope de US$1 al día, en UTC.** Cada turno suma lo que costó según el uso que informa Gemini. Al llegar al tope,
